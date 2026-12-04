@@ -21,6 +21,8 @@ from pygarble.gibberish.neural import EXTRA_MODULES
 FIXTURE = str(Path(__file__).resolve().parents[2] / "fixtures/neural_bundle")
 MASH = "asdkjh qwpoeiru zmxncb"
 SENTENCE = "The weather is nice today and we are going for a walk."
+CYRILLIC_MASH = "фывдлж йцукщз ячсмит"
+CYRILLIC_SENTENCE = "Сегодня хорошая погода, и мы идём гулять в парк."
 
 
 def neural_strategy(model: str = FIXTURE):  # type: ignore[no-untyped-def]
@@ -33,17 +35,21 @@ def neural_strategy(model: str = FIXTURE):  # type: ignore[no-untyped-def]
 
 def test_fixture_bundle_end_to_end(capsys):
     strategy = neural_strategy()
-    assert strategy.predict(MASH)
-    assert not strategy.predict(SENTENCE)
+    texts = [MASH, SENTENCE, CYRILLIC_MASH, CYRILLIC_SENTENCE]
+    expected = [True, False, True, False]
+    assert [strategy.predict(text) for text in texts] == expected
 
     ensemble = EnsembleDetector(strategies=[Strategy.NEURAL], model=FIXTURE)
-    assert ensemble.predict([MASH, SENTENCE]) == [True, False]
+    assert ensemble.predict(texts) == expected
 
     argv = ["check", "--strategy", "neural", "--neural-model", FIXTURE]
-    code = main(argv + ["-t", MASH, "-t", SENTENCE])
+    code = main(argv + [arg for text in texts for arg in ("-t", text)])
     out = capsys.readouterr().out
     assert code == 1
-    assert out.splitlines() == [f"garbled\t{MASH}", f"clean\t{SENTENCE}"]
+    assert out.splitlines() == [
+        f"{'garbled' if flag else 'clean'}\t{text}"
+        for text, flag in zip(texts, expected)
+    ]
 
 
 def test_scoring_follows_the_contract(monkeypatch):

@@ -43,14 +43,18 @@ SENTENCES = [
     "My sister works as a nurse at the city hospital.",
     "Remember to water the plants while I am away.",
     "The price of coffee went up again this month.",
+    # Non-Latin input, so the tests exercise non-ASCII text.
+    "Сегодня хорошая погода, и мы идём гулять в парк.",
 ]
-ROWS = ["qwertyuiop", "asdfghjkl", "zxcvbnm"]
+LATIN_ROWS = ["qwertyuiop", "asdfghjkl", "zxcvbnm"]
+CYRILLIC_ROWS = ["йцукенгшщзхъ", "фывапролджэ", "ячсмитьбю"]
 
 
 def mash(rng: random.Random) -> str:
+    rows = CYRILLIC_ROWS if rng.random() < 0.3 else LATIN_ROWS
     words = []
     for _ in range(rng.randint(1, 6)):
-        row = rng.choice(ROWS) if rng.random() < 0.7 else "".join(ROWS)
+        row = rng.choice(rows) if rng.random() < 0.7 else "".join(rows)
         words.append(
             "".join(rng.choice(row) for _ in range(rng.randint(3, 10)))
         )
@@ -78,9 +82,20 @@ def build_tokenizer():  # type: ignore[no-untyped-def]
         (piece, math.log(count / total))
         for piece, count in sorted(counts.items())
     ]
-    chars = sorted(set(string.printable.strip()) | {"\u2581"})
+    chars = sorted(
+        set(string.printable.strip())
+        | set("".join(CYRILLIC_ROWS))
+        | {"\u2581"}
+    )
     vocab += [(char, -12.0) for char in chars]
-    vocab += [("\u2581" + char, -12.5) for char in chars if char != "\u2581"]
+    # Word pieces such as "\u2581и" already cover some prefixed characters.
+    seen = {piece for piece, _ in vocab}
+    vocab += [
+        ("\u2581" + char, -12.5)
+        for char in chars
+        if char != "\u2581" and "\u2581" + char not in seen
+    ]
+    assert len({piece for piece, _ in vocab}) == len(vocab)
     tokenizer = Tokenizer(models.Unigram(vocab, unk_id=3))
     tokenizer.normalizer = normalizers.NFKC()
     tokenizer.pre_tokenizer = pre_tokenizers.Metaspace()

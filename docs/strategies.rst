@@ -251,6 +251,6 @@ Settings: ``max_string_length``, ``midpoint``, ``min_length``, ``scale``, ``shuf
 NEURAL
 ~~~~~~
 
-Gibberish probability from a small transformer (optional extra).
+Gibberish probability from a multilingual transformer (optional extra).
 
 Settings: ``cache_dir``, ``model``, ``threads``.

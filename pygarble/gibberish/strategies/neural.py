@@ -25,7 +25,7 @@ from .base import BaseStrategy
 
 class NeuralStrategy(BaseStrategy):
     """
-    Gibberish probability from a small transformer (optional extra).
+    Gibberish probability from a multilingual transformer (optional extra).
 
     The text is tokenized and scored in up to three windows of the model's
     length limit (start, middle and end); the score is the mean

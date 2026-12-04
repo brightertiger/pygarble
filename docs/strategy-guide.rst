@@ -334,8 +334,10 @@ no additional trigram model is shipped by 0.11.0.
 Optional neural strategy
 ------------------------
 
-``Strategy.NEURAL`` (``"neural"``) scores text with a small transformer
-classifier run by ONNX Runtime. It is in no profile. Use it on its own
+``Strategy.NEURAL`` (``"neural"``) scores text with a small multilingual
+transformer classifier run by ONNX Runtime. Its languages are TODO-LANGUAGES,
+including romanised text such as Hinglish. The statistical strategies and
+the profiles remain English. It is in no profile. Use it on its own
 (``GarbleDetector(Strategy.NEURAL)``), as a member of
 ``EnsembleDetector(strategies=[...])``, or with ``--strategy neural`` on the
 command line. ``voting="fisher"`` does not accept it, because it has no
