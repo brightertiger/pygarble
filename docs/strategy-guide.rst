@@ -345,28 +345,38 @@ in the golden corpus; use it on its own, as a member of
 not accept it, because it has no null-score table.
 
 The text is normalised (NFKC, lower case, digits to ``0``, whitespace
-collapsed), and only its first 2,000 characters are read. The score is the
-classifier's calibrated probability of gibberish. The ``model`` setting (or
+collapsed), and only its first 2,000 characters are read. Each n-gram of the
+space-padded text is hashed (CRC-32) as its UTF-8 bytes, with lone
+surrogates encoded as they are (``surrogatepass``, as in training), so text
+decoded with ``surrogateescape`` is scored rather than rejected. The score is
+the classifier's calibrated probability of gibberish. The ``model`` setting (or
 ``--model DIR``) loads another table from a directory holding
 ``ngram_classifier.bin`` and ``ngram_classifier.json``; the table is read
 once per process, on first use.
 
 The shipped table (linear v3) has 4,194,304 buckets of one signed byte each:
-4.2 MB on disk and in memory, about 2.4 MB compressed in the wheel. It was
-fitted on 19.9 million clean rows (Leipzig Corpora news and Wikipedia,
-Wikipedia, FineWeb and FineWeb-2, and the neural strategy's clean text) and
-24.9 million gibberish rows (generated per script and language, plus real
-OCR, malware-domain and vandalism sources). The training code is under
-``training/`` in the repository.
+4.2 MB on disk, about 2.4 MB compressed in the wheel. It was fitted on 24.9
+million clean rows (19.9 million sampled from a corpus of 83 million: Leipzig
+Corpora web, Wikipedia and mixed collections, Wikipedia, FineWeb and
+FineWeb-2; 2.5 million from the neural strategy's clean text; 2.5 million
+frequent standalone tokens) and 24.9 million gibberish rows (generated per
+script and language, plus real OCR, malware-domain and vandalism sources).
+The training code is under ``training/`` in the repository.
 
-Cost: about 0.1 ms per text in pure Python on one thread (median on the
-validation rows), the same range as ``markov_chain``.
+Cost, measured on one thread of an Apple M2 (CPython 3.12): about 56 ms per
+1,000 texts of about 30 characters (``markov_chain``: 27 ms on the same
+texts) and 348 ms per 1,000 texts of about 200 characters
+(``markov_chain``: 145 ms). A process that has loaded the table is about 54
+MB resident; after scoring 20,000 varied texts it is about 86 MB.
 
 Validation (the 20,000-row set shared with the neural strategy): precision
 0.975, recall 0.962, F1 0.969, false-positive rate 0.024 (neural: F1 0.986,
-FPR 0.013). On held-out news text, the false-positive rate is at most 0.034
-in any core language (Chinese; Japanese 0.013, Thai 0.005) and 0.0023 on
-average.
+FPR 0.013). These rows also chose the regularisation strength and fitted the
+calibration, so these figures are optimistic; the held-out news text and the
+benchmark below are the out-of-sample numbers. On Leipzig news text never
+used in training (5,000 rows per language), the false-positive rate is at
+most 0.034 (Chinese; Japanese 0.013) and 0.0022 on average over the 23 core
+languages that have held-out news (Thai has none).
 
 On the two public datasets of :doc:`benchmarks` (table under the neural
 strategy below; same decision rule, scored once), it captures 0.929 of
@@ -383,9 +393,11 @@ Known limits: it lowercases, so a run of all-capital acronyms can be flagged
 (``NASA ESA JAXA ISRO CNSA`` scores 0.56); it is weaker than the neural
 strategy on Chinese and Arabic (FPR 6 and 8 percent above) and on Hindi
 recall (0.81); short single tokens are its weakest clean input (13 percent
-of frequent standalone tokens are flagged); on real garbled PDF and OCR text
-held out of training, precision is 0.98 and recall 0.62; a lone UUID or hash
-is treated as clean.
+of frequent standalone tokens are flagged, and the lone word ``a`` scores
+0.69); one character or syllable repeated (``aaaaaaaaaaaa``,
+``啊啊啊啊啊啊``) scores low, which the ``repetition`` strategy covers; on
+real garbled PDF and OCR text held out of training, precision is 0.98 and
+recall 0.62; a lone UUID or hash is treated as clean.
 
 Optional neural strategy
 ------------------------

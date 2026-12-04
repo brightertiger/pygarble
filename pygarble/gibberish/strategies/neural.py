@@ -75,6 +75,14 @@ class NeuralStrategy(BaseStrategy):
         OSError (download) or ValueError (bundle files)."""
         self.runtime()
 
+    def model_version(self) -> str:
+        """ "neural-", the bundle's name and version (opens the model if it
+        is not open yet)."""
+        meta = self.runtime().meta
+        return (
+            f"neural-{meta.get('name', 'bundle')}-{meta.get('version', '0')}"
+        )
+
     def runtime(self) -> Runtime:
         """The opened bundle, built (and downloaded) on first use."""
         runtime = self._runtime

@@ -258,4 +258,7 @@ report no spans even when their score is positive.
 
 ``Analysis.model_version`` identifies the inference contract and is distinct from
 ``pygarble.__version__``. Record both, along with configuration, when persisting
-results. The current value is ``english-v3``. Determinism assumes fixed package, settings, and Python/Unicode tables.
+results. It is ``english-v3`` for the statistical strategies; a learned
+strategy reports its own model (``ngram-classifier-`` and the first 8 hex
+digits of the table's sha256, or ``neural-<name>-<version>``), and an
+ensemble joins its members' distinct values with ``+``. Determinism assumes fixed package, settings, and Python/Unicode tables.

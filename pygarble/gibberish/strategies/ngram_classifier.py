@@ -30,9 +30,12 @@ WEIGHTS = "ngram_classifier.bin"
 META = "ngram_classifier.json"
 DEFAULT_MODEL = "bundled"
 _DATA_PACKAGE = "pygarble.data"
-# Words (and boundary n-grams) whose buckets are remembered, per table.
-# Text repeats words heavily, so most lookups skip hashing altogether.
-_CACHE = 1 << 16
+# Words whose buckets are remembered, per table. Text repeats common words
+# heavily; a few thousand entries catch most of the reuse.
+_CACHE = 4096
+# The bytes every n-gram is hashed as; surrogatepass keeps lone surrogates
+# (possible in Python strings) hashable, as in the training featuriser.
+_ENCODING = ("utf-8", "surrogatepass")
 
 
 class _DigitsToZero(Dict[int, int]):
@@ -119,25 +122,13 @@ class Table:
             padded = " " + word + " "
             size = len(padded)
             return frozenset(
-                crc32(padded[i : i + n].encode("utf-8")) & mask
+                crc32(padded[i : i + n].encode(*_ENCODING)) & mask
                 for n in range(low, high + 1)
                 for i in range(size - n + 1)
             )
 
-        def boundary_buckets(window: str, space: int) -> FrozenSet[int]:
-            # The n-grams of window with window[space] strictly inside.
-            size = len(window)
-            return frozenset(
-                crc32(window[i : i + n].encode("utf-8")) & mask
-                for n in range(max(3, low), high + 1)
-                for i in range(max(0, space - n + 2), min(space, size - n + 1))
-            )
-
         self.word_buckets: Callable[[str], FrozenSet[int]] = lru_cache(_CACHE)(
             word_buckets
-        )
-        self.boundary_buckets: Callable[[str, int], FrozenSet[int]] = (
-            lru_cache(_CACHE)(boundary_buckets)
         )
 
     @classmethod
@@ -168,25 +159,31 @@ class Table:
         The same buckets as hashing every n-gram of " " + t + " ", found
         faster. An n-gram either lies inside one space-padded word, or has
         a space strictly inside it and so lies within ngram_max - 2
-        characters of that space. Both kinds are cached: per word, and per
-        window around each word boundary.
+        characters of that space. Words are cached; boundary n-grams are
+        hashed each time.
         """
         t = unicodedata.normalize("NFKC", text[: self.max_chars]).lower()
         words = t.translate(_DIGITS).split()
         if not words:
             return None
-        parts = list(map(self.word_buckets, words))
-        reach = self.ngram_max - 2
-        if len(words) > 1 and reach > 0:
+        buckets = set().union(*map(self.word_buckets, words))
+        low = max(3, self.ngram_min)  # shorter n-grams cannot span a space
+        high = self.ngram_max
+        if len(words) > 1 and high >= low:
             t = " " + " ".join(words) + " "
-            boundary = self.boundary_buckets
+            mask = len(self.weights) - 1
+            crc32 = zlib.crc32
+            size = len(t)
             space = 0
             for word in words[:-1]:
                 space += len(word) + 1
-                start = space - reach if space > reach else 0
-                window = t[start : space + reach + 1]
-                parts.append(boundary(window, space - start))
-        buckets = set().union(*parts)
+                # The n-grams with t[space] strictly inside.
+                for n in range(low, high + 1):
+                    for i in range(
+                        max(0, space - n + 2), min(space, size - n + 1)
+                    ):
+                        gram = t[i : i + n].encode(*_ENCODING)
+                        buckets.add(crc32(gram) & mask)
         if not buckets:  # only when ngram_min exceeds the padded length
             return None
         total = sum(map(self.weights.__getitem__, buckets))
@@ -265,6 +262,11 @@ class NGramClassifierStrategy(BaseStrategy):
 
     def table(self) -> Table:
         return load_table(self.model)
+
+    def model_version(self) -> str:
+        """ "ngram-classifier-" and the first 8 hex digits of the table's
+        sha256 (reads the table if it is not loaded yet)."""
+        return "ngram-classifier-" + str(self.table().meta["sha256"])[:8]
 
     def _evaluate_features(self, features: TextFeatures) -> Evidence:
         text = features.scrubbed if self.scrub_allowlist else features.text

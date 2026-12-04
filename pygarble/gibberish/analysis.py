@@ -3,6 +3,10 @@
 from dataclasses import dataclass
 from typing import Tuple
 
+# The inference contract of the built-in statistical strategies. Learned
+# strategies report their own model (BaseStrategy.model_version).
+MODEL_VERSION = "english-v3"
+
 
 @dataclass(frozen=True)
 class Span:
@@ -35,7 +39,7 @@ class Analysis:
     status: str
     signals: Tuple[Signal, ...]
     profile: str
-    model_version: str = "english-v3"
+    model_version: str = MODEL_VERSION
 
     @property
     def spans(self) -> Tuple[Span, ...]:

@@ -14,3 +14,4 @@ global-exclude *.py[co]
 
 include pygarble/py.typed
 recursive-include tests/fixtures/neural_bundle *
+recursive-include tests/fixtures/ngram_table *

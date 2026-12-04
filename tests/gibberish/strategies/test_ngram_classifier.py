@@ -38,7 +38,8 @@ def reference_score(text):
         return 0.0
     t = " " + t + " "
     found = {
-        zlib.crc32(t[i : i + n].encode("utf-8")) & (2 ** meta["bits"] - 1)
+        zlib.crc32(t[i : i + n].encode("utf-8", "surrogatepass"))
+        & (2 ** meta["bits"] - 1)
         for n in range(meta["ngram_min"], meta["ngram_max"] + 1)
         for i in range(len(t) - n + 1)
     }
@@ -117,3 +118,15 @@ def test_shipped_table_separates_six_scripts(capsys):
         assert main(check + [clean]) == 0
         assert main(check + [gibberish]) == 1
     capsys.readouterr()
+
+
+def test_lone_surrogates_are_scored(capsys):
+    # A byte that is not UTF-8 reaches Python as a lone surrogate.
+    text = b"ab\xff cd".decode("utf-8", "surrogateescape")
+    detector = GarbleDetector(Strategy.NGRAM_CLASSIFIER)
+    assert 0.0 <= detector.predict_proba(text) <= 1.0
+    ensemble = EnsembleDetector(strategies=[Strategy.NGRAM_CLASSIFIER])
+    assert ensemble.analyze(text).status in ("clean", "garbled")
+    argv = ["score", "--strategy", "ngram_classifier", "-t", text]
+    assert main(argv) == 0
+    assert capsys.readouterr().out.startswith("0.")

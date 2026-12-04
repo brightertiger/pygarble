@@ -3,4 +3,5 @@
 *.pdf binary
 *.gz binary
 *.png binary
+*.bin binary
 *.onnx binary

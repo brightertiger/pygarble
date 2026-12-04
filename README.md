@@ -32,7 +32,7 @@ pinyin), a small transformer run locally with ONNX Runtime, installs with
 `pip install 'pygarble[neural]'` (Python 3.9+) and downloads its model (about
 108 MB) on first use; it is in no profile. The `ngram_classifier` strategy
 covers the same core languages with no dependencies (a 4.2 MB table shipped
-in the package, about 0.1 ms per text); it is less accurate than `neural`
+in the package, about 0.06 ms per short text); it is less accurate than `neural`
 and also in no profile. See
 [Choosing strategies](https://brightertiger.github.io/pygarble/strategy-guide.html).
 

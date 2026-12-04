@@ -137,6 +137,7 @@ class GarbleDetector:
             ),
             (signal,),
             self.strategy.value,
+            self._strategy_instance.model_version(),
         )
 
     def analyze(

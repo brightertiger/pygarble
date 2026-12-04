@@ -416,6 +416,12 @@ class EnsembleDetector:
             ),
             signals,
             self.profile,
+            "+".join(
+                dict.fromkeys(
+                    d._strategy_instance.model_version()
+                    for d in self._detectors
+                )
+            ),
         )
 
     def analyze(
