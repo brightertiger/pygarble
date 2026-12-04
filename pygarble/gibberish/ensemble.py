@@ -77,6 +77,182 @@ VOTING_MODES = ("majority", "any", "all", "average", "weighted", "fisher")
 DEFAULT_FISHER_ALPHA = 0.001
 
 
+def _resolve_members(
+    profile: Optional[str],
+    strategies: Optional[List[Union[Strategy, str]]],
+) -> Tuple[str, List[Strategy]]:
+    """The profile name and the member strategies it selects."""
+    if profile is not None and strategies is not None:
+        raise ValueError("use either profile or strategies")
+    reject_string("strategies", strategies, "strategy names")
+    name = profile or ("english" if strategies is None else "custom")
+    if strategies is None:
+        if name not in PROFILES:
+            raise ValueError(
+                f"unknown profile: {name}; "
+                f"choose from {', '.join(sorted(PROFILES))}"
+            )
+        strategies = list(PROFILES[name])
+    if not strategies:
+        raise ValueError("strategies must contain at least one strategy")
+    members: List[Strategy] = []
+    for given in strategies:
+        chosen = Strategy(given) if isinstance(given, str) else given
+        if not isinstance(chosen, Strategy):
+            raise ValueError(
+                "strategies must contain Strategy members or names, "
+                f"got {given!r}"
+            )
+        members.append(chosen)
+    return name, members
+
+
+def _resolve_voting(
+    voting: Optional[str], profile: str, weights: Optional[List[float]]
+) -> str:
+    """The voting rule, from the argument or the profile's default."""
+    if voting is None:
+        voting = (
+            "majority"
+            if profile == "custom"
+            else PROFILE_VOTING.get(profile, "any")
+        )
+    if voting not in VOTING_MODES:
+        raise ValueError(
+            "voting must be majority, any, all, average, weighted, "
+            "or fisher"
+        )
+    if voting == "weighted" and weights is None:
+        raise ValueError("weights required when voting='weighted'")
+    if voting != "weighted" and weights is not None:
+        warnings.warn(
+            "weights are ignored unless voting='weighted'; this will "
+            "become an error in a future release",
+            FutureWarning,
+            stacklevel=3,
+        )
+    return voting
+
+
+def _resolve_fisher_alpha(fisher_alpha: Optional[float], voting: str) -> float:
+    if fisher_alpha is None:
+        return DEFAULT_FISHER_ALPHA
+    alpha = finite_number("fisher_alpha", fisher_alpha)
+    if not 0 < alpha < 1:
+        raise ValueError("fisher_alpha must be between 0 and 1")
+    if voting != "fisher":
+        warnings.warn(
+            "fisher_alpha is ignored unless voting='fisher'; this "
+            "will become an error in a future release",
+            FutureWarning,
+            stacklevel=3,
+        )
+    return alpha
+
+
+def _fisher_tails(
+    voting: str, members: List[Strategy]
+) -> Tuple[Dict[str, Sequence[float]], Sequence[float]]:
+    """Each member's null tail and the shared p-value grid (fisher only)."""
+    if voting != "fisher":
+        return {}, ()
+    # A repeated member is perfectly dependent on itself, and Fisher's
+    # method would count its evidence twice.
+    if len(set(members)) != len(members):
+        raise ValueError(
+            "voting='fisher' does not accept duplicate strategies"
+        )
+    from ..data import SCORE_NULL_TAILS, TAIL_GRID
+
+    return {s.value: SCORE_NULL_TAILS[s.value] for s in members}, TAIL_GRID
+
+
+def _resolve_weights(
+    weights: Optional[List[float]],
+    members: List[Strategy],
+    default_set: bool,
+) -> List[float]:
+    if weights is not None and len(weights) != len(members):
+        hint = (
+            "; the default ensemble grew since 0.8.0, use "
+            "profile='legacy' for the 0.8.0 set"
+            if default_set
+            else ""
+        )
+        counted = (
+            f"{len(weights)} weight{'s' * (len(weights) != 1)} for "
+            f"{len(members)} strateg{'ies' if len(members) != 1 else 'y'}"
+        )
+        raise ValueError(
+            "weights must have same length as strategies "
+            f"(got {counted}{hint})"
+        )
+    resolved = [
+        finite_number("weights", weight)
+        for weight in (
+            weights if weights is not None else [1.0] * len(members)
+        )
+    ]
+    if any(weight < 0 for weight in resolved):
+        raise ValueError("weights must be non-negative")
+    if not any(resolved):
+        raise ValueError("weights must not all be zero")
+    return resolved
+
+
+def _resolve_member_options(
+    strategy_kwargs: Optional[Mapping[Strategy, Mapping[str, Any]]],
+    members: List[Strategy],
+    shared: Mapping[str, Any],
+) -> Dict[Strategy, Dict[str, Any]]:
+    """Per-member options keyed by Strategy; warns on unknown settings."""
+    options: Dict[Strategy, Dict[str, Any]] = {
+        (Strategy(key) if isinstance(key, str) else key): dict(value)
+        for key, value in (strategy_kwargs or {}).items()
+    }
+    if any(strategy not in members for strategy in options):
+        raise ValueError("strategy_kwargs contains a strategy not selected")
+    accepted_by_any = set()
+    for strategy in members:
+        accepted = accepted_options(_class_name(strategy))
+        accepted_by_any |= set(shared) if accepted is None else set(accepted)
+    warn_unknown_options(
+        "EnsembleDetector (no selected strategy accepts them)",
+        sorted(set(shared) - accepted_by_any),
+    )
+    for strategy, member_options in options.items():
+        name = _class_name(strategy)
+        warn_unknown_options(name, unknown_options(name, member_options))
+    return options
+
+
+def _class_name(strategy: Strategy) -> str:
+    return strategy_class(strategy).__name__
+
+
+def _merged_options(
+    strategy: Strategy,
+    profile: str,
+    shared: Mapping[str, Any],
+    own: Mapping[str, Any],
+) -> Dict[str, Any]:
+    """Profile defaults < shared kwargs < strategy_kwargs, filtered to what
+    the member accepts."""
+    accepted = accepted_options(_class_name(strategy))
+    merged = dict(PROFILE_STRATEGY_KWARGS.get(profile, {}).get(strategy, {}))
+    merged.update(
+        (key, value)
+        for key, value in shared.items()
+        if accepted is None or key in accepted
+    )
+    merged.update(own)
+    return {
+        key: value
+        for key, value in merged.items()
+        if accepted is None or key in accepted
+    }
+
+
 class EnsembleDetector:
     """Combine several strategies under one voting rule.
 
@@ -108,164 +284,33 @@ class EnsembleDetector:
         fisher_alpha: Optional[float] = None,
         **kwargs: Any,
     ) -> None:
-        if profile is not None and strategies is not None:
-            raise ValueError("use either profile or strategies")
         default_set = profile is None and strategies is None
-        reject_string("strategies", strategies, "strategy names")
-        self.profile = profile or (
-            "english" if strategies is None else "custom"
-        )
-        if strategies is None:
-            if self.profile not in PROFILES:
-                raise ValueError(
-                    f"unknown profile: {self.profile}; "
-                    f"choose from {', '.join(sorted(PROFILES))}"
-                )
-            strategies = list(PROFILES[self.profile])
-        if not strategies:
-            raise ValueError("strategies must contain at least one strategy")
-        members: List[Strategy] = []
-        for given in strategies:
-            chosen = Strategy(given) if isinstance(given, str) else given
-            if not isinstance(chosen, Strategy):
-                raise ValueError(
-                    "strategies must contain Strategy members or names, "
-                    f"got {given!r}"
-                )
-            members.append(chosen)
-        self.voting = (
-            voting
-            if voting is not None
-            else (
-                "majority"
-                if self.profile == "custom"
-                else PROFILE_VOTING.get(self.profile, "any")
-            )
-        )
-        if self.voting not in VOTING_MODES:
-            raise ValueError(
-                "voting must be majority, any, all, average, weighted, "
-                "or fisher"
-            )
-        if self.voting == "weighted" and weights is None:
-            raise ValueError("weights required when voting='weighted'")
-        if self.voting != "weighted" and weights is not None:
-            warnings.warn(
-                "weights are ignored unless voting='weighted'; this will "
-                "become an error in a future release",
-                FutureWarning,
-                stacklevel=2,
-            )
-        self.fisher_alpha = DEFAULT_FISHER_ALPHA
-        if fisher_alpha is not None:
-            self.fisher_alpha = finite_number("fisher_alpha", fisher_alpha)
-            if not 0 < self.fisher_alpha < 1:
-                raise ValueError("fisher_alpha must be between 0 and 1")
-            if self.voting != "fisher":
-                warnings.warn(
-                    "fisher_alpha is ignored unless voting='fisher'; this "
-                    "will become an error in a future release",
-                    FutureWarning,
-                    stacklevel=2,
-                )
-        self._tails: Dict[str, Sequence[float]] = {}
-        self._tail_grid: Sequence[float] = ()
-        if self.voting == "fisher":
-            # A repeated member is perfectly dependent on itself, and
-            # Fisher's method would count its evidence twice.
-            if len(set(members)) != len(members):
-                raise ValueError(
-                    "voting='fisher' does not accept duplicate strategies"
-                )
-            from ..data import SCORE_NULL_TAILS, TAIL_GRID
-
-            self._tails = {s.value: SCORE_NULL_TAILS[s.value] for s in members}
-            self._tail_grid = TAIL_GRID
+        self.profile, members = _resolve_members(profile, strategies)
+        self.voting = _resolve_voting(voting, self.profile, weights)
+        self.fisher_alpha = _resolve_fisher_alpha(fisher_alpha, self.voting)
+        self._tails, self._tail_grid = _fisher_tails(self.voting, members)
         self.strategies = list(members)
-        if weights is not None and len(weights) != len(members):
-            hint = (
-                "; the default ensemble grew since 0.8.0, use "
-                "profile='legacy' for the 0.8.0 set"
-                if default_set
-                else ""
-            )
-            counted = (
-                f"{len(weights)} weight{'s' * (len(weights) != 1)} for "
-                f"{len(members)} strateg{'ies' if len(members) != 1 else 'y'}"
-            )
-            raise ValueError(
-                "weights must have same length as strategies "
-                f"(got {counted}{hint})"
-            )
-        self.weights = [
-            finite_number("weights", weight)
-            for weight in (
-                weights if weights is not None else [1.0] * len(members)
-            )
-        ]
-        if any(weight < 0 for weight in self.weights):
-            raise ValueError("weights must be non-negative")
-        if not any(self.weights):
-            raise ValueError("weights must not all be zero")
-        options: Dict[Strategy, Dict[str, Any]] = {
-            (Strategy(key) if isinstance(key, str) else key): dict(value)
-            for key, value in (strategy_kwargs or {}).items()
-        }
-        if any(strategy not in members for strategy in options):
-            raise ValueError(
-                "strategy_kwargs contains a strategy not selected"
-            )
-        class_names = {
-            strategy: strategy_class(strategy).__name__ for strategy in members
-        }
-        accepted_by_any = set()
-        for name in class_names.values():
-            accepted = accepted_options(name)
-            accepted_by_any |= (
-                set(kwargs) if accepted is None else set(accepted)
-            )
-        warn_unknown_options(
-            "EnsembleDetector (no selected strategy accepts them)",
-            sorted(set(kwargs) - accepted_by_any),
-        )
-        for strategy, member_options in options.items():
-            warn_unknown_options(
-                class_names[strategy],
-                unknown_options(class_names[strategy], member_options),
-            )
+        self.weights = _resolve_weights(weights, members, default_set)
+        options = _resolve_member_options(strategy_kwargs, members, kwargs)
         words = (
             list(allowlist)
             if allowlist is not None and not isinstance(allowlist, str)
             else allowlist
         )
-        profile_options = PROFILE_STRATEGY_KWARGS.get(self.profile, {})
-        self._detectors = []
-        for strategy in members:
-            accepted = accepted_options(class_names[strategy])
-            shared = {
-                key: value
-                for key, value in kwargs.items()
-                if accepted is None or key in accepted
-            }
-            member = dict(profile_options.get(strategy, {}))
-            member.update(shared)
-            member.update(options.get(strategy, {}))
-            member = {
-                key: value
-                for key, value in member.items()
-                if accepted is None or key in accepted
-            }
-            self._detectors.append(
-                GarbleDetector(
-                    strategy,
-                    threshold,
-                    threads,
-                    allowlist=words,
-                    max_input_length=max_input_length,
-                    timeout_per_text=timeout_per_text,
-                    strategy_kwargs=member,
-                )
+        self._detectors = [
+            GarbleDetector(
+                strategy,
+                threshold,
+                threads,
+                allowlist=words,
+                max_input_length=max_input_length,
+                timeout_per_text=timeout_per_text,
+                strategy_kwargs=_merged_options(
+                    strategy, self.profile, kwargs, options.get(strategy, {})
+                ),
             )
+            for strategy in members
+        ]
         first = self._detectors[0]
         self.threshold = first.threshold
         self.threads = first.threads
