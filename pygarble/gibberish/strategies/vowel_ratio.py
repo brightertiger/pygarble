@@ -41,9 +41,20 @@ class VowelRatioStrategy(BaseStrategy):
                 total += count
         return total
 
+    def _ascii_text(self, text: str) -> str:
+        """Fold diacritics (déjà -> deja) and break words at every letter
+        still outside ASCII: vowels are only known for a-z, so Cyrillic
+        or Greek letters are not evidence either way."""
+        if text.isascii():
+            return text
+        return "".join(
+            " " if c.isalpha() and not c.isascii() else c
+            for c in self._fold_diacritics(text)
+        )
+
     def applicable(self, text: str) -> bool:
         self._validate_input(text)
-        return self._letters(text) >= self.min_length
+        return self._letters(self._ascii_text(text)) >= self.min_length
 
     def _filter_acronyms(self, text: str) -> str:
         """Skip short all-uppercase words (likely acronyms).
@@ -102,7 +113,7 @@ class VowelRatioStrategy(BaseStrategy):
         return max_run
 
     def _predict_proba_impl(self, text: str) -> float:
-        text = self._filter_acronyms(text)
+        text = self._filter_acronyms(self._ascii_text(text))
         if self._letters(text) < self.min_length:
             return 0.0
         ratio = self._get_vowel_ratio(text)

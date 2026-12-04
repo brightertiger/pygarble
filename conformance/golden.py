@@ -78,6 +78,30 @@ EDGE_INPUTS = [
     "hors d'œuvre",
     "Łukasz",
     "Søren",
+    # IDs with digit runs, number tables, structured tokens and chat
+    # emphasis are not garbled; mashes and loops still are.
+    "see IMG20231204 attached",
+    "invoice INV20240115 is due",
+    "ref txn1234567 confirmed",
+    "DSC00012345.jpg",
+    "asdfgh",
+    "qwertyuiop",
+    "zxcvbnm",
+    "asdfjkl;",
+    "Scores: 1, 1, 1, 2",
+    "timecode 00:00:00:00 start",
+    "MAC ff:ff:ff:ff:ff:ff",
+    "| 0 | 0 | 0 | 0 |",
+    "the the the the the the the the",
+    "abcabcabcabcabcabc",
+    "The cat sat on the mat. " * 5,
+    "hahaha that is so funny",
+    "mmhmm ok",
+    "sooooo good",
+    "ababababababab",
+    "asdfasdfasdfasdf",
+    "xxxxxxxxxxxxxxxx",
+    "déjà vu",
 ]
 
 

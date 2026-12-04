@@ -6,6 +6,7 @@ from typing import Callable, Dict, Iterable, List, Tuple
 from ...findings import Finding, sort_key
 from .._engine import _names
 from ..base import check_text, optional_module
+from ..pii import shorter_ends
 from ..pii.patterns import IBAN
 
 # format -> (kind, candidate expression). A broad number validator alone
@@ -61,13 +62,27 @@ class StdnumDetector:
         check_text(text)
         found = []
         for name, kind, pattern, validate in self._rules:
-            for match in pattern.finditer(text):
+            position = 0
+            while True:
+                match = pattern.search(text, position)
+                if match is None:
+                    break
+                position = max(match.end(), match.start() + 1)
                 start, end = (
                     match.span("v")
                     if match.groupdict().get("v") is not None
                     else match.span()
                 )
-                if validate(text[start:end]):
+                valid = validate(text[start:end])
+                if not valid and kind == "iban":
+                    # As natively: "AT61 ... 3201 BIC" still finds the IBAN,
+                    # and the dropped groups are scanned again.
+                    for cut in shorter_ends("iban", text[start:end]):
+                        if validate(text[start : start + cut]):
+                            valid, end = True, start + cut
+                            position = end
+                            break
+                if valid:
                     found.append(
                         Finding(
                             self.category,

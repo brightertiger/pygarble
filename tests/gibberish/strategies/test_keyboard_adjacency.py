@@ -27,3 +27,18 @@ class TestKeyboardAdjacencyStrategy:
 
     def test_empty_input(self):
         assert self.detector.predict("") is False
+
+
+def test_ids_with_digit_runs_are_not_mashing():
+    from pygarble import EnsembleDetector
+
+    detector = EnsembleDetector()
+    for text in [
+        "see IMG20231204 attached",
+        "invoice INV20240115 is due",
+        "ref txn1234567 confirmed",
+        "DSC00012345.jpg",
+    ]:
+        assert detector.predict(text) is False, text
+    for text in ["asdfgh", "qwertyuiop", "zxcvbnm", "asdfjkl;"]:
+        assert detector.predict(text) is True, text

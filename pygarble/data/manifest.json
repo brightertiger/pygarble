@@ -10,9 +10,9 @@
     "secret_patterns": 20,
     "statistic_null_texts": 7344,
     "trigrams": 2000,
-    "words": 49531
+    "words": 49534
   },
-  "curation_sha256": "9dc20e172268037c25404b0859d46e514286b8b8d59ab8527abe66149e2d6705",
+  "curation_sha256": "b87297135733caa7189a8994cf7a2870094b00c6e465e46d5692477a8d7c4b43",
   "files": {
     "bigrams.json": "b32223d650d57c9a25498f3c44de7ba2a0f892c3c6024abe5dcdb1679db981f9",
     "bigrams.py": "b5cc30a7cac58fdcb78a12b6b59582c455f6b734767e7c5c8c582cae5c8a6f29",
@@ -27,8 +27,8 @@
     "secrets.json": "6c675febd23dc2e90adf9650aafed9a21a6f799609f76d9722d6addec614f235",
     "trigrams.json": "54fd27a84e468789e6684e446bd846436fc8ac06b65fabae2583573d67c22db4",
     "trigrams.py": "7eaaa5dbbe4d5ab74df6a5915776183ac778e1666e981c483a0bf3a954cd685a",
-    "words.json": "98bdc972ef58466c53c5c502ceaff00a34fa270ecb6a2253df9276a0dfcfa310",
-    "words.py": "32be1fdfe83a2c5816a4199d7f94356e5e66db0a45277077bc8c8349eb850e7d"
+    "words.json": "5ddd0a8093926792b68366ab6df8ba45ced83c38c256976a093a1bb3a6d1963e",
+    "words.py": "173d1e9cca98ccb5812080b3f17bb181c1ae191847a1eb9b92b04cd5ec335b88"
   },
   "model_version": "english-v3",
   "source_sha256": "51df159fd3de12b20e403c108f526e96dbd723d9cabdd5f17955cdc16059e690",

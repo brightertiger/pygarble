@@ -436,3 +436,37 @@ def test_cli_text_and_tsv_rows_escape_tabs_and_newlines(capsys):
         fields = out.rstrip("\n").split("\t")
         assert len(fields) == columns, argv
         assert fields[-1] == escaped, argv
+
+
+def test_byte_order_mark_is_dropped_from_files_and_allowlists(tmp_path):
+    bom = "\ufeff"
+    rows = tmp_path / "rows.jsonl"
+    rows.write_text(bom + '{"t": "hello there"}\n', encoding="utf-8")
+    allow = tmp_path / "allow.txt"
+    allow.write_text(bom + "bhrgvzlk\n", encoding="utf-8")
+    doc = tmp_path / "doc.txt"
+    doc.write_text(bom + "mail jane@example.com\n", encoding="utf-8")
+    for argv, stdin in [
+        (["scan", "--field", "t", str(rows)], None),
+        (["scan", "--field", "t"], rows.read_bytes()),
+        (["check", "--allowlist", str(allow), "-t", "bhrgvzlk"], None),
+    ]:
+        result = subprocess.run(
+            [sys.executable, "-m", "pygarble", *argv],
+            input=stdin,
+            capture_output=True,
+        )
+        assert result.returncode == 0, (argv, result.stderr)
+    screen = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pygarble.screening",
+            "scan",
+            "--include-text",
+            str(doc),
+        ],
+        capture_output=True,
+        text=True,
+    )
+    assert json.loads(screen.stdout)["text"] == "mail jane@example.com\n"

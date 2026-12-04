@@ -321,3 +321,35 @@ def test_scan_cache_does_not_mask_invalid_or_unhashable_options():
     # A dict-valued option behaves as Scanner(**kwargs) does, not "unhashable".
     expected = pygarble.Scanner(allowlist={"asdkjh": [1]}).scan("asdkjh")
     assert pygarble.scan("asdkjh", allowlist={"asdkjh": [1]}) == expected
+
+
+def test_custom_detector_kinds_may_be_a_list_or_tuple():
+    from pygarble.screening import Finding
+    from pygarble.screening import Scanner as ScreeningScanner
+
+    class TokenDetector:
+        category = "secrets"
+
+        def __init__(self, kinds):
+            self.kinds = kinds
+
+        def detect(self, text):
+            start = text.find("tok_")
+            if start < 0:
+                return ()
+            return (
+                Finding(
+                    "secrets",
+                    "internal_token",
+                    start,
+                    start + 12,
+                    0.9,
+                    "internal_token",
+                ),
+            )
+
+    for kinds in (["internal_token"], ("internal_token",)):
+        scanner = ScreeningScanner(detectors=[TokenDetector(kinds)])
+        assert scanner.scan("use tok_12345678 now").kinds() == (
+            "internal_token",
+        )

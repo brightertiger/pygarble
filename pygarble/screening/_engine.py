@@ -102,6 +102,7 @@ def _drop_url_emails(ordered: Tuple[Finding, ...]) -> Tuple[Finding, ...]:
     """Drop email findings overlapping a url_credentials span: in
     "https://user:pass@host.tld" the "pass@host.tld" part is a password
     and a host, not an address. ordered is sorted by start; one sweep."""
+    # Intentional: applies only when the url_credentials finding is reported.
     urls: List[List[int]] = []
     for f in ordered:
         if f.kind != "url_credentials":

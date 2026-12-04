@@ -52,6 +52,13 @@ The mild tier also holds words with innocent senses, such as ``cum``,
 ``prick``, ``cock``, ``tits`` and ``pissed``. Embedded matching applies only
 to compounds of "fuck". Multi-word phrases are matched as phrases.
 Digit-only tokens are ignored; possessives and trailing ``!`` are handled.
+A token that matches only through leetspeak digits and reads as a code (one
+letter, as in ``Galaxy A55`` or ``P155``; a hex colour such as ``#a55``; or
+at most two letters joined by ``-`` or ``/`` to a part with a digit, as in
+``F4G-200``, while ``sh1t-2`` stays strong) is
+reported at confidence 0.4 with reason ``code_like``, below the default
+``min_confidence``. A leading ``#`` or ``@`` (``#hits``, ``@itch``) and
+Markdown emphasis (``*hi*``, ``**hi**``) are not masking.
 ``allowlist`` exempts words, and ``tiers`` selects ``strong``, ``mild`` or
 both.
 

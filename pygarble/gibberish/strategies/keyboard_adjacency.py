@@ -65,8 +65,12 @@ class KeyboardAdjacencyStrategy(BaseStrategy):
             raise ValueError(
                 "keyboard_layout must be qwerty, azerty, or qwertz"
             )
-        self.rows = _LAYOUTS[layout]
-        self.adjacent = _build_adjacency(self.rows)
+        # The digit row is not a mashing row: IDs such as "IMG20231204"
+        # or "txn1234567" hold digit runs. Digits have no row for row
+        # runs, and a step from one digit to another never extends a
+        # chain; a walk that weaves letters and digits ("qw3er5ty") does.
+        self.adjacent = _build_adjacency(_LAYOUTS[layout])
+        self.rows = tuple(row for row in _LAYOUTS[layout] if not row.isdigit())
         self.row_of = {
             char: idx for idx, row in enumerate(self.rows) for char in row
         }
@@ -83,7 +87,9 @@ class KeyboardAdjacencyStrategy(BaseStrategy):
     def _longest_adjacency_chain(self, word: str) -> int:
         longest = current = 1
         for prev, char in zip(word, word[1:]):
-            if char == prev or char in self.adjacent.get(prev, ()):
+            if (char == prev or char in self.adjacent.get(prev, ())) and not (
+                char.isdigit() and prev.isdigit()
+            ):
                 current += 1
                 longest = max(longest, current)
             else:

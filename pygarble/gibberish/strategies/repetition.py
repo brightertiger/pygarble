@@ -10,6 +10,23 @@ from typing import Any
 
 from ...validation import parameter_value
 from .base import BaseStrategy
+from .pattern_matching import without_expressive
+
+# Structured tokens whose repeated groups are format, not garble: a MAC
+# address is six groups of two hex digits joined by ":" or "-"; clock
+# times, timecodes and IPv6 addresses are three to eight groups of one to
+# four hex digits joined by ":" ("00:00:00:00"). They are blanked before
+# the repetition checks; a longer chain ("ab:ab:ab:..." x 14) is not.
+_STRUCTURED = re.compile(
+    r"(?<![\w:\-])(?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4}){2,7}"
+    r"|[0-9a-f]{2}(?:-[0-9a-f]{2}){5})(?![\w:\-])"
+)
+# Short digit repetition is ordinary ("Scores: 1, 1, 1, 2", "| 0 | 0 |"),
+# but a long loop of a digit-only unit is degenerate output: ten or more
+# repeats of a unit with a separator ("0 0 0 ...", "1, 1, 1, ..."), or
+# twenty or more without one ("1111..."), so that IDs and round amounts
+# up to nineteen digits stay clean.
+_DIGIT_LOOP = re.compile(r"(\d{1,3}[^\w\n]{1,2})\1{9,}|(\d{1,3})\2{19,}")
 
 
 class RepetitionStrategy(BaseStrategy):
@@ -78,7 +95,9 @@ class RepetitionStrategy(BaseStrategy):
         self._word_pattern = re.compile(r"[a-z0-9]+")
 
     def _check_char_repetition(self, text: str) -> float:
-        """Check for repeated single characters."""
+        """Check for repeated single characters. A held letter in an
+        English word ("sooooo good") is emphasis, not repetition."""
+        text = without_expressive(text)
         matches = self._repeated_char_pattern.findall(text.lower())
         if matches:
             # Find longest repetition
@@ -94,11 +113,12 @@ class RepetitionStrategy(BaseStrategy):
         score = 0.0
 
         # Check bigram repetition (repeating unit must contain something
-        # alphanumeric; repeated whitespace/formatting is not garble)
+        # a letter; repeated digits, whitespace or formatting such as
+        # "1, 1, 1" or "| 0 | 0 |" is not garble)
         bigram_matches = [
             m
             for m in self._repeated_bigram_pattern.finditer(text_lower)
-            if any(ch.isalnum() for ch in m.group(1))
+            if any(ch.isalpha() for ch in m.group(1))
         ]
         if bigram_matches:
             max_len = max(len(m.group(0)) for m in bigram_matches)
@@ -108,11 +128,16 @@ class RepetitionStrategy(BaseStrategy):
         trigram_matches = [
             m
             for m in self._repeated_trigram_pattern.finditer(text_lower)
-            if any(ch.isalnum() for ch in m.group(1))
+            if any(ch.isalpha() for ch in m.group(1))
         ]
         if trigram_matches:
             max_len = max(len(m.group(0)) for m in trigram_matches)
             score = max(score, min(1.0, max_len / 15.0))
+
+        # Digit-only units count again once the loop is long
+        loops = [len(m.group(0)) for m in _DIGIT_LOOP.finditer(text_lower)]
+        if loops:
+            score = max(score, min(1.0, max(loops) / 15.0))
 
         return score
 
@@ -129,7 +154,9 @@ class RepetitionStrategy(BaseStrategy):
         # repeated word ("test test test") or, with five or more words, the
         # top token holds at least 60% ("no no no no yes"). Three- and
         # four-word emphasis ("very very very good") is ordinary English.
-        top_count = max(Counter(words).values())
+        # Only a word with a letter is repetition evidence: "1, 1, 1, 2".
+        counts = Counter(w for w in words if not w.isdigit())
+        top_count = max(counts.values()) if counts else 0
         top_ratio = top_count / len(words)
         if top_count >= 3 and (
             top_count == len(words) or (len(words) >= 5 and top_ratio >= 0.6)
@@ -137,6 +164,8 @@ class RepetitionStrategy(BaseStrategy):
             return min(1.0, top_ratio)
 
         # Repeated two-word cycle (needs at least 2 full cycles + 1 word)
+        if not counts:
+            return 0.0
         if len(words) >= 5 and words[0] != words[1]:
             if all(w == words[i % 2] for i, w in enumerate(words)):
                 return 0.8
@@ -153,8 +182,9 @@ class RepetitionStrategy(BaseStrategy):
 
         Low diversity (few unique characters) suggests garbled text.
         """
-        # Only consider alphanumeric for diversity
-        chars = [c.lower() for c in text if c.isalnum()]
+        # Only letters count: digits are never repetition evidence, and a
+        # table of zeros is not garble.
+        chars = [c.lower() for c in text if c.isalpha()]
 
         if len(chars) < 4:
             return 0.0
@@ -182,6 +212,8 @@ class RepetitionStrategy(BaseStrategy):
         """
         if not text or len(text) < 3:
             return 0.0
+
+        text = _STRUCTURED.sub(" ", text.lower())
 
         # Calculate individual scores
         char_rep_score = self._check_char_repetition(text)
