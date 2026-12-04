@@ -33,12 +33,11 @@ All notable changes to pygarble are documented here. The format follows
   known words and the transliterated letters. Compare old and new decisions
   on your own inputs.
 - `Analysis.model_version` is now `english-v3`.
-- Invalid scanner options now name the offending value and list the valid
-  choices, in the same words for `pygarble.Scanner` and
-  `pygarble.screening.Scanner` (for example
-  `unknown kind: nope; valid: aadhaar, ...` and
-  `unknown backend: nope; valid: phonenumbers, ...`). Exception types are
-  unchanged.
+- An unknown category, kind, locale or backend passed to `pygarble.Scanner`
+  or `pygarble.screening.Scanner` is now reported in the same words by both,
+  naming the offending value and listing the valid choices (for example
+  `unknown kind: nope; valid: aadhaar, ...`). Other invalid-option messages
+  keep their wording. Exception types are unchanged.
 - `bool(ScanReport)` now equals `flagged`. In 0.11.0 it was always true.
 - `str(Redaction)` returns the redacted text.
 - Unknown profile and strategy names raise an error that lists the valid

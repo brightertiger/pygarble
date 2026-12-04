@@ -17,7 +17,12 @@ from ..validation import finite_number, process_input, reject_string
 from .analysis import Analysis, Signal
 from .detector import GarbleDetector
 from .fisher import combined_p_value, fisher_score, tail_p_value
-from .options import accepted_options, unknown_options, warn_unknown_options
+from .options import (
+    _external_stacklevel,
+    accepted_options,
+    unknown_options,
+    warn_unknown_options,
+)
 from .preprocessing import TextFeatures
 from .registry import Strategy, strategy_class
 
@@ -129,7 +134,7 @@ def _resolve_voting(
             "weights are ignored unless voting='weighted'; this will "
             "become an error in a future release",
             FutureWarning,
-            stacklevel=3,
+            stacklevel=_external_stacklevel(),
         )
     return voting
 
@@ -145,7 +150,7 @@ def _resolve_fisher_alpha(fisher_alpha: Optional[float], voting: str) -> float:
             "fisher_alpha is ignored unless voting='fisher'; this "
             "will become an error in a future release",
             FutureWarning,
-            stacklevel=3,
+            stacklevel=_external_stacklevel(),
         )
     return alpha
 
