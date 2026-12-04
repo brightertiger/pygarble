@@ -68,7 +68,7 @@ Upgrading from 0.8.0? See [Upgrading and evaluation](#upgrading-and-evaluation) 
 There are three entry points. Start with the first.
 
 - **`pygarble.scan`, `pygarble.redact` and `pygarble.Scanner`** cover all four categories: secrets, PII, profanity and gibberish. Start here.
-- **`pygarble.screening`** covers secrets, PII and profanity only. It has no gibberish check, is document-oriented and takes optional local backends. Use it when the text legitimately contains non-English words, names or codes. `pygarble.screening.scan` and `pygarble.scan` differ only in the gibberish category, and the two `Scanner` classes are different classes with that same difference.
+- **`pygarble.screening`** covers secrets, PII and profanity only. It has no gibberish check, is document-oriented and takes optional local backends. Use it when the text legitimately contains non-English words, names or codes. `pygarble.screening.scan` and `pygarble.scan` differ in the gibberish category. The two `Scanner` classes also take different options: `pygarble.Scanner` takes `allowlist`, `profile` and `threshold`, and `pygarble.screening.Scanner` takes `backends`, `backend_options`, `detectors`, `builtin` and `profanity_tiers`.
 - **`pygarble.gibberish`** covers gibberish only, with scores, profiles and calibration. See [Gibberish detection](#gibberish-detection).
 
 Screening without the gibberish check:

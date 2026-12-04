@@ -31,7 +31,8 @@ All notable changes to pygarble are documented here. The format follows
 - A capitalised profanity word that is ambiguous as a name, such as `Dyke` in
   `Dick Van Dyke`, is reported at confidence 0.4 with reason `name_context`.
   That is below the default `min_confidence` of 0.5, so it is not flagged or
-  redacted.
+  redacted. A neighbour capitalised only because it starts a sentence does not
+  count, so `Stupid Dyke` is still flagged.
 
 ### Fixed
 
@@ -41,11 +42,15 @@ All notable changes to pygarble are documented here. The format follows
 - Everyday text such as `brb`, `lgtm`, `thx`, `yaml` and `npm` is no longer
   flagged as gibberish.
 - The letters ø æ œ ß ẞ ł đ þ ı and their capitals are transliterated before
-  English scoring, so `Bjørn`, `Straße` and `Łukasz` are no longer flagged.
+  English scoring, so `Bjørn` and `Straße` are no longer flagged.
   ð stays unfolded because it leads mojibake emoji.
 - A keyword secret value that contains `&`, such as `password=Tr0ub4dor&3xQ`,
-  is now detected. A `&` still ends the value before a query-string pair or
-  an HTML entity.
+  is now detected. A `&` stays in the value only when the run after it holds
+  a digit and is neither a query-string pair (`&user=`) nor an HTML entity
+  (`&amp;`), so `&callback` and `&&` still end the value.
+- Keyboard-row runs that were in the word table (`asd`, `sdf`, `dfg`, `wer`,
+  `ert`, `iop`, `bnm`) are excluded from it, so `dfg` is flagged again under
+  the `english` profile now that known words are skipped.
 
 ## [0.11.0] - 2026-10-12
 

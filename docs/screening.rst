@@ -31,7 +31,9 @@ Each :class:`pygarble.findings.Finding` has a ``category``, ``kind``, ``start`` 
 ``reason``. :class:`pygarble.findings.ScanReport` groups findings with
 ``by_category()``, lists distinct kinds with ``kinds()`` and serialises with
 ``to_dict()``. ``bool(report)`` equals ``report.flagged``, and
-``str(redaction)`` is the redacted text.
+``str(redaction)`` is the redacted text. Findings below ``min_confidence``
+stay in ``report.findings`` and ``report.kinds()`` but do not set ``flagged``
+and are not redacted.
 
 .. code-block:: python
 

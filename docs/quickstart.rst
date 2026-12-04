@@ -33,8 +33,11 @@ Choose an API
   gibberish check. It is document-oriented and takes optional local
   backends. Use it when the text legitimately contains non-English words,
   names or codes. ``pygarble.screening.scan`` and ``pygarble.scan`` differ
-  only in the gibberish category, and the two ``Scanner`` classes are
-  different classes with that same difference. See :doc:`standalone-screening`.
+  in the gibberish category. The two ``Scanner`` classes also take
+  different options: ``pygarble.Scanner`` takes ``allowlist``, ``profile``
+  and ``threshold``, and ``pygarble.screening.Scanner`` takes ``backends``,
+  ``backend_options``, ``detectors``, ``builtin`` and ``profanity_tiers``.
+  See :doc:`standalone-screening`.
 * ``pygarble.gibberish`` covers gibberish only, with scores, profiles and
   calibration. See :doc:`strategy-guide` and :doc:`calibration`.
 
