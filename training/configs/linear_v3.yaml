@@ -1,0 +1,156 @@
+# Linear v3: the v2 model (linear_v2.yaml: NB-SVM, standalone frequent-token
+# rows) on a much larger clean corpus (corpus.py), fitted out of core
+# (linear_v3.py: exact streaming counts for the log-count ratio, then
+# SGDClassifier log loss with partial_fit over shuffled chunks).
+#   bash scripts/run_linear_v3.sh configs/linear_v3.yaml
+# Held out for the generalisation check, never trained on: the news genre
+# of every core language (one Leipzig news file each; Thai, which has no
+# Leipzig corpus, holds out Wikipedia instead).
+inherit: linear_v2.yaml
+name: linear_v3
+
+train:
+  standalone:
+    share: 0.1
+    tokens: runs/linear_v3/standalone_tokens.json   # copied from linear_v2
+
+corpus:
+  dir: data/corpus_v3
+  raw_dir: data/corpus_v3/raw      # Leipzig tarballs, deleted once read
+  workers: 6
+  source_limit_s: 2400
+  min_chars: 10
+  max_chars: 500
+  max_per_doc: 30                  # sentences per Hub document
+  indist_share: 0.0025             # training rows held out (in-distribution)
+  eval_rows: 5000                  # per core language, in-dist and held out
+  leipzig_heldout:
+    en: eng_news_2024_300K
+    es: spa_news_2024_300K
+    fr: fra_news_2024_300K
+    de: deu_news_2024_300K
+    pt: por_news_2024_300K
+    it: ita_news_2024_300K
+    nl: nld_news_2024_300K
+    ru: rus_news_2024_300K
+    uk: ukr_news_2024_300K
+    pl: pol_news_2024_300K
+    tr: tur_news_2024_300K
+    ar: ara_news_2022_300K
+    fa: fas_news_2024_300K
+    he: heb_news_2020_300K
+    hi: hin_news_2022_300K
+    bn: ben_news_2020_300K
+    ta: tam_newscrawl_2011_300K
+    ur: urd_newscrawl_2016_300K
+    zh: zho_news_2020_300K
+    ja: jpn_newscrawl_2019_300K
+    ko: kor_news_2022_300K
+    vi: vie_news_2022_300K
+    id: ind_news_2024_300K
+  leipzig:
+    en: [eng_wikipedia_2016_1M, eng_web_2014_1M, eng_web_2012_1M]
+    es: [spa_wikipedia_2021_1M, spa_web_2016_1M]
+    fr: [fra_wikipedia_2021_1M, fra_mixed_2009_1M]
+    de: [deu_wikipedia_2021_1M, deu_web_2011_1M]
+    pt: [por_wikipedia_2021_1M]
+    it: [ita_wikipedia_2021_1M, ita_web_2011_1M]
+    nl: [nld_wikipedia_2021_1M, nld_mixed_2012_1M]
+    ru: [rus_wikipedia_2021_1M]
+    uk: [ukr_wikipedia_2021_1M, ukr_web_2012_1M]
+    pl: [pol_wikipedia_2021_1M]
+    tr: [tur_wikipedia_2021_1M, tur_mixed_2014_1M]
+    ar: [ara_wikipedia_2021_1M]
+    fa: [pes_wikipedia_2021_1M]
+    he: [heb_wikipedia_2021_1M]
+    hi: [hin_wikipedia_2021_1M, hin_mixed_2019_1M]
+    bn: [ben_wikipedia_2021_1M]
+    ta: [tam_wikipedia_2021_1M]
+    ur: [urd_wikipedia_2021_300K]
+    zh: [cmn_wikipedia_2021_1M]
+    ja: [jpn_wikipedia_2021_1M]
+    ko: [kor_wikipedia_2021_1M]
+    vi: [vie_wikipedia_2021_1M, vie_mixed_2014_1M]
+    id: [ind_wikipedia_2021_1M, ind_web_2012_1M]
+  # Hub parquet sources: Wikipedia 20231101 (genre wikipedia), FineWeb
+  # sample-10BT (English) and FineWeb-2 (genre web). Caps aim at about
+  # 2.4M rows per core language before cross-source deduplication.
+  hf:
+    hfwiki_en: {files: "datasets/wikimedia/wikipedia/20231101.en/*.parquet", lang: en, genre: wikipedia, cap: 2500000}
+    fineweb_en_0: {files: "datasets/HuggingFaceFW/fineweb/sample/10BT/*.parquet", lang: en, cap: 3500000}
+    fineweb_en_1: {files: "datasets/HuggingFaceFW/fineweb/sample/10BT/*.parquet", lang: en, cap: 3500000, skip_files: 4}
+    fineweb_en_2: {files: "datasets/HuggingFaceFW/fineweb/sample/10BT/*.parquet", lang: en, cap: 3500000, skip_files: 8}
+    hfwiki_es: {files: "datasets/wikimedia/wikipedia/20231101.es/*.parquet", lang: es, genre: wikipedia, cap: 700000}
+    hfwiki_fr: {files: "datasets/wikimedia/wikipedia/20231101.fr/*.parquet", lang: fr, genre: wikipedia, cap: 700000}
+    hfwiki_de: {files: "datasets/wikimedia/wikipedia/20231101.de/*.parquet", lang: de, genre: wikipedia, cap: 700000}
+    hfwiki_pt: {files: "datasets/wikimedia/wikipedia/20231101.pt/*.parquet", lang: pt, genre: wikipedia, cap: 700000}
+    hfwiki_it: {files: "datasets/wikimedia/wikipedia/20231101.it/*.parquet", lang: it, genre: wikipedia, cap: 700000}
+    hfwiki_nl: {files: "datasets/wikimedia/wikipedia/20231101.nl/*.parquet", lang: nl, genre: wikipedia, cap: 700000}
+    hfwiki_ru: {files: "datasets/wikimedia/wikipedia/20231101.ru/*.parquet", lang: ru, genre: wikipedia, cap: 700000}
+    hfwiki_uk: {files: "datasets/wikimedia/wikipedia/20231101.uk/*.parquet", lang: uk, genre: wikipedia, cap: 700000}
+    hfwiki_pl: {files: "datasets/wikimedia/wikipedia/20231101.pl/*.parquet", lang: pl, genre: wikipedia, cap: 700000}
+    hfwiki_tr: {files: "datasets/wikimedia/wikipedia/20231101.tr/*.parquet", lang: tr, genre: wikipedia, cap: 700000}
+    hfwiki_ar: {files: "datasets/wikimedia/wikipedia/20231101.ar/*.parquet", lang: ar, genre: wikipedia, cap: 700000}
+    hfwiki_fa: {files: "datasets/wikimedia/wikipedia/20231101.fa/*.parquet", lang: fa, genre: wikipedia, cap: 700000}
+    hfwiki_he: {files: "datasets/wikimedia/wikipedia/20231101.he/*.parquet", lang: he, genre: wikipedia, cap: 700000}
+    hfwiki_hi: {files: "datasets/wikimedia/wikipedia/20231101.hi/*.parquet", lang: hi, genre: wikipedia, cap: 700000}
+    hfwiki_bn: {files: "datasets/wikimedia/wikipedia/20231101.bn/*.parquet", lang: bn, genre: wikipedia, cap: 700000}
+    hfwiki_ta: {files: "datasets/wikimedia/wikipedia/20231101.ta/*.parquet", lang: ta, genre: wikipedia, cap: 700000}
+    hfwiki_ur: {files: "datasets/wikimedia/wikipedia/20231101.ur/*.parquet", lang: ur, genre: wikipedia, cap: 900000}
+    hfwiki_zh: {files: "datasets/wikimedia/wikipedia/20231101.zh/*.parquet", lang: zh, genre: wikipedia, cap: 700000}
+    hfwiki_ja: {files: "datasets/wikimedia/wikipedia/20231101.ja/*.parquet", lang: ja, genre: wikipedia, cap: 700000}
+    hfwiki_ko: {files: "datasets/wikimedia/wikipedia/20231101.ko/*.parquet", lang: ko, genre: wikipedia, cap: 700000}
+    hfwiki_vi: {files: "datasets/wikimedia/wikipedia/20231101.vi/*.parquet", lang: vi, genre: wikipedia, cap: 700000}
+    hfwiki_id: {files: "datasets/wikimedia/wikipedia/20231101.id/*.parquet", lang: id, genre: wikipedia, cap: 700000}
+    hfwiki_th: {files: "datasets/wikimedia/wikipedia/20231101.th/*.parquet", lang: th, genre: wikipedia, cap: 60000, use: heldout}
+    fineweb2_es: {files: "datasets/HuggingFaceFW/fineweb-2/data/spa_Latn/train/*.parquet", lang: es, cap: 700000}
+    fineweb2_fr: {files: "datasets/HuggingFaceFW/fineweb-2/data/fra_Latn/train/*.parquet", lang: fr, cap: 700000}
+    fineweb2_de: {files: "datasets/HuggingFaceFW/fineweb-2/data/deu_Latn/train/*.parquet", lang: de, cap: 700000}
+    fineweb2_pt: {files: "datasets/HuggingFaceFW/fineweb-2/data/por_Latn/train/*.parquet", lang: pt, cap: 1000000}
+    fineweb2_it: {files: "datasets/HuggingFaceFW/fineweb-2/data/ita_Latn/train/*.parquet", lang: it, cap: 700000}
+    fineweb2_nl: {files: "datasets/HuggingFaceFW/fineweb-2/data/nld_Latn/train/*.parquet", lang: nl, cap: 700000}
+    fineweb2_ru: {files: "datasets/HuggingFaceFW/fineweb-2/data/rus_Cyrl/train/*.parquet", lang: ru, cap: 1000000}
+    fineweb2_uk: {files: "datasets/HuggingFaceFW/fineweb-2/data/ukr_Cyrl/train/*.parquet", lang: uk, cap: 700000}
+    fineweb2_pl: {files: "datasets/HuggingFaceFW/fineweb-2/data/pol_Latn/train/*.parquet", lang: pl, cap: 1000000}
+    fineweb2_tr: {files: "datasets/HuggingFaceFW/fineweb-2/data/tur_Latn/train/*.parquet", lang: tr, cap: 700000}
+    fineweb2_ar: {files: "datasets/HuggingFaceFW/fineweb-2/data/arb_Arab/train/*.parquet", lang: ar, cap: 1000000}
+    fineweb2_fa: {files: "datasets/HuggingFaceFW/fineweb-2/data/fas_Arab/train/*.parquet", lang: fa, cap: 1000000}
+    fineweb2_he: {files: "datasets/HuggingFaceFW/fineweb-2/data/heb_Hebr/train/*.parquet", lang: he, cap: 1000000}
+    fineweb2_hi: {files: "datasets/HuggingFaceFW/fineweb-2/data/hin_Deva/train/*.parquet", lang: hi, cap: 700000}
+    fineweb2_bn: {files: "datasets/HuggingFaceFW/fineweb-2/data/ben_Beng/train/*.parquet", lang: bn, cap: 1000000}
+    fineweb2_ta: {files: "datasets/HuggingFaceFW/fineweb-2/data/tam_Taml/train/*.parquet", lang: ta, cap: 1000000}
+    fineweb2_ur: {files: "datasets/HuggingFaceFW/fineweb-2/data/urd_Arab/train/*.parquet", lang: ur, cap: 1500000}
+    fineweb2_zh: {files: "datasets/HuggingFaceFW/fineweb-2/data/cmn_Hani/train/*.parquet", lang: zh, cap: 1000000}
+    fineweb2_ja: {files: "datasets/HuggingFaceFW/fineweb-2/data/jpn_Jpan/train/*.parquet", lang: ja, cap: 1000000}
+    fineweb2_ko: {files: "datasets/HuggingFaceFW/fineweb-2/data/kor_Hang/train/*.parquet", lang: ko, cap: 1000000}
+    fineweb2_th: {files: "datasets/HuggingFaceFW/fineweb-2/data/tha_Thai/train/*.parquet", lang: th, cap: 2500000}
+    fineweb2_vi: {files: "datasets/HuggingFaceFW/fineweb-2/data/vie_Latn/train/*.parquet", lang: vi, cap: 700000}
+    fineweb2_id: {files: "datasets/HuggingFaceFW/fineweb-2/data/ind_Latn/train/*.parquet", lang: id, cap: 700000}
+
+linear:
+  bits: [20, 22, 24]
+  methods: [nbsvm]
+  workers: 8
+  chunk_clean: 50000        # clean rows per chunk (as many positives)
+  store_share: 0.1          # of clean rows: rows of the v1/v2 store (DATA/store)
+  # The fit uses a stratified subsample of the 83M-row corpus (time box on
+  # a shared box): 660k rows of every core language but English, 4.75M of
+  # English (about 20M; the held-out genre stays held out)
+  max_rows_per_lang: {default: 660000, en: 4750000}
+  # widths fitted in one run (earlier fits are reused): 22 first, then
+  #   --set "linear.fit_bits=[20, 22, 24]" for the sweep
+  fit_bits: [22]
+  sgd:
+    loss: log_loss
+    average: true
+    # alpha = c / (training rows); c from the pilot (C of LogisticRegression)
+    pilot_chunks: 10
+    pilot_bits: 22
+    pilot_c: [0.03, 0.1, 0.3, 1.0]
+    epochs: 1
+    window: 8               # chunks featurised ahead of the slowest fit
+    eval_every: 100
+  shm_dir: /dev/shm/linear_v3
+  chunk_dir: data/corpus_v3/chunks
+  standalone_valid: runs/linear_v2/valid_standalone.jsonl   # v2's slice
+  heldout_workers: 8
