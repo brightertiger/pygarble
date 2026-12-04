@@ -25,7 +25,7 @@ _LAZY = {
     "calibrate": ("gibberish.calibration", "calibrate"),
 }
 
-# Exported by 0.9 to 0.11; screening was removed after 0.11.
+# Added in 0.11.0; screening was removed after 0.11.
 _REMOVED = frozenset(
     {
         "Finding",

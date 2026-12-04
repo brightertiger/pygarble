@@ -23,10 +23,10 @@ Source tree
        options.py
      data/           # dictionaries and portable JSON tables
      validation.py   # common input validation
-     _stdio.py       # UTF-8, "\n" stdout and quiet closed pipes
      cli/            # line-oriented pygarble command
        __init__.py   # main and the public names
        _io.py        # input reading, escaping, exit codes
+       _stdout.py    # UTF-8, "\n" stdout and quiet closed pipes
        _parser.py    # argument parser
        _gibberish.py # check, score, analyze, calibrate
 

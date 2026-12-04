@@ -132,8 +132,9 @@ assert corruption.predict("hello\x00world") is True
 Screening (secrets, PII, profanity and redaction) was removed after 0.11; pin
 `pygarble<0.12` to keep using it. Gibberish APIs are unchanged.
 
-This README describes 0.11.0, the first release since 0.8.0. It is a
-breaking release: gibberish scores and the default ensemble's decisions
+This README describes the current source, which is ahead of the 0.11.0
+release on PyPI. 0.11.0 is the first release since 0.8.0 and a breaking
+release: gibberish scores and the default ensemble's decisions
 change, and no setting restores 0.8.0 output exactly. 0.8.0 imports keep
 working, with a `DeprecationWarning` where a name moved. Upgrade with
 `pip install --upgrade pygarble`.
@@ -180,7 +181,7 @@ Cite the preprint for the benchmark results and the software entry for the libra
 
 @misc{pygarble,
   author       = {Rao, Ujjwal Singh and Singh, Ricky},
-  title        = {pygarble: local detection of garbled text},
+  title        = {pygarble: local screening of text for secrets, {PII}, profanity and gibberish},
   year         = {2026},
   howpublished = {\url{https://github.com/brightertiger/pygarble}},
   version      = {0.11.0},

@@ -8,7 +8,7 @@ All notable changes to pygarble are documented here. The format follows
 ### Removed
 
 Breaking change against 0.11.0: pygarble is a gibberish detector only again.
-The screening features added in 0.9 to 0.11 (secrets, PII, profanity and
+The screening features added in 0.11.0 (secrets, PII, profanity and
 redaction) are removed. Users who need them should pin `pygarble<0.12`.
 
 - APIs: `Scanner`, `scan`, `redact`, `Finding`, `ScanReport`, `Redaction`,

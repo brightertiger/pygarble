@@ -276,9 +276,11 @@ Scores and settings
 Module layout
 ~~~~~~~~~~~~~
 
-0.11.0 adds ``pygarble.gibberish`` for gibberish detection. Top-level imports
-and old module paths point to the same implementations, so classes, enums and
-caches are shared and mixing old and new imports is supported. See
+0.11.0 adds two focused modules: ``pygarble.gibberish`` for gibberish
+detection and ``pygarble.screening`` for secrets, PII and profanity (removed
+after 0.11). Top-level imports and old module paths point to the same
+implementations, so classes, enums and caches are shared and mixing old and
+new imports is supported. See
 :doc:`architecture` for the complete layout.
 
 .. code-block:: python
@@ -288,23 +290,33 @@ caches are shared and mixing old and new imports is supported. See
 
    assert ExistingDetector is EnsembleDetector
 
-Command line
-~~~~~~~~~~~~
+Command line and optional dependencies
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-0.8.0 had no command line. 0.11.0 adds ``pygarble`` (also
-``python -m pygarble``), which reads one text per line: ``check``, ``score``,
-``analyze`` and ``calibrate``. See :doc:`cli`. The base install remains
-dependency-free. The JSON data tables under ``pygarble/data/`` ship in the
+0.8.0 had no command line. 0.11.0 adds two:
+
+* ``pygarble`` (also ``python -m pygarble``) reads one text per line:
+  ``check``, ``score``, ``analyze`` and ``calibrate``, plus ``scan`` and
+  ``redact`` (removed after 0.11). See :doc:`cli`.
+* ``pygarble-screen`` (also ``python -m pygarble.screening``) reads whole
+  documents for screening (removed after 0.11).
+
+The base install remains dependency-free. 0.11.0 also offers the extras
+``phones``, ``stdnum``, ``secrets`` and ``screening`` for optional screening
+backends (removed after 0.11). The JSON data tables under ``pygarble/data/`` ship in the
 repository and source distribution only, not the wheel, and the detector does
 not read them at runtime.
 
 What is new
 ~~~~~~~~~~~
 
+* Screening for secrets, PII and profanity with redaction: ``pygarble.scan``,
+  ``pygarble.redact``, ``pygarble.Scanner`` and ``pygarble.screening``
+  (removed after 0.11).
 * Profiles (``english``, ``english_extended``, ``legacy``, ``corruption``,
   ``spoofing``, ``llm_output``, ``english_fusion``), ``analyze()`` with spans,
   allowlists, ``strategy_kwargs`` and ``max_input_length``: :doc:`api` and
   :doc:`strategy-guide`.
 * Fisher voting and four English-reference strategies: :doc:`strategy-guide`.
 * Threshold calibration from labeled samples: :doc:`calibration`.
-* The command line: :doc:`cli`.
+* The command lines: :doc:`cli` (``pygarble-screen`` removed after 0.11).

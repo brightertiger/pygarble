@@ -1,8 +1,8 @@
 # Conformance vectors and regression checks
 
 This directory is the cross-language contract: a port of pygarble must
-reproduce these vectors (golden detector outputs) to claim compatibility. The same files double as fast regression
-checks for the Python library.
+reproduce these vectors (golden detector outputs) to claim compatibility.
+The same files double as fast regression checks for the Python library.
 
 The research benchmark is [the preprint benchmark](../paper/benchmark/protocol.md).
 This directory keeps fast behavior checks for the library; they catch

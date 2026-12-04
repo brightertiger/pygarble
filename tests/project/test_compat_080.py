@@ -176,7 +176,10 @@ def test_wrong_strategy_and_name_arguments_say_what_to_pass():
             EnsembleDetector(strategies=given)
     with pytest.raises(TypeError, match="pass a list"):
         EnsembleDetector("markov_chain")
-    for build in ():
+    for build in (
+        lambda: GarbleDetector(Strategy.VOWEL_RATIO, allowlist="damn"),
+        lambda: EnsembleDetector("markov_chain"),
+    ):
         with pytest.raises(TypeError, match="pass a list") as error:
             build()
         # Callers that caught the former ValueError keep working.
