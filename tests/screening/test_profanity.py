@@ -201,3 +201,28 @@ def test_bare_string_allowlist_is_rejected():
     with pytest.raises(ValueError, match="not a string"):
         ProfanityDetector(allowlist="ass")
     assert ProfanityDetector(allowlist=["ass"]).detect("ass") == ()
+
+
+def test_product_codes_are_code_like_but_leetspeak_profanity_is_not():
+    for text, code in [
+        ("Samsung Galaxy A55", "A55"),
+        ("tyre size P155/80R13", "P155"),
+        ("color: #a55;", "#a55"),
+        ("SKU F4G-200", "F4G"),
+    ]:
+        assert hits(text) == [(code, 0.4, "code_like")]
+    for word in ["sh1t", "a55hole", "5hit", "b1tch"]:
+        assert hits(f"you {word}") == [(word, 1.0, "strong")]
+
+
+def test_hashtags_mentions_and_markdown_emphasis_are_not_masks():
+    for text in [
+        "#hits",
+        "#hit single",
+        "@itch games",
+        "*hi*",
+        "**hi** and *hi* everyone",
+    ]:
+        assert hits(text) == [], text
+    for masked in ["sh*t", "s#it", "f**k", "*uck"]:
+        assert hits(f"{masked} you")[0][0] == masked

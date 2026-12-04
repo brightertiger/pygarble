@@ -41,6 +41,16 @@ _NAME_CONFIDENCE = 0.4  # below the scanner's default min_confidence
 _NAME_GAP = re.compile(r"^\s+$")
 _INITIAL_GAP = re.compile(r"^\.\s+$")  # "Philip K. Dick"
 _SENTENCE_END = re.compile(r"[.!?]")
+# Product, model and part codes, sizes and hex colours: a token that
+# matches a listed word only through leetspeak digits ("A55", "P155",
+# "#a55", "F4G-200") is reported below the default min_confidence.
+_CODE_CONFIDENCE = 0.4
+_LEET_DIGIT = re.compile(r"[0134578]")
+_HEX_COLOUR = re.compile(
+    r"^#(?:[0-9A-Fa-f]{3,4}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$"
+)
+_CODE_AFTER = re.compile(r"[-/][A-Za-z]*\d")
+_CODE_BEFORE = re.compile(r"\d[A-Za-z]*[-/]$")
 _PHRASE_MAX = max(len(p) for p in PHRASES)
 _PHRASE_SET = frozenset(PHRASES)
 # First words of the phrases of each length: a window can be a phrase only
@@ -83,7 +93,20 @@ def _fits(masked: str, word: str) -> bool:
 def _masked_candidates(masked: str) -> Tuple[Tuple[str, ...], bool]:
     """Strong words a lowercase masked token fits, and whether a clean
     English word fits it too. Independent of any allowlist."""
-    if not _WILD_TOKEN.match(masked) or not (set(masked) & _WILD_CHARS):
+    if not _WILD_TOKEN.match(masked):
+        return ((), False)
+    # A leading "#" or "@" opens a hashtag or a mention ("#hits",
+    # "@itch"); it is not a masked letter.
+    if masked[:1] in "#@":
+        masked = masked[1:]
+    # Markdown emphasis wraps a word in equal runs of "*" ("*hi*",
+    # "**hi**"); masking replaces letters, so the wrapped word is unmasked.
+    lead = len(masked) - len(masked.lstrip("*"))
+    trail = len(masked) - len(masked.rstrip("*"))
+    if lead and lead == trail and lead * 2 < len(masked):
+        if not set(masked[lead:-trail]) & _WILD_CHARS:
+            return ((), False)
+    if not set(masked) & _WILD_CHARS:
         return ((), False)
     if sum(1 for c in masked if c.isalpha()) < 2:
         return ((), False)
@@ -130,6 +153,16 @@ def _in_name_context(text: str, tokens: Sequence[Token], index: int) -> bool:
         if after[2][:1].isupper() and _NAME_GAP.match(gap):
             return True
     return False
+
+
+def _joined_to_code(text: str, token: Token) -> bool:
+    """The token is one part of a code joined by "-" or "/" to a part that
+    holds a digit ("F4G-200", "P155/80R13")."""
+    start, end = token[0], token[1]
+    return (
+        _CODE_AFTER.match(text, end) is not None
+        or _CODE_BEFORE.search(text[max(0, start - 16) : start]) is not None
+    )
 
 
 def _forms(group: str) -> Tuple[int, str, str]:
@@ -196,7 +229,29 @@ class ProfanityDetector:
             return (0.7, "mild")
         return None
 
+    def _digit_evidence(self, raw: str) -> bool:
+        """The token matches only because leetspeak digits stand in for
+        letters: without its digits it is not a listed word."""
+        if not _LEET_DIGIT.search(raw):
+            return False
+        return self._tier(normalize_token(re.sub(r"\d", "", raw))) is None
+
     def _single(self, token: Token) -> Optional[Tuple[float, str]]:
+        verdict = self._judge(token)
+        raw = token[2]
+        if (
+            verdict is not None
+            and verdict[0] > _CODE_CONFIDENCE
+            and (
+                _HEX_COLOUR.match(raw)
+                or sum(1 for c in raw if c.isalpha()) < 2
+            )
+            and self._digit_evidence(raw)
+        ):
+            return (_CODE_CONFIDENCE, "code_like")
+        return verdict
+
+    def _judge(self, token: Token) -> Optional[Tuple[float, str]]:
         raw, norm = token[2], token[3]
         if not norm or norm in self.allowlist:
             return None
@@ -373,6 +428,13 @@ class ProfanityDetector:
                 and _in_name_context(text, tokens, index)
             ):
                 verdict = (min(verdict[0], _NAME_CONFIDENCE), "name_context")
+            if (
+                verdict is not None
+                and verdict[0] > _CODE_CONFIDENCE
+                and _joined_to_code(text, token)
+                and self._digit_evidence(token[2])
+            ):
+                verdict = (_CODE_CONFIDENCE, "code_like")
             if verdict is not None:
                 out.append(
                     Finding(
