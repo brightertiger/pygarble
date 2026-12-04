@@ -66,6 +66,7 @@ Source tree
      redaction.py    # overlap handling and rendering
      validation.py  # common input validation
      scanner.py     # four-category scanner: the screening one plus gibberish
+     _stdio.py      # UTF-8, "\n" stdout and quiet closed pipes, both CLIs
      cli/           # line-oriented pygarble command
        __init__.py  # main and the public names
        _io.py       # input reading, escaping, exit codes

@@ -9,6 +9,7 @@ below stays importable from pygarble.cli.
 import sys
 from typing import Any, List, Optional
 
+from .._stdio import open_stdout, release_stdout, silence_stdout
 from ._gibberish import (
     analysis_row,
     format_row,
@@ -25,12 +26,9 @@ from ._io import (
     field_problem,
     iter_lines,
     load_allowlist,
-    open_stdout,
     open_text,
     read_lines,
     read_stdin,
-    release_stdout,
-    silence_stdout,
 )
 from ._parser import build_parser
 from ._scan import format_scan, make_scanner, run_scan, scan_row

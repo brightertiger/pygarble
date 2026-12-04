@@ -6,7 +6,7 @@ import json
 import sys
 from typing import Any, Dict, List, Optional, Sequence, TextIO
 
-from ..cli._io import open_stdout, release_stdout, silence_stdout
+from .._stdio import open_stdout, release_stdout, silence_stdout
 from .base import BackendError
 from .scanner import CATEGORIES, Scanner
 
