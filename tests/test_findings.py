@@ -73,3 +73,12 @@ def test_report_helpers():
     assert payload["length"] == 80
     assert payload["findings"][1]["kind"] == "jwt"
     assert "text" not in payload
+
+
+def test_report_truthiness_and_redaction_str():
+    from pygarble import Scanner
+
+    scanner = Scanner()
+    assert scanner.scan("mail jane@example.com")
+    assert not scanner.scan("the weather is nice today")
+    assert str(scanner.redact("mail jane@example.com")) == "mail [EMAIL]"

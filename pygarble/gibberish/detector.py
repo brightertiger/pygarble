@@ -62,7 +62,13 @@ class GarbleDetector:
             if finite_number("timeout_per_text", timeout_per_text) <= 0:
                 raise ValueError("timeout_per_text must be positive")
         if isinstance(strategy, str):
-            strategy = Strategy(strategy)
+            try:
+                strategy = Strategy(strategy)
+            except ValueError:
+                names = ", ".join(member.value for member in Strategy)
+                raise ValueError(
+                    f"unknown strategy: {strategy}; choose from {names}"
+                ) from None
         if not isinstance(strategy, Strategy):
             if isinstance(strategy, Enum):
                 raise NotImplementedError(
