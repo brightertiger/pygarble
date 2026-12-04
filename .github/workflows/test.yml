@@ -103,7 +103,7 @@ jobs:
     - name: Exercise optional backends without Python network access
       run: |
         gitleaks version
-        pytest tests/test_screening*.py -v --tb=short
+        pytest tests/screening/test_screening.py tests/screening/test_screening_backends.py tests/screening/test_screening_gitleaks.py tests/cli/test_screening_cli.py -v --tb=short
 
   quality:
     runs-on: ubuntu-latest

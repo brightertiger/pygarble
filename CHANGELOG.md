@@ -21,6 +21,9 @@ All notable changes to pygarble are documented here. The format follows
 - Repository layout: the data and documentation scripts moved from
   `paper/scripts/` to `tools/`, and the golden vectors from `paper/regression/`
   to `conformance/`. `paper/` now holds only the preprint and its benchmark.
+- Tests are grouped by subject under `tests/gibberish/` (one file per
+  strategy in `strategies/`), `tests/screening/`, `tests/cli/` and
+  `tests/project/`; history-named test files were folded into them.
 - Default-profile gibberish decisions change for texts that contain the newly
   known words and the transliterated letters. Compare old and new decisions
   on your own inputs.

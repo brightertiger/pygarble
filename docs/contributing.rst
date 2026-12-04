@@ -54,9 +54,9 @@ See :doc:`architecture` for the source tree and import mappings.
 
 The old root modules and category packages are compatibility pointers.
 Preserve class/enum identity, mutable module state and lazy imports when
-changing them. ``tests/test_module_layout.py`` exercises imports in both
+changing them. ``tests/project/test_module_layout.py`` exercises imports in both
 orders, patching through old paths and pickles created before the move.
-``tests/test_screening.py`` checks that standalone screening does not load
+``tests/screening/test_screening.py`` checks that standalone screening does not load
 the gibberish engine or optional dependencies by default.
 
 For backend changes, install the Python extras and Gitleaks, then run:
@@ -65,7 +65,7 @@ For backend changes, install the Python extras and Gitleaks, then run:
 
    python -m pip install -e ".[screening,dev]"
    gitleaks version
-   python -m pytest tests/test_screening*.py -q
+   python -m pytest tests/screening/test_screening*.py tests/cli/test_screening_cli.py -q
 
 Set ``PYGARBLE_GITLEAKS`` to an executable path for integration tests if
 Gitleaks is not on PATH. Tests requiring unavailable optional tools skip;
@@ -81,7 +81,7 @@ check local links, and execute the affected Python examples. Optional-backend
 examples need their dependencies installed. Mark unreleased features clearly
 and keep the standalone and combined scanner contracts distinct.
 The base suite executes every block labelled ``python`` via
-``tests/test_docs_snippets.py``. Follow the existing ``text`` block convention
+``tests/project/test_docs_snippets.py``. Follow the existing ``text`` block convention
 for examples requiring optional packages or external executables, and execute
 those examples separately with their dependencies installed.
 
