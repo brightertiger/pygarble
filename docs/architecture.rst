@@ -27,10 +27,13 @@ Choose an entry point
      - All four categories, including gibberish
      - :doc:`screening`
 
-The two scanners have different configuration contracts. Optional backends
-and custom detectors belong to the standalone scanner. Gibberish profiles,
-voting and threshold calibration belong to the gibberish API; the combined
-scanner retains its existing gibberish settings.
+``pygarble.Scanner`` is ``pygarble.screening.Scanner`` plus the gibberish
+category. Both resolve their shared options (categories, kinds, locales,
+confidence, input length, backends and custom detectors) and build their rule
+detectors in ``screening/_options.py``; ``pygarble.Scanner`` adds the
+gibberish ensemble configured by ``profile``, ``threshold`` and
+``allowlist``. Voting and threshold calibration belong to the gibberish
+API.
 
 Source tree
 -----------
@@ -45,7 +48,8 @@ Source tree
        backends/     # optional local integrations
        base.py       # detector protocols and backend errors
        _engine.py    # shared scan, filtering and redaction flow
-       scanner.py    # standalone configuration and detector composition
+       _options.py   # option resolution and detector building, both scanners
+       scanner.py    # three-category scanner (no gibberish)
        cli.py        # document-oriented command line
      gibberish/
        detector.py   # one strategy
@@ -61,8 +65,13 @@ Source tree
      findings.py     # Finding, ScanReport and Redaction
      redaction.py    # overlap handling and rendering
      validation.py  # common input validation
-     scanner.py     # compatible four-category API
-     cli.py         # existing line-oriented commands
+     scanner.py     # four-category scanner: the screening one plus gibberish
+     cli/           # line-oriented pygarble command
+       __init__.py  # main and the public names
+       _io.py       # input reading, escaping, exit codes
+       _parser.py   # argument parser
+       _gibberish.py # check, score, analyze, calibrate
+       _scan.py     # scan, redact
 
 The old detector modules and category folders also remain at the root as
 small compatibility pointers. Add implementation changes to the canonical
@@ -74,8 +83,8 @@ detectors use Python tables, not those JSON copies.
 Processing and cost
 -------------------
 
-The standalone scanner selects native rules, optional backends and custom
-detectors at construction. Each detector emits findings against the original
+Both scanners select native rules, optional backends and custom detectors
+at construction. Each detector emits findings against the original
 text. The shared engine validates spans, combines results and applies the
 confidence policy. Redaction merges overlapping qualifying findings before
 replacing text. Reports omit source values; redaction returns the transformed

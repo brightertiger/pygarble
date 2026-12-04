@@ -167,3 +167,82 @@ def test_optional_module_names_missing_setuptools(tmp_path, monkeypatch):
     assert "pygarble[stdnum]" not in str(info.value)
     with pytest.raises(ImportError, match=r"pygarble\[stdnum\]"):
         optional_module("no_such_backend_module", "stdnum")
+
+
+def test_top_level_scanner_takes_the_screening_options():
+    import pygarble
+
+    class Unhashable(CustomDetector):
+        __hash__ = None
+
+    text = "mail a@b.co ID123 damn qxzjkwpv bnmqwer zzxqv"
+    full = LegacyScanner(
+        detectors=[CustomDetector()], profanity_tiers=["mild"]
+    )
+    assert full.scan(text).kinds() == (
+        "customer_id",
+        "email",
+        "garbled",
+        "profanity",
+    )
+    only = LegacyScanner(detectors=[CustomDetector()], builtin=False)
+    assert only.scan(text).kinds() == ("customer_id",)
+    assert (
+        only.scan(text).findings
+        == Scanner(detectors=[CustomDetector()], builtin=False)
+        .scan(text)
+        .findings
+    )
+    # An unhashable option value skips the module-level scanner cache.
+    report = pygarble.scan(text, detectors=[Unhashable()], builtin=False)
+    assert report.kinds() == ("customer_id",)
+
+
+def test_module_scan_does_not_cache_custom_detectors():
+    import pygarble
+    from pygarble import scanner as module
+
+    class Finder:
+        category = "pii"
+        kinds = frozenset({"customer_id"})
+
+        def __init__(self, needle):
+            self.needle = needle
+
+        def __eq__(self, other):
+            return isinstance(other, Finder)
+
+        def __hash__(self):
+            return 0
+
+        def detect(self, text):
+            start = text.find(self.needle)
+            if start < 0:
+                return ()
+            end = start + len(self.needle)
+            return (Finding("pii", "customer_id", start, end, 0.9, "c"),)
+
+    module._CACHE.clear()
+    text = "ID123 and ID999"
+    first = pygarble.scan(text, detectors=[Finder("ID123")], builtin=False)
+    second = pygarble.scan(text, detectors=[Finder("ID999")], builtin=False)
+    assert [f.start for f in first.findings] == [0]
+    assert [f.start for f in second.findings] == [10]
+    assert not module._CACHE
+
+
+def test_top_level_scanner_always_validates_profanity_tiers():
+    with pytest.raises(ValueError, match="tiers"):
+        LegacyScanner(categories=["pii"], profanity_tiers=["nope"])
+    with pytest.raises(ValueError, match="tiers"):
+        Scanner(categories=["pii"], profanity_tiers=["nope"])
+
+
+def test_python_dash_m_pygarble_cli_runs_the_cli():
+    result = subprocess.run(
+        [sys.executable, "-m", "pygarble.cli", "check", "-t", "hello world"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == "clean\thello world\n"

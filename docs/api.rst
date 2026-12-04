@@ -49,8 +49,8 @@ these adapter classes does not load optional dependencies. Scan errors
 propagate; they do not become clean reports. A custom detector declares its
 ``category`` and ``kinds``, and returns findings with original-text offsets.
 
-Compatible combined scanner
----------------------------
+Combined scanner
+----------------
 
 .. autoclass:: pygarble.Scanner
    :members: scan, scan_batch, iter_scan, redact
@@ -61,9 +61,12 @@ Compatible combined scanner
 .. autofunction:: pygarble.redact
 
 This scanner keeps all four categories, including gibberish, enabled by
-default. Its convenience functions reuse a cached scanner per configuration.
-It does not accept the standalone scanner's ``backends`` or ``detectors``
-settings. See :doc:`screening` for the existing contract.
+default. It accepts every option of ``pygarble.screening.Scanner``
+(``backends``, ``backend_options``, ``detectors``, ``builtin`` and
+``profanity_tiers``) plus the gibberish settings. Its convenience functions
+reuse a cached scanner per configuration; an option value that cannot be
+hashed, such as a ``backend_options`` dict, builds an uncached scanner. See
+:doc:`screening`.
 
 Findings
 --------
