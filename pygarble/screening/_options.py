@@ -9,6 +9,7 @@ module never imports the gibberish package.
 
 from typing import (
     Any,
+    Callable,
     Dict,
     FrozenSet,
     Iterable,
@@ -262,8 +263,6 @@ def build_detectors(
     profanity does not run (pygarble.screening.Scanner); without it they
     are validated only when it runs (pygarble.Scanner).
     """
-    selected = options.selected
-    chosen = options.categories
 
     def profanity() -> ProfanityDetector:
         return ProfanityDetector(
@@ -273,43 +272,72 @@ def build_detectors(
     eager = profanity() if check_unselected else None
     found: List[Detector] = []
     if builtin:
-        live = selected & (
-            SECRET_KINDS
-            if secrets_without_context
-            else SECRET_KINDS - {"high_entropy_string"}
-        )
-        if "secrets" in chosen and live:
-            secrets = SecretsDetector(
-                kinds=selected & SECRET_KINDS,
-                without_context=secrets_without_context,
+        found.extend(
+            _builtin_detectors(
+                options,
+                (lambda: eager) if eager is not None else profanity,
+                secrets_without_context,
             )
-            found.append(_Selected(secrets, live, False))
-        live = selected & locale_kinds(options.locales)
-        if "pii" in chosen and live:
-            pii = PIIDetector(kinds=live, locales=options.locales)
-            found.append(_Selected(pii, live, False))
-        live = selected & PROFANITY_KINDS
-        if "profanity" in chosen and live:
-            words = eager if eager is not None else profanity()
-            found.append(_Selected(words, live, False))
+        )
+    found.extend(_backend_detectors(options))
+    found.extend(_custom_detectors(options))
+    return found
+
+
+def _builtin_detectors(
+    options: ScanOptions,
+    profanity: Callable[[], ProfanityDetector],
+    secrets_without_context: bool,
+) -> List[Detector]:
+    selected = options.selected
+    chosen = options.categories
+    found: List[Detector] = []
+    live = selected & (
+        SECRET_KINDS
+        if secrets_without_context
+        else SECRET_KINDS - {"high_entropy_string"}
+    )
+    if "secrets" in chosen and live:
+        secrets = SecretsDetector(
+            kinds=selected & SECRET_KINDS,
+            without_context=secrets_without_context,
+        )
+        found.append(_Selected(secrets, live, False))
+    live = selected & locale_kinds(options.locales)
+    if "pii" in chosen and live:
+        pii = PIIDetector(kinds=live, locales=options.locales)
+        found.append(_Selected(pii, live, False))
+    live = selected & PROFANITY_KINDS
+    if "profanity" in chosen and live:
+        found.append(_Selected(profanity(), live, False))
+    return found
+
+
+def _backend_detectors(options: ScanOptions) -> List[Detector]:
+    found: List[Detector] = []
     for name in options.backends:
         from .backends import BACKENDS
 
         factory = BACKENDS[name]
-        if factory.category not in chosen:
+        if factory.category not in options.categories:
             raise ValueError("backend category is not selected: " + name)
-        if selected & factory.kinds:
+        if options.selected & factory.kinds:
             backend = factory(**dict(options.backend_options.get(name, {})))
-            live = selected & backend.kinds
+            live = options.selected & backend.kinds
             if live:
                 found.append(_Selected(backend, live, True))
+    return found
+
+
+def _custom_detectors(options: ScanOptions) -> List[Detector]:
+    found: List[Detector] = []
     for detector, declared in options.custom:
-        if detector.category not in chosen:
+        if detector.category not in options.categories:
             raise ValueError(
                 "custom detector category is not selected: "
                 + detector.category
             )
-        live = selected & declared
+        live = options.selected & declared
         if live:
             found.append(_Selected(detector, live, True, declared))
     return found

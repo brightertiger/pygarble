@@ -108,51 +108,61 @@ def _read(handle: TextIO, limit: int) -> str:
     return text
 
 
+def _scanner(args: argparse.Namespace) -> Scanner:
+    options = json.loads(args.backend_options)
+    if not isinstance(options, dict) or any(
+        not isinstance(value, dict) for value in options.values()
+    ):
+        raise ValueError("backend-options must map backend names to objects")
+    return Scanner(
+        categories=_csv(args.categories),
+        backends=() if args.backends is None else _csv(args.backends),
+        backend_options=options,
+        builtin=not args.no_builtin,
+        kinds=None if args.kinds is None else _csv(args.kinds),
+        exclude_kinds=(
+            () if args.exclude_kinds is None else _csv(args.exclude_kinds)
+        ),
+        locales=_csv(args.locales),
+        min_confidence=args.min_confidence,
+        max_input_length=args.max_input_length,
+    )
+
+
+def _document(source: str, limit: int) -> str:
+    if source == "-":
+        return _read(sys.stdin, limit)
+    try:
+        with open(source, encoding="utf-8", newline="") as handle:
+            return _read(handle, limit)
+    except OSError:
+        raise _Unreadable(source) from None
+
+
+def _run(args: argparse.Namespace) -> int:
+    """Scan or redact each input; 1 if a scanned document is flagged."""
+    scanner = _scanner(args)
+    flagged = False
+    for source in args.inputs or ["-"]:
+        text = _document(source, args.max_input_length)
+        if args.command == "redact":
+            sys.stdout.write(scanner.redact(text, mode=args.mode).text)
+        else:
+            report = scanner.scan(text)
+            flagged = flagged or report.flagged
+            row: Dict[str, Any] = report.to_dict()
+            if args.include_text:
+                row["text"] = text
+            print(json.dumps(row, ensure_ascii=True))
+    # Surface a closed pipe here rather than at interpreter exit.
+    sys.stdout.flush()
+    return int(flagged)
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     args = _parser().parse_intermixed_args(argv)
     try:
-        options = json.loads(args.backend_options)
-        if not isinstance(options, dict) or any(
-            not isinstance(value, dict) for value in options.values()
-        ):
-            raise ValueError(
-                "backend-options must map backend names to objects"
-            )
-        scanner = Scanner(
-            categories=_csv(args.categories),
-            backends=() if args.backends is None else _csv(args.backends),
-            backend_options=options,
-            builtin=not args.no_builtin,
-            kinds=None if args.kinds is None else _csv(args.kinds),
-            exclude_kinds=(
-                () if args.exclude_kinds is None else _csv(args.exclude_kinds)
-            ),
-            locales=_csv(args.locales),
-            min_confidence=args.min_confidence,
-            max_input_length=args.max_input_length,
-        )
-        flagged = False
-        for source in args.inputs or ["-"]:
-            if source == "-":
-                text = _read(sys.stdin, args.max_input_length)
-            else:
-                try:
-                    with open(source, encoding="utf-8", newline="") as handle:
-                        text = _read(handle, args.max_input_length)
-                except OSError:
-                    raise _Unreadable(source) from None
-            if args.command == "redact":
-                sys.stdout.write(scanner.redact(text, mode=args.mode).text)
-            else:
-                report = scanner.scan(text)
-                flagged = flagged or report.flagged
-                row: Dict[str, Any] = report.to_dict()
-                if args.include_text:
-                    row["text"] = text
-                print(json.dumps(row, ensure_ascii=True))
-        # Surface a closed pipe here rather than at interpreter exit.
-        sys.stdout.flush()
-        return int(flagged)
+        return _run(args)
     except BrokenPipeError:
         # The reader went away (e.g. `| head`); that is not a failed scan.
         # Point stdout at devnull so the final flush cannot raise again.

@@ -7,7 +7,7 @@ import shutil
 import subprocess
 import tempfile
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple, cast
+from typing import Any, Dict, List, Optional, Set, Tuple, cast
 
 from ...findings import Finding, sort_key
 from ...validation import finite_number
@@ -51,61 +51,10 @@ class GitleaksDetector:
         # decoding the prefix for each finding is quadratic on dense input.
         spans: List[Tuple[int, int, str]] = []
         for row in rows:
-            if not isinstance(row, dict):
-                raise BackendError("invalid Gitleaks finding")
-            coords = [
-                row.get(key)
-                for key in ("StartLine", "EndLine", "StartColumn", "EndColumn")
-            ]
-            if any(type(value) is not int for value in coords):
-                raise BackendError("invalid Gitleaks coordinates")
-            first, last, left, right = cast(List[int], coords)
-            secret = row.get("Secret")
-            rule = row.get("RuleID")
-            if (
-                not 1 <= first <= last <= len(lines)
-                or not 1 <= left <= len(lines[first - 1]) + (first > 1)
-                or not 1 <= right <= len(lines[last - 1]) + (last > 1)
-                or not isinstance(secret, str)
-                or not secret
-                or not isinstance(rule, str)
-                or not _RULE_ID.fullmatch(rule)
-            ):
-                raise BackendError("invalid Gitleaks finding")
-            value = secret.encode("utf-8")
-            # Gitleaks 8.x counts the preceding LF as column one on later
-            # lines. Accept ordinary one-based columns too, but only when
-            # the reported secret actually exists within the reported span.
-            cursor = -1
-            for preceding_lf in (True, False):
-                start = offsets[first - 1] + left - 1
-                end = offsets[last - 1] + right
-                if preceding_lf:
-                    start -= int(first > 1)
-                    end -= int(last > 1)
-                segment = raw[start:end]
-                cursor = segment.find(value)
-                if cursor >= 0:
-                    break
-            if cursor < 0:
-                # Decoded/transformed secrets have no reliable source span.
-                # A failed mapping must never yield a clean or partial scan.
-                raise BackendError("Gitleaks value has no original-text span")
-            while cursor >= 0:
-                spans.append(
-                    (start + cursor, start + cursor + len(value), rule)
-                )
-                cursor = segment.find(value, cursor + len(value))
-        needed = {point for start, end, _ in spans for point in (start, end)}
-        positions: Dict[int, int] = {}
-        byte_offset = 0
-        for index, char in enumerate(text):
-            if byte_offset in needed:
-                positions[byte_offset] = index
-            byte_offset += len(char.encode("utf-8"))
-        positions[byte_offset] = len(text)
-        if needed - positions.keys():
-            raise BackendError("Gitleaks offset splits a Unicode character")
+            spans.extend(_row_spans(row, raw, lines, offsets))
+        positions = _char_positions(
+            text, {point for start, end, _ in spans for point in (start, end)}
+        )
         return tuple(
             sorted(
                 {
@@ -183,3 +132,69 @@ class GitleaksDetector:
         ):
             # Subprocess output and reports may contain actual credentials.
             raise BackendError("Gitleaks scan failed or timed out") from None
+
+
+def _row_spans(
+    row: Any, raw: bytes, lines: List[bytes], offsets: List[int]
+) -> List[Tuple[int, int, str]]:
+    """Byte spans of every occurrence of one reported secret within the
+    span Gitleaks reported for it; raises unless there is at least one."""
+    if not isinstance(row, dict):
+        raise BackendError("invalid Gitleaks finding")
+    coords = [
+        row.get(key)
+        for key in ("StartLine", "EndLine", "StartColumn", "EndColumn")
+    ]
+    if any(type(value) is not int for value in coords):
+        raise BackendError("invalid Gitleaks coordinates")
+    first, last, left, right = cast(List[int], coords)
+    secret = row.get("Secret")
+    rule = row.get("RuleID")
+    if (
+        not 1 <= first <= last <= len(lines)
+        or not 1 <= left <= len(lines[first - 1]) + (first > 1)
+        or not 1 <= right <= len(lines[last - 1]) + (last > 1)
+        or not isinstance(secret, str)
+        or not secret
+        or not isinstance(rule, str)
+        or not _RULE_ID.fullmatch(rule)
+    ):
+        raise BackendError("invalid Gitleaks finding")
+    value = secret.encode("utf-8")
+    # Gitleaks 8.x counts the preceding LF as column one on later lines.
+    # Accept ordinary one-based columns too, but only when the reported
+    # secret actually exists within the reported span.
+    cursor = -1
+    for preceding_lf in (True, False):
+        start = offsets[first - 1] + left - 1
+        end = offsets[last - 1] + right
+        if preceding_lf:
+            start -= int(first > 1)
+            end -= int(last > 1)
+        segment = raw[start:end]
+        cursor = segment.find(value)
+        if cursor >= 0:
+            break
+    if cursor < 0:
+        # Decoded/transformed secrets have no reliable source span. A
+        # failed mapping must never yield a clean or partial scan.
+        raise BackendError("Gitleaks value has no original-text span")
+    spans = []
+    while cursor >= 0:
+        spans.append((start + cursor, start + cursor + len(value), rule))
+        cursor = segment.find(value, cursor + len(value))
+    return spans
+
+
+def _char_positions(text: str, needed: Set[int]) -> Dict[int, int]:
+    """Character index of each needed UTF-8 byte offset of text."""
+    positions: Dict[int, int] = {}
+    byte_offset = 0
+    for index, char in enumerate(text):
+        if byte_offset in needed:
+            positions[byte_offset] = index
+        byte_offset += len(char.encode("utf-8"))
+    positions[byte_offset] = len(text)
+    if needed - positions.keys():
+        raise BackendError("Gitleaks offset splits a Unicode character")
+    return positions

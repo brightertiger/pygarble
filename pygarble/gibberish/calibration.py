@@ -70,6 +70,37 @@ def calibrate(
     were not passed explicitly, which keeps the reported metrics exact; it
     never applies to the 1.0 fallback.
     """
+    garbled_texts, clean_texts, limit = _checked(
+        garbled, clean, objective, max_false_positive_rate
+    )
+    # Sorted once so each candidate cut is counted by bisection.
+    garbled_scores: List[float] = sorted(detector.score(garbled_texts))
+    clean_scores: List[float] = sorted(detector.score(clean_texts))
+    if thresholds is None:
+        candidates = sorted(
+            set(garbled_scores) | set(clean_scores) | {0.0, 1.0}
+        )
+    else:
+        candidates = sorted(
+            {unit_interval("threshold", t) for t in thresholds}
+        )
+    points = tuple(_point(t, garbled_scores, clean_scores) for t in candidates)
+    best, fallback = _choose(points, limit, garbled_scores, clean_scores)
+    observed = set(garbled_scores) | set(clean_scores)
+    if thresholds is None and not fallback and best.threshold in observed:
+        best = _gap_midpoint(best, candidates)
+    return CalibrationReport(
+        best, objective, limit, len(garbled_texts), len(clean_texts), points
+    )
+
+
+def _checked(
+    garbled: Iterable[str],
+    clean: Iterable[str],
+    objective: str,
+    max_false_positive_rate: Optional[float],
+) -> Tuple[List[str], List[str], Optional[float]]:
+    """Both samples as lists, and the false-positive limit (max_fpr only)."""
     garbled_texts = list(garbled)
     clean_texts = list(clean)
     if not garbled_texts or not clean_texts:
@@ -93,37 +124,31 @@ def calibrate(
         limit = unit_interval(
             "max_false_positive_rate", max_false_positive_rate
         )
-    # Sorted once so each candidate cut is counted by bisection.
-    garbled_scores: List[float] = sorted(detector.score(garbled_texts))
-    clean_scores: List[float] = sorted(detector.score(clean_texts))
-    if thresholds is None:
-        candidates = sorted(
-            set(garbled_scores) | set(clean_scores) | {0.0, 1.0}
-        )
-    else:
-        candidates = sorted(
-            {unit_interval("threshold", t) for t in thresholds}
-        )
-    points = tuple(_point(t, garbled_scores, clean_scores) for t in candidates)
-    fallback = False
-    if objective == "f1":
-        best = max(points, key=lambda p: (p.f1, p.threshold))
-    else:
-        assert limit is not None  # set above whenever objective is max_fpr
-        eligible = [p for p in points if p.false_positive_rate <= limit]
-        if eligible:
-            best = max(eligible, key=lambda p: (p.recall, p.threshold))
-        else:
-            best = _point(1.0, garbled_scores, clean_scores)
-            fallback = True
-    observed = set(garbled_scores) | set(clean_scores)
-    if thresholds is None and not fallback and best.threshold in observed:
-        below = [t for t in candidates if t < best.threshold]
-        if below:
-            # No observed score lies strictly inside the gap, so every
-            # metric of the chosen cut holds at the midpoint too.
-            midpoint = (max(below) + best.threshold) / 2
-            best = replace(best, threshold=midpoint)
-    return CalibrationReport(
-        best, objective, limit, len(garbled_texts), len(clean_texts), points
-    )
+    return garbled_texts, clean_texts, limit
+
+
+def _choose(
+    points: Sequence[ThresholdPoint],
+    limit: Optional[float],
+    garbled_scores: Sequence[float],
+    clean_scores: Sequence[float],
+) -> Tuple[ThresholdPoint, bool]:
+    """The best point (highest F1, or highest recall within the limit),
+    and whether no point met the limit so the cut 1.0 stands in."""
+    if limit is None:
+        return max(points, key=lambda p: (p.f1, p.threshold)), False
+    eligible = [p for p in points if p.false_positive_rate <= limit]
+    if eligible:
+        return max(eligible, key=lambda p: (p.recall, p.threshold)), False
+    return _point(1.0, garbled_scores, clean_scores), True
+
+
+def _gap_midpoint(
+    best: ThresholdPoint, candidates: Sequence[float]
+) -> ThresholdPoint:
+    below = [t for t in candidates if t < best.threshold]
+    if not below:
+        return best
+    # No observed score lies strictly inside the gap, so every metric of
+    # the chosen cut holds at the midpoint too.
+    return replace(best, threshold=(max(below) + best.threshold) / 2)
