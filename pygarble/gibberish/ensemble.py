@@ -117,7 +117,10 @@ class EnsembleDetector:
         )
         if strategies is None:
             if self.profile not in PROFILES:
-                raise ValueError(f"unknown profile: {self.profile}")
+                raise ValueError(
+                    f"unknown profile: {self.profile}; "
+                    f"choose from {', '.join(sorted(PROFILES))}"
+                )
             strategies = list(PROFILES[self.profile])
         if not strategies:
             raise ValueError("strategies must contain at least one strategy")

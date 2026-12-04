@@ -82,3 +82,25 @@ def test_empty_document():
         "length": 0,
         "findings": [],
     }
+
+
+def test_failure_classes_have_distinct_fixed_messages(tmp_path):
+    secret = "secret-sensitive-value"
+    missing = run("scan", str(tmp_path / "nope.txt"))
+    assert "cannot read input file" in missing.stderr
+    bad_utf8 = tmp_path / "bad.txt"
+    bad_utf8.write_bytes(b"\xff\xfe" + secret.encode())
+    assert "not valid UTF-8" in run("scan", str(bad_utf8)).stderr
+    large = run("scan", "--max-input-length", "4", text=secret)
+    assert "--max-input-length" in large.stderr
+    option = run("scan", "--backend-options", "[]", text=secret)
+    assert "invalid option value" in option.stderr
+    for result in (missing, large, option):
+        assert result.returncode == 2 and secret not in result.stderr
+
+
+def test_version_and_option_help():
+    assert run("--version").stdout.startswith("pygarble-screen ")
+    helptext = run("--help").stdout
+    assert "--min-confidence MIN_CONFIDENCE" in helptext
+    assert "lowest finding confidence" in helptext

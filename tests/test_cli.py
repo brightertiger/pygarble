@@ -5,6 +5,8 @@ import json
 import subprocess
 import sys
 
+import pytest
+
 from pygarble import __version__
 from pygarble.cli import main
 
@@ -391,3 +393,27 @@ def test_field_line_numbers_ignore_bare_carriage_return(capsys, tmp_path):
     assert len(errors) == 2
     assert errors[0].startswith("line 1: invalid JSON")
     assert errors[1] == "line 2: missing field 'msg'"
+
+
+def test_unknown_profile_and_strategy_list_choices(capsys):
+    from pygarble import GarbleDetector
+
+    assert main(["check", "--profile", "englsh", "-t", "x"]) == 2
+    err = capsys.readouterr().err
+    assert "unknown profile: englsh" in err and "english_extended" in err
+    with pytest.raises(ValueError, match="markov_chain"):
+        GarbleDetector("markov")
+
+
+def test_bare_pygarble_prints_full_help_and_exits_two(capsys):
+    assert main([]) == 2
+    err = capsys.readouterr().err
+    assert "secrets" in err and "profanity" in err and "gibberish" in err
+    assert err.index("scan ") < err.index("check ")
+    assert "pygarble redact" in err
+
+
+def test_profile_help_lists_choices(capsys):
+    with pytest.raises(SystemExit):
+        main(["scan", "--help"])
+    assert "english_extended" in capsys.readouterr().out
