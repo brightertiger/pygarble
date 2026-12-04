@@ -45,11 +45,13 @@ Kinds
      - 0.9
    * - ``credit_card``
      - all
-     - 13 to 19 digits with a known brand prefix and a valid Luhn check
+     - 13 to 19 digits with a known brand prefix and a valid Luhn check; a
+       trailing group such as an expiry or CVV is left out of the span
      - 1.0
    * - ``iban``
      - all
-     - country code, valid mod-97 check and the country's length
+     - country code, valid mod-97 check and the country's length; a
+       trailing word such as ``BIC`` is left out of the span
      - 1.0
    * - ``ipv4``, ``ipv6``
      - all

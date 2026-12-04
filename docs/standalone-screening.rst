@@ -205,7 +205,7 @@ Custom detectors
 
 Supply per-instance detectors implementing ``ScreeningDetector``. Their
 ``category`` must be secrets, PII or profanity, ``kinds`` declares supported
-names, and ``detect`` returns findings in original Python character offsets.
+names as any iterable of strings (a set, list or tuple), and ``detect`` returns findings in original Python character offsets.
 Reasons must be static descriptions, never copies of matched values.
 
 .. code-block:: python

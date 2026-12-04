@@ -275,9 +275,13 @@ Keyboard paths and repetition
 -----------------------------
 
 Keyboard adjacency supports QWERTY, AZERTY, and QWERTZ with digit-row neighbors.
-It checks straight rows and substantially covered adjacent-key paths. It does not
-detect every possible keyboard walk. Repetition detects character, word, and
-bounded phrase repetition; intentional repetition can also be flagged.
+It checks straight rows and substantially covered adjacent-key paths. A walk
+from one digit to another does not count, so IDs such as ``IMG20231204`` stay
+clean. It does not detect every possible keyboard walk. Repetition detects
+character, word, and bounded phrase repetition of units that contain a letter;
+digit tables, MAC addresses and timecodes are not repetition, and neither is a
+held letter in an English word (``sooooo``). Other intentional repetition can
+still be flagged.
 
 .. code-block:: python
 

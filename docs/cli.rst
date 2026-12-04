@@ -33,7 +33,8 @@ redacted outputs are concatenated without adding separators.
 
 Inputs default to stdin; ``-`` also names stdin. The CLI reads at most
 ``--max-input-length`` Python characters (default 1,000,000), and rejects
-oversized documents and invalid UTF-8. The Python scanner's input limit is
+oversized documents and invalid UTF-8. A UTF-8 byte order mark at the start
+of a document is dropped. The Python scanner's input limit is
 ``None`` by default. Exit code 0 means no flagged document for ``scan``, or
 successful redaction; 1 means ``scan`` flagged at least one document; 2 means
 an input, configuration or backend error. Each failure class prints its own
@@ -66,7 +67,8 @@ Gibberish line commands
 -----------------------
 
 The following ``pygarble`` commands read UTF-8 one text per line; invalid
-UTF-8 is replaced with U+FFFD.
+UTF-8 is replaced with U+FFFD. A byte order mark at the start of a file,
+stdin or an ``--allowlist`` file is dropped.
 
 Check lines from stdin or files
 -------------------------------
