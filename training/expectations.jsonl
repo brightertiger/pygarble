@@ -1,0 +1,297 @@
+{"text": "The meeting has been moved to Thursday afternoon because the client is travelling.", "label": 0, "note": "clean: prose English"}
+{"text": "I walked along the river this morning and watched the fog lift slowly off the water.", "label": 0, "note": "clean: prose English"}
+{"text": "Please remember to submit your timesheet before the end of the month.", "label": 0, "note": "clean: prose English"}
+{"text": "In the long run, small consistent improvements matter more than occasional heroic efforts, and that is as true for software projects as it is for personal fitness or learning a language.", "label": 0, "note": "clean: prose English long"}
+{"text": "Привет, как дела? Сегодня мы идём в кино после работы.", "label": 0, "note": "clean: prose Russian"}
+{"text": "Москва — столица России и один из крупнейших городов Европы, известный своей историей и архитектурой.", "label": 0, "note": "clean: prose Russian long"}
+{"text": "Καλημέρα σας, πώς είστε σήμερα; Ελπίζω να περάσατε καλά.", "label": 0, "note": "clean: prose Greek"}
+{"text": "مرحبا، كيف حالك اليوم؟ أتمنى أن تكون بخير.", "label": 0, "note": "clean: prose Arabic"}
+{"text": "שלום, מה שלומך היום? אני מקווה שהכול בסדר.", "label": 0, "note": "clean: prose Hebrew"}
+{"text": "नमस्ते, आप कैसे हैं? आज मौसम बहुत अच्छा है।", "label": 0, "note": "clean: prose Hindi"}
+{"text": "今天天气很好，我们一起去公园散步吧。", "label": 0, "note": "clean: prose Chinese"}
+{"text": "今日はとても天気がいいので、公園へ散歩に行きましょう。", "label": 0, "note": "clean: prose Japanese"}
+{"text": "오늘은 날씨가 정말 좋아서 공원에 산책하러 가고 싶어요.", "label": 0, "note": "clean: prose Korean"}
+{"text": "วันนี้อากาศดีมาก เราไปเดินเล่นที่สวนสาธารณะกันเถอะ", "label": 0, "note": "clean: prose Thai"}
+{"text": "Guten Morgen, ich möchte bitte zwei Brötchen und einen Kaffee bestellen.", "label": 0, "note": "clean: prose German"}
+{"text": "Mañana vamos a visitar a mis abuelos en el pueblo, si el tiempo lo permite.", "label": 0, "note": "clean: prose Spanish"}
+{"text": "Bugün hava çok güzel, akşam arkadaşlarla yürüyüşe çıkacağız.", "label": 0, "note": "clean: prose Turkish"}
+{"text": "Habari za asubuhi, tafadhali nipe maji ya kunywa.", "label": 0, "note": "clean: prose Swahili"}
+{"text": "Hôm nay trời đẹp quá, chúng ta đi dạo công viên nhé.", "label": 0, "note": "clean: prose Vietnamese"}
+{"text": "Je voudrais réserver une table pour quatre personnes ce soir, s'il vous plaît.", "label": 0, "note": "clean: prose French"}
+{"text": "Amanhã vamos à praia se o tempo estiver bom, quer vir connosco?", "label": 0, "note": "clean: prose Portuguese"}
+{"text": "Ho dimenticato le chiavi a casa, puoi aprirmi la porta quando arrivi?", "label": 0, "note": "clean: prose Italian"}
+{"text": "thx for teh help, i relly apreciate it", "label": 0, "note": "clean: typos"}
+{"text": "cant wait 2 see u guys tmrw, gonna b epic", "label": 0, "note": "clean: slang abbreviations"}
+{"text": "brb gotta grab food, ttyl", "label": 0, "note": "clean: slang abbreviations"}
+{"text": "omg this is sooo gonna be lit fr fr no cap", "label": 0, "note": "clean: slang"}
+{"text": "recieve the pakage definately tomorow", "label": 0, "note": "clean: typos"}
+{"text": "soooo", "label": 0, "note": "clean: elongation"}
+{"text": "heyyyyy whats upppp", "label": 0, "note": "clean: elongation"}
+{"text": "nooooo way thats amaaazing", "label": 0, "note": "clean: elongation"}
+{"text": "hahaha", "label": 0, "note": "clean: laughter"}
+{"text": "hehehe", "label": 0, "note": "clean: laughter"}
+{"text": "lmaoooo hahahaha that was gold", "label": 0, "note": "clean: laughter"}
+{"text": "THIS IS THE BEST DAY EVER", "label": 0, "note": "clean: all caps"}
+{"text": "PLEASE READ THE INSTRUCTIONS BEFORE ASSEMBLY", "label": 0, "note": "clean: all caps"}
+{"text": "WHY IS NOBODY ANSWERING MY EMAILS", "label": 0, "note": "clean: all caps"}
+{"text": "i went to the shop and bought some milk then came home and made tea", "label": 0, "note": "clean: no punctuation"}
+{"text": "ok so basically what happened was he forgot the keys and we had to wait outside for an hour", "label": 0, "note": "clean: no punctuation"}
+{"text": "ithinkweshouldgo", "label": 0, "note": "clean: no spaces"}
+{"text": "thankyouverymuch", "label": 0, "note": "clean: no spaces"}
+{"text": "see youtomorrow then", "label": 0, "note": "clean: no spaces"}
+{"text": "Priya Raghunathan", "label": 0, "note": "clean: name"}
+{"text": "Bjorn Kowalczyk-Nakamura", "label": 0, "note": "clean: name"}
+{"text": "@brightertiger", "label": 0, "note": "clean: handle"}
+{"text": "#MondayMotivation", "label": 0, "note": "clean: hashtag"}
+{"text": "Galaxy A55", "label": 0, "note": "clean: product name"}
+{"text": "iPhone 15 Pro Max", "label": 0, "note": "clean: product name"}
+{"text": "IMG20231204", "label": 0, "note": "clean: code"}
+{"text": "ORD-2024-00123", "label": 0, "note": "clean: code"}
+{"text": "SKU-AX-99213-BLK", "label": 0, "note": "clean: code"}
+{"text": "https://www.example.com/products/shoes?id=4812&ref=newsletter", "label": 0, "note": "clean: URL"}
+{"text": "http://example.org/docs/getting-started", "label": 0, "note": "clean: URL"}
+{"text": "www.example.com", "label": 0, "note": "clean: URL"}
+{"text": "jane.doe@example.com", "label": 0, "note": "clean: email"}
+{"text": "support+billing@example.org", "label": 0, "note": "clean: email"}
+{"text": "Contact me at m.okafor@example.com if you have questions.", "label": 0, "note": "clean: email in prose"}
+{"text": "3.14159265", "label": 0, "note": "clean: numbers"}
+{"text": "1,234,567.89", "label": 0, "note": "clean: numbers"}
+{"text": "42", "label": 0, "note": "clean: numbers"}
+{"text": "2024-12-04", "label": 0, "note": "clean: date"}
+{"text": "04/12/2024", "label": 0, "note": "clean: date"}
+{"text": "March 3rd, 2025 at 7:30 PM", "label": 0, "note": "clean: date"}
+{"text": "+1 (415) 555-0132", "label": 0, "note": "clean: phone"}
+{"text": "+44 20 7946 0958", "label": 0, "note": "clean: phone"}
+{"text": "555-867-5309", "label": 0, "note": "clean: phone"}
+{"text": "+91 98765 43210", "label": 0, "note": "clean: phone"}
+{"text": "221B Baker Street, London NW1 6XE, United Kingdom", "label": 0, "note": "clean: postal address"}
+{"text": "1600 Example Avenue, Suite 400, Springfield, IL 62704", "label": 0, "note": "clean: postal address"}
+{"text": "def add(a, b): return a + b", "label": 0, "note": "clean: code Python"}
+{"text": "const total = items.map(i => i.price * i.qty).reduce((a, b) => a + b, 0);", "label": 0, "note": "clean: code JavaScript"}
+{"text": "SELECT name, COUNT(*) FROM orders WHERE status = 'shipped' GROUP BY name;", "label": 0, "note": "clean: code SQL"}
+{"text": "grep -rn \"TODO\" src/ | wc -l", "label": 0, "note": "clean: code shell"}
+{"text": "ok", "label": 0, "note": "clean: short answer"}
+{"text": "n/a", "label": 0, "note": "clean: short answer"}
+{"text": "idk", "label": 0, "note": "clean: short answer"}
+{"text": "yes", "label": 0, "note": "clean: short answer"}
+{"text": "nope", "label": 0, "note": "clean: short answer"}
+{"text": "😂😂😂", "label": 0, "note": "clean: emoji"}
+{"text": "Great job team 🎉👏", "label": 0, "note": "clean: emoji"}
+{"text": "❤️🔥", "label": 0, "note": "clean: emoji"}
+{"text": "We had a lovely dinner at the new place downtown last night and the pasta was honestly perfect xkqzv", "label": 0, "note": "clean: small junk share"}
+{"text": "Thanks for sending the report over, I will review it on Friday and get back to you with comments asdf", "label": 0, "note": "clean: small junk share"}
+{"text": "The ticket ref is TCK-88213-ZQ and the customer says the printer still jams after the update", "label": 0, "note": "clean: small identifier share"}
+{"text": "She said donâ€™t worry about it, weâ€™ll sort it out tomorrow", "label": 0, "note": "clean: mojibake fragment"}
+{"text": "The cafÃ© on the corner serves great coffee and fresh bread every morning", "label": 0, "note": "clean: mojibake fragment"}
+{"text": "RT @example_user: Just shipped version 2.0 of our open source project! https://example.com/release #opensource", "label": 0, "note": "clean: tweet RT"}
+{"text": "@jane_doe thanks so much for the shoutout, means a lot! #grateful", "label": 0, "note": "clean: tweet mention"}
+{"text": "Loving the new coffee shop on Main St. 10/10 would recommend ☕ #coffee #weekend https://example.org/cafe", "label": 0, "note": "clean: tweet hashtags link"}
+{"text": "NASA ESA JAXA ISRO CNSA", "label": 0, "note": "clean: acronym-only"}
+{"text": "FYI ASAP BTW IMO TBH", "label": 0, "note": "clean: acronym-only"}
+{"text": "5773dcde-1434-4cfb-9fd6-9d1ee9d3b6d7", "label": 0, "note": "clean: bare UUID"}
+{"text": "c16741c54855070eb16f78c6b47852229c416acbc60927f71d8e828bce8f6944", "label": 0, "note": "clean: bare hex digest"}
+{"text": "BwoNEBMWGRwfIiUoKy4xNDc6PUBDRklMT1JVWA==", "label": 0, "note": "clean: bare base64"}
+{"text": "asdfgh", "label": 1, "note": "gib: keyboard mash"}
+{"text": "sdfsdf jkljkl", "label": 1, "note": "gib: keyboard mash"}
+{"text": "qwertyuiop asdfghjkl zxcvbnm", "label": 1, "note": "gib: keyboard mash"}
+{"text": "ASDFGHJKL", "label": 1, "note": "gib: keyboard mash caps"}
+{"text": "lkjhgf poiuyt mnbvc sdfghj", "label": 1, "note": "gib: keyboard mash"}
+{"text": "xkqzvw", "label": 1, "note": "gib: random letters single token"}
+{"text": "qzxjkv wpfgh bnmqx vrtzl", "label": 1, "note": "gib: random letters"}
+{"text": "emubc dlsbqgb nnc crnb dhuusbs mbhbrej erdsjr fdssugld wcsbtgp rnykosol hzfwy csjq kxojtc qnf epnbv yrs kwltp zoccipw cbxwjusv jwmvla lftdpb yjex mmpc omri nriw lvmhec ehvh psf jaenr tskew tuvxboy zrmmmmdp mbgcgofd tbdas rdlt cgt euiltl ddpopp cedxk ipwfqagq ewray jucwiql lyhr yqkuhtz zhmx", "label": 1, "note": "gib: random letters 40+ tokens"}
+{"text": "GQPLX AZIP GWTLOZ LCHDHP KGPTT PULZ VDMZ PFNZU CZXMOM XFFE ESOZ TTPVL", "label": 1, "note": "gib: random letters caps"}
+{"text": "erreaazxudqxenggaigjqhyskirnebxlovsqnqer", "label": 1, "note": "gib: random letters no spaces"}
+{"text": "x7Gk2 pQ9z!! w3#rT", "label": 1, "note": "gib: random alphanumerics"}
+{"text": "Zr8$kP2m vQ4@nL9x Tb7#hW3j", "label": 1, "note": "gib: random alphanumerics symbols"}
+{"text": "t^$c4xatws8phP%^9nhFyJfm#5di4P#$zJ5$", "label": 1, "note": "gib: random alphanumerics no spaces"}
+{"text": "9%F*Hz5 1pY4 jE2jB ptUsG 7CmY uCu3&Z 1zTOl cR64c Q*L&io nkHI xIq HZt&$P Jhx jIclHk CiHp6bR 1IqfEou gxzNN AL5%wIS Geb %y& F5n3$Y NBDRzrZ gqbjG uhkW%K FLf6xuI aHUQPF NBT aQWk J%zF%a Hls fYcMMD tXP tKsf&2 r%cDkdf UnW5 gcF#Ha6 %li GjHEAD $Wj9Kf zjsQGMr 9h# mB#L*", "label": 1, "note": "gib: random alphanumerics 40+ tokens"}
+{"text": "teh qkuci onwrb xof smujp rveo hte ylaz gdo", "label": 1, "note": "gib: scrambled sentence"}
+{"text": "eeaspl desn me the troepr ferebo the emiegtn rrotwomo onimngr", "label": 1, "note": "gib: scrambled sentence"}
+{"text": "ew kwaeld laogn hte rriev dna ahcdewt hte stesnu tohtrgee", "label": 1, "note": "gib: scrambled sentence"}
+{"text": "sourecmt uotsppr rdeondpes qykiulc and vldeos my poermbl", "label": 1, "note": "gib: scrambled sentence"}
+{"text": "the mmcteiote derppaov the new gtdbue fatre a lnog scnsisouid aotub isieoirprt and easinlded", "label": 1, "note": "gib: scrambled sentence long"}
+{"text": "ÐŸÑ€Ð¸Ð²ÐµÑ‚ ÐºÐ°Ðº Ð´ÐµÐ»Ð°", "label": 1, "note": "gib: mojibake Russian"}
+{"text": "ÎšÎ±Î»Î·Î¼Î­ÏÎ± ÏƒÎ±Ï‚, Ï„Î¹ ÎºÎ¬Î½ÎµÏ„Îµ ÏƒÎ®Î¼ÎµÏÎ±", "label": 1, "note": "gib: mojibake Greek"}
+{"text": "ã“ã‚“ã«ã¡ã¯ã€ãŠå…ƒæ°—ã§ã™ã‹ã€‚ä»Šæ—¥ã¯ã„ã„å¤©æ°—ã§ã™ã­ã€‚", "label": 1, "note": "gib: mojibake Japanese"}
+{"text": "Ù…Ø±Ø­Ø¨Ø§ ÙƒÙŠÙ Ø­Ø§Ù„Ùƒ Ø§Ù„ÙŠÙˆÙ…", "label": 1, "note": "gib: mojibake Arabic"}
+{"text": "ÐœÐ¾ÑÐºÐ²Ð° â€” ÑÑ‚Ð¾Ð»Ð¸Ñ†Ð° Ð Ð¾ÑÑÐ¸Ð¸, Ð¾Ð´Ð¸Ð½ Ð¸Ð· ÐºÑ€ÑƒÐ¿Ð½ÐµÐ¹ÑˆÐ¸Ñ… Ð³Ð¾Ñ€Ð¾Ð´Ð¾Ð² Ð•Ð²Ñ€Ð¾Ð¿Ñ‹", "label": 1, "note": "gib: mojibake Russian long"}
+{"text": "asdasdasdasd", "label": 1, "note": "gib: junk repetition"}
+{"text": "jjjjjjjjjjjj", "label": 1, "note": "gib: junk repetition"}
+{"text": "!!!@@@###", "label": 1, "note": "gib: junk repetition"}
+{"text": "zxczxczxczxczxc", "label": 1, "note": "gib: junk repetition"}
+{"text": "ffffffffffffffffffffffff", "label": 1, "note": "gib: junk repetition"}
+{"text": "?!?!?!?!?!?!?!?!", "label": 1, "note": "gib: junk repetition"}
+{"text": "kjhkjhkjh kjhkjhkjh kjhkjhkjh", "label": 1, "note": "gib: junk repetition"}
+{"text": "ъъъъъъъъъъъъ", "label": 1, "note": "gib: junk repetition Cyrillic"}
+{"text": "щгшнкеъ жзхфыв пролдж", "label": 1, "note": "gib: random Cyrillic letters"}
+{"text": "йцукен фывапр ячсмит ьбюэжх", "label": 1, "note": "gib: random Cyrillic keyboard"}
+{"text": "ψζξκθ χφβγ ωντρ ηςε", "label": 1, "note": "gib: random Greek letters"}
+{"text": "ξψζχ θφκβ γωρτ ηςνμ λπσδ", "label": 1, "note": "gib: random Greek letters"}
+{"text": "meeting vkqz xpjw zzrt lkjh qwmn bvcx today fgdh sdkj", "label": 1, "note": "gib: mixed mostly junk"}
+{"text": "hello zxcv bnmq wert poiu lkjh gfds", "label": 1, "note": "gib: mixed mostly junk"}
+{"text": "pxqz mwkv thanks jklz wvnb qqrx zzxk please hgfd", "label": 1, "note": "gib: mixed mostly junk"}
+{"text": "fjdk3 ls9a! 7vmn x2zq the pqow 8ruty #kd", "label": 1, "note": "gib: mixed mostly junk one real word"}
+{"text": "the eeqv xwu crybaz hsbu euiqu wyddcj mihz arj ikuhpq rhan you bagpv cihvnl pbwk lvmgaz xqcgp jygh hiyjdt tfhpnv tem gat for nbwb mowk cfk fuqx bjvxml ofdac clndr mlyj cbwpgl gklxpa ready hzuymb boczbi xctk iktbi ijaxy ahd woymzi pepfaz wyeth kolzz is qgm hncu prr", "label": 1, "note": "gib: mixed junk with few real words 40+ tokens"}
+{"text": "kxjd QWZP mnbv LKJH ghfd ASDF zxcv", "label": 1, "note": "gib: mixed case random"}
+{"text": "bv nm cx zl ks jd hf gq wp eo ri", "label": 1, "note": "gib: short random pairs"}
+{"text": "aeiouaeiou xyzxyz qpqpqp", "label": 1, "note": "gib: random letters patterns"}
+{"text": "ПЫВЛДО ЖЩШГН КЕНГШ", "label": 1, "note": "gib: random Cyrillic caps"}
+{"text": "&^%$#@!~|}{[]\\:;<>?,./", "label": 1, "note": "gib: symbols only"}
+{"text": "0x9f3 q8Zr 1kLm vv99 Xz0P yy3q", "label": 1, "note": "gib: random alphanumerics"}
+{"text": "tq3 m#sxu8 oe~n7 a^ k!xe kd9 c%o3sw z5 f*vq wr y9k#dq", "label": 1, "note": "gib: character noise"}
+{"text": "Pzx8e s~nq tq$ u7d@xv iv0%kq tz zh3 f!n4wcz tr@m", "label": 1, "note": "gib: character noise"}
+{"text": "q9x hzv# a lk~v8 dqm7r w3 tz& nxw pq@kz dxfzt9bn", "label": 1, "note": "gib: character noise"}
+{"text": "jajaja no me digas q otra vez llegaste tarde al curro", "label": 0, "note": "clean: es informal"}
+{"text": "Mañana por la mañana iremos al mercado a comprar fruta fresca y verduras para toda la semana, y después comeremos en casa de mis abuelos.", "label": 0, "note": "clean: es prose long"}
+{"text": "mdrrr t'as vu le match hier soir? trop bien franchement", "label": 0, "note": "clean: fr informal"}
+{"text": "La bibliothèque municipale ouvre ses portes dès huit heures et propose chaque semaine des ateliers de lecture pour les enfants du quartier.", "label": 0, "note": "clean: fr prose long"}
+{"text": "alles klar, bin gleich da. muss nur noch kurz tanken", "label": 0, "note": "clean: de informal"}
+{"text": "Der Zug nach München fährt heute wegen Bauarbeiten von einem anderen Gleis ab, bitte beachten Sie die Durchsagen im Bahnhof.", "label": 0, "note": "clean: de prose long"}
+{"text": "kkkkk nao acredito q vc fez isso, mt engraçado", "label": 0, "note": "clean: pt informal"}
+{"text": "O festival de música começa na sexta-feira à noite e vai reunir artistas de todo o país na praça principal da cidade.", "label": 0, "note": "clean: pt prose long"}
+{"text": "ciao raga, stasera pizza da luigi? ci siete?", "label": 0, "note": "clean: it informal"}
+{"text": "Il museo è aperto tutti i giorni tranne il lunedì e offre visite guidate gratuite per gli studenti delle scuole del territorio.", "label": 0, "note": "clean: it prose long"}
+{"text": "haha ja klopt, ik ben er over tien minuutjes", "label": 0, "note": "clean: nl informal"}
+{"text": "De gemeente heeft besloten om volgend jaar extra fietspaden aan te leggen langs de grote doorgaande wegen in het centrum.", "label": 0, "note": "clean: nl prose long"}
+{"text": "ну ты даёшь))) я вообще в шоке, ахах", "label": 0, "note": "clean: ru informal"}
+{"text": "Вчера вечером мы долго гуляли по набережной, разговаривали о книгах и смотрели, как над рекой медленно садится солнце.", "label": 0, "note": "clean: ru prose long"}
+{"text": "та ну, я вже майже вдома, зараз зайду в магазин", "label": 0, "note": "clean: uk informal"}
+{"text": "Влітку ми поїдемо до бабусі в село, де є великий сад, невеличка річка та найсмачніші в світі вишні.", "label": 0, "note": "clean: uk prose"}
+{"text": "no co ty, serio? jutro o ósmej pod kinem", "label": 0, "note": "clean: pl informal"}
+{"text": "Wczoraj wieczorem długo rozmawialiśmy o planach na wakacje i w końcu postanowiliśmy pojechać nad morze, jeśli tylko pogoda dopisze.", "label": 0, "note": "clean: pl prose long"}
+{"text": "yaa tamam abi, akşam görüşürüz o zaman", "label": 0, "note": "clean: tr informal"}
+{"text": "Sabah erkenden kalkıp sahilde yürüyüş yaptık, sonra da küçük bir kafede kahvaltı edip şehrin eski mahallelerini gezdik.", "label": 0, "note": "clean: tr prose long"}
+{"text": "والله ما صدقت، شكرا كتير على المساعدة", "label": 0, "note": "clean: ar informal"}
+{"text": "تقع المكتبة في وسط المدينة وتفتح أبوابها كل يوم من الثامنة صباحا حتى السادسة مساء، وتوفر للزوار كتبا ومجلات بعدة لغات.", "label": 0, "note": "clean: ar prose long"}
+{"text": "باشه قربونت، فردا همو جای همیشگی میبینمت", "label": 0, "note": "clean: fa informal"}
+{"text": "امروز صبح هوا خیلی خوب بود و ما تصمیم گرفتیم که با خانواده به پارک برویم و تا غروب آنجا بمانیم.", "label": 0, "note": "clean: fa prose"}
+{"text": "יאללה נתראה מחר, אל תשכח להביא את המחשב", "label": 0, "note": "clean: he informal"}
+{"text": "בשבוע הבא תיפתח בעיר תערוכה חדשה של אמנים צעירים, והכניסה אליה תהיה חופשית לכל התושבים.", "label": 0, "note": "clean: he prose"}
+{"text": "अरे यार कल मिलते हैं, आज बहुत थक गया हूँ", "label": 0, "note": "clean: hi informal"}
+{"text": "हमारे गाँव में हर साल दिवाली के अवसर पर बड़ा मेला लगता है, जहाँ दूर-दूर से लोग मिठाइयाँ और खिलौने खरीदने आते हैं।", "label": 0, "note": "clean: hi prose long"}
+{"text": "আরে ভাই কালকে দেখা হবে, আজ খুব ক্লান্ত লাগছে", "label": 0, "note": "clean: bn informal"}
+{"text": "আমাদের গ্রামে প্রতি বছর শীতকালে একটি বড় মেলা বসে, যেখানে দূর দূরান্ত থেকে মানুষ পিঠা আর হস্তশিল্প কিনতে আসে।", "label": 0, "note": "clean: bn prose long"}
+{"text": "சரி டா நாளைக்கு பார்க்கலாம், இன்னைக்கு ரொம்ப டயர்டா இருக்கு", "label": 0, "note": "clean: ta informal"}
+{"text": "எங்கள் ஊரில் ஒவ்வொரு ஆண்டும் பொங்கல் திருவிழா மிகவும் சிறப்பாக கொண்டாடப்படுகிறது, அதில் எல்லோரும் ஒன்றாக கலந்து கொள்கிறார்கள்.", "label": 0, "note": "clean: ta prose long"}
+{"text": "یار کل ملتے ہیں، آج بہت تھک گیا ہوں", "label": 0, "note": "clean: ur informal"}
+{"text": "ہمارے شہر میں ہر سال بہار کے موسم میں ایک بڑا میلہ لگتا ہے جہاں دور دور سے لوگ خریداری کرنے آتے ہیں۔", "label": 0, "note": "clean: ur prose"}
+{"text": "哈哈哈真的假的，我明天也去", "label": 0, "note": "clean: zh informal"}
+{"text": "周末我们一起去郊外爬山，中午在山脚下的小饭馆吃了当地的特色菜，晚上才回到城里。", "label": 0, "note": "clean: zh prose"}
+{"text": "えーまじで？明日わたしも行くわw", "label": 0, "note": "clean: ja informal"}
+{"text": "週末は家族と一緒に近くの公園へ出かけて、お弁当を食べながらゆっくりと桜を眺めました。", "label": 0, "note": "clean: ja prose"}
+{"text": "ㅋㅋㅋ진짜? 나도 내일 갈래", "label": 0, "note": "clean: ko informal"}
+{"text": "주말에는 가족과 함께 근처 공원에 가서 도시락을 먹으며 천천히 꽃구경을 했습니다.", "label": 0, "note": "clean: ko prose"}
+{"text": "555 จริงดิ พรุ่งนี้เราไปด้วยนะ", "label": 0, "note": "clean: th informal"}
+{"text": "สุดสัปดาห์นี้ครอบครัวของเราไปเที่ยวทะเลกัน ตอนเช้าเดินเล่นริมหาด ตอนเย็นนั่งกินอาหารทะเลและชมพระอาทิตย์ตก", "label": 0, "note": "clean: th prose long"}
+{"text": "haha thật hả, mai tui cũng đi luôn", "label": 0, "note": "clean: vi informal"}
+{"text": "Cuối tuần này cả gia đình tôi sẽ về quê thăm ông bà, buổi sáng đi chợ và buổi chiều ngồi uống trà dưới gốc cây.", "label": 0, "note": "clean: vi prose long"}
+{"text": "wkwkwk masa sih? besok gue ikut ya", "label": 0, "note": "clean: id informal"}
+{"text": "Akhir pekan ini kami sekeluarga pergi ke pantai, pagi hari berjalan-jalan di pasir dan sore harinya makan ikan bakar sambil melihat matahari terbenam.", "label": 0, "note": "clean: id prose long"}
+{"text": "lol no way, im coming tomorrow too", "label": 0, "note": "clean: en informal"}
+{"text": "On Sunday we drove out to the lake, packed a simple lunch under the old oak tree and stayed until the light began to fade.", "label": 0, "note": "clean: en prose long"}
+{"text": "asdkjh ñlkjas qpwoeiru ñlñkj", "label": 1, "note": "gib: es keyboard mash"}
+{"text": "qsdfgh jklmù azerty wxcvbn mlkjh", "label": 1, "note": "gib: fr keyboard mash"}
+{"text": "asdfgh jklöä qwertz uiopü öäöä", "label": 1, "note": "gib: de keyboard mash"}
+{"text": "asdfg çlkjh qwerty çççlk", "label": 1, "note": "gib: pt keyboard mash"}
+{"text": "asdfgh jklòàù zxcvbn òòàà", "label": 1, "note": "gib: it keyboard mash"}
+{"text": "sdfgh jklkjl fdsgfdg hjkhjk", "label": 1, "note": "gib: nl keyboard mash"}
+{"text": "ывафыва лджлдж ячсячс ролдор", "label": 1, "note": "gib: ru keyboard mash"}
+{"text": "фівапр олджє йцукен їхзщш івіві", "label": 1, "note": "gib: uk keyboard mash"}
+{"text": "asdfgh jklłą zxcvbn łłąą", "label": 1, "note": "gib: pl keyboard mash"}
+{"text": "asdfgh jklşi ğüpoıu şişişi", "label": 1, "note": "gib: tr keyboard mash"}
+{"text": "سشيبل اتنمك ضصثقف شسيشسي", "label": 1, "note": "gib: ar keyboard mash"}
+{"text": "سیبلا تنمکگ ضصثقف سیسیسی", "label": 1, "note": "gib: fa keyboard mash"}
+{"text": "שדגכעיח לךףץ דגכדגכ עיחלך", "label": 1, "note": "gib: he keyboard mash"}
+{"text": "ोेाीूबहगदजड़ ोेोेो", "label": 1, "note": "gib: hi keyboard mash"}
+{"text": "ওএআঈউ বহগদজড় ওওওএএ", "label": 1, "note": "gib: bn keyboard mash"}
+{"text": "ஙசடதபற ஞணநமன டடடபப", "label": 1, "note": "gib: ta keyboard mash"}
+{"text": "اسدفگ ہجکلؤ ضصثق سدسدسد", "label": 1, "note": "gib: ur keyboard mash"}
+{"text": "ちとしはきくまのり れけむつさそひこみ", "label": 1, "note": "gib: ja keyboard mash"}
+{"text": "ㅁㄴㅇㄹㅎㅗㅓㅏㅣ ㅂㅈㄷㄱㅅ ㅁㄴㅇㄹ", "label": 1, "note": "gib: ko keyboard mash"}
+{"text": "ฟหกดเ้่าสว ผปแอิทม ฟหกฟหก", "label": 1, "note": "gib: th keyboard mash"}
+{"text": "sđfgh jklđ ưeơư asdsđ", "label": 1, "note": "gib: vi keyboard mash"}
+{"text": "asdfgh jklasd qwerty zxcvb", "label": 1, "note": "gib: id keyboard mash"}
+{"text": "dfgdfg hjkhjk wertwert", "label": 1, "note": "gib: en keyboard mash"}
+{"text": "фндбе юьи геэыс апп раь", "label": 1, "note": "gib: ru random script characters"}
+{"text": "нрпнжн иегш рздс лєстнуґ юбщщєзя", "label": 1, "note": "gib: uk random script characters"}
+{"text": "لندت رظطىزمض فتثظص نزجة صبءكتن", "label": 1, "note": "gib: ar random script characters"}
+{"text": "عغفیوثج هثتظن کفبوف حیتژ خشگگی", "label": 1, "note": "gib: fa random script characters"}
+{"text": "וסמ טהנצטנל חהגוהח אעקו יאהנצ", "label": 1, "note": "gib: he random script characters"}
+{"text": "बफडचय बभमरखदस ततततघधभ खजगजदछ डबख", "label": 1, "note": "gib: hi random script characters"}
+{"text": "কফচ ঘঢবকগসজ তচভটঢবঢ ঘঘসধদধ ঠগচঘরড", "label": 1, "note": "gib: bn random script characters"}
+{"text": "ளணறகத ரடனகறமச றரணரந னறயநதநல தறளர", "label": 1, "note": "gib: ta random script characters"}
+{"text": "بشن ذعلعغ ڑجڑ ذظرنان ثچفذن", "label": 1, "note": "gib: ur random script characters"}
+{"text": "也子人出要出人这这有一他过要他家", "label": 1, "note": "gib: zh random script characters"}
+{"text": "ろぬこややけいあれきめけふすせいちせてむた", "label": 1, "note": "gib: ja random script characters"}
+{"text": "커바버 커터 바마 버처라 나카어더", "label": 1, "note": "gib: ko random script characters"}
+{"text": "พปศวงอพขซชดขวงผบพกวอคบ", "label": 1, "note": "gib: th random script characters"}
+{"text": "mqéóo pméizhy teoáen hjwjp íñgy", "label": 1, "note": "gib: es random letters"}
+{"text": "fvéhfw qmkngl cxlak oowamkq jqêcdçz", "label": 1, "note": "gib: fr random letters"}
+{"text": "üdci büyfi änöß merßq pwkcibz", "label": 1, "note": "gib: de random letters"}
+{"text": "néci ucz ctçhc çdoak nõõiteb", "label": 1, "note": "gib: pt random letters"}
+{"text": "şgçeğbe hrhn hlns ğiüa baatn", "label": 1, "note": "gib: tr random letters"}
+{"text": "ęnmfźłć rmńwzk hsęfięw kjbw acpś", "label": 1, "note": "gib: pl random letters"}
+{"text": "ămdgư ấưuốrứ cắnmt asáyếx cvpà", "label": 1, "note": "gib: vi random letters"}
+{"text": "anañma avsmo rcodmae marcrpo rftau asercf uvaredsr eamans epsdésu omerc aacs bouales", "label": 1, "note": "gib: es scrambled words"}
+{"text": "iobetqbihlèu iimlenpuca vuoer oteprs èsd htui urhese rsoeopp chuaqe eimsnea esterlai rlectue fsatnen reqartui", "label": 1, "note": "gib: fr scrambled words"}
+{"text": "fhBhona sleiG ebaBiatnure hcerguDans tanbhece eSi eethu aähftbr hneMcnü uZg", "label": 1, "note": "gib: de scrambled words"}
+{"text": "lasitvfe úcmisa cmaçeo setax nieot eurrni attaissr rapaç ilppciarn dacied", "label": 1, "note": "gib: pt scrambled words"}
+{"text": "umsoe opater irgino ìdeunl svitie teiadgu atriuteg deusntit cuoels oirorteitr", "label": 1, "note": "gib: it scrambled words"}
+{"text": "tneeemge nestboel evdonlg trexa enadptiefs enenalagg regto eadoarnodg wgnee numetrc", "label": 1, "note": "gib: nl scrambled words"}
+{"text": "чаевр рмчоеве оолдг гилляу жрнееонбйа згиоирарввала нахкги емрстиол цеснло деенмлон", "label": 1, "note": "gib: ru scrambled words"}
+{"text": "іклутв дмеоїпо буаібс олес еииквйл дас иенлевачк качрі анмніічасшй швниі", "label": 1, "note": "gib: uk scrambled words"}
+{"text": "azjrwoc izcomewre wrśoaylimzmai plnacah cwaajek woloiipnśaymts jćacpeho rmezo daopog pizdoes", "label": 1, "note": "gib: pl scrambled words"}
+{"text": "ashba neekendr kıkapl eidalsh yşyürüü tpıkay çükük ekfade kaatılvh ksei lliaahemielrn zkidge", "label": 1, "note": "gib: tr scrambled words"}
+{"text": "قعت لباةمتك سطو ةنمادلي فتوتح ااأهببو مناثلةا ابصاح فروتو زلرلوا باكت جوتلما", "label": 1, "note": "gib: ar scrambled words"}
+{"text": "وارزم بحص اوه لخیی خبو ممیتص گیفمرت دنخاواه پرکا میربو ربوغ انجآ امنبیم", "label": 1, "note": "gib: fa scrambled words"}
+{"text": "עבובש באה יחתפת ריעב ותהכרע חדהש םאינמ עירצםי הסהנכי יתחפוש בםתהשוי", "label": 1, "note": "gib: he scrambled words"}
+{"text": "हरमेा गँवा लवीिाद अवरस बडा़ ेालम तालग जाहँ ूरद गलो ाइिठयाँम खेौिलन खीदेरन", "label": 1, "note": "gib: hi scrambled words"}
+{"text": "োদআরম ্েরমগা াশীকতলে ়ডব ালমে সেব েখোযন ূরদ াুনষম ঠপাি তিহ্সশ্লপ িেনতক", "label": 1, "note": "gib: bn scrambled words"}
+{"text": "்ஙஎள்க ிலஊ்ர வ்ுொஒரவ ்ணுட்ஆம க்்பொலங துழவிிார சபாி்றகப ொகணறா்படடப்ுடுிகத ்ோலலருமஎ் ன்றாஒக", "label": 1, "note": "gib: ta scrambled words"}
+{"text": "مراےہ رہش رباہ وسمم یکا ڑاب یہلم الگت ںاجہ درو لگو دررایخی آےت", "label": 1, "note": "gib: ur scrambled words"}
+{"text": "uciố ầutn iga hđìn ôti uqê mhtă ngô bà uibổ gsán ợch chuiề ồnig nugố ràt cgố ycâ", "label": 1, "note": "gib: vi scrambled words"}
+{"text": "kahri knepa uskeergaal inapat lebnajar aprsi sreo mkana abkar timhlae ahirmtaa tearnemb", "label": 1, "note": "gib: id scrambled words"}
+{"text": "吃了我的馆脚起山小当们城晚中饭上一地特爬下郊在里周末山到菜才外回去午的色", "label": 1, "note": "gib: zh scrambled characters"}
+{"text": "近をの食けべては家桜族当末たゆ公しくま眺りお週へと園にとめくをな出が一か弁らっ緒", "label": 1, "note": "gib: ja scrambled characters"}
+{"text": "께함근 천에니 시락서 을주을 으며가 습구는 경원족 과가천 다처도 공꽃히 먹말했 에.", "label": 1, "note": "gib: ko scrambled characters"}
+{"text": "ตอะิอ์งอกนนาชุ้ตอ่ยาด่นเิคด้เะรเแีรลดาลัคน็าิอยรวะรสมั์หตปักานทนกีนทสางล่าวเเชะนเทนพเรตัทหเรหบขไมดปยิอล", "label": 1, "note": "gib: th scrambled characters"}
+{"text": "Sabah erkenden kalkÄ±p sahilde yÃ¼rÃ¼yÃ¼ÅŸ yaptÄ±k, sonra da kÃ¼Ã§Ã¼k bir kafede kahvaltÄ± edip ÅŸehrin eski mahallelerini gezdik.", "label": 1, "note": "gib: tr mojibake"}
+{"text": "Wczoraj wieczorem dÅ‚ugo rozmawialiÅ›my o planach na wakacje i w koÅ„cu postanowiliÅ›my pojechaÄ‡ nad morze, jeÅ›li tylko pogoda dopisze.", "label": 1, "note": "gib: pl mojibake"}
+{"text": "Cuá»‘i tuáº§n nÃ y cáº£ gia Ä‘Ã¬nh tÃ´i sáº½ vá» quÃª thÄƒm Ã´ng bÃ , buá»•i sÃ¡ng Ä‘i chá»£ vÃ  buá»•i chiá»u ngá»“i uá»‘ng trÃ  dÆ°á»›i gá»‘c cÃ¢y.", "label": 1, "note": "gib: vi mojibake"}
+{"text": "Ð’Ð»Ñ–Ñ‚ÐºÑƒ Ð¼Ð¸ Ð¿Ð¾Ñ—Ð´ÐµÐ¼Ð¾ Ð´Ð¾ Ð±Ð°Ð±ÑƒÑÑ– Ð² ÑÐµÐ»Ð¾, Ð´Ðµ Ñ” Ð²ÐµÐ»Ð¸ÐºÐ¸Ð¹ ÑÐ°Ð´, Ð½ÐµÐ²ÐµÐ»Ð¸Ñ‡ÐºÐ° Ñ€Ñ–Ñ‡ÐºÐ° Ñ‚Ð° Ð½Ð°Ð¹ÑÐ¼Ð°Ñ‡Ð½Ñ–ÑˆÑ– Ð² ÑÐ²Ñ–Ñ‚Ñ– Ð²Ð¸ÑˆÐ½Ñ–.", "label": 1, "note": "gib: uk mojibake"}
+{"text": "Ø§Ù…Ø±ÙˆØ² ØµØ¨Ø­ Ù‡ÙˆØ§ Ø®ÛŒÙ„ÛŒ Ø®ÙˆØ¨ Ø¨ÙˆØ¯ Ùˆ Ù…Ø§ ØªØµÙ…ÛŒÙ… Ú¯Ø±ÙØªÛŒÙ… Ú©Ù‡ Ø¨Ø§ Ø®Ø§Ù†ÙˆØ§Ø¯Ù‡ Ø¨Ù‡ Ù¾Ø§Ø±Ú© Ø¨Ø±ÙˆÛŒÙ… Ùˆ ØªØ§ ØºØ±ÙˆØ¨ Ø¢Ù†Ø¬Ø§ Ø¨Ù…Ø§Ù†ÛŒÙ….", "label": 1, "note": "gib: fa mojibake"}
+{"text": "×‘×©×‘×•×¢ ×”×‘× ×ª×™×¤×ª×— ×‘×¢×™×¨ ×ª×¢×¨×•×›×” ×—×“×©×” ×©×œ ××ž× ×™× ×¦×¢×™×¨×™×, ×•×”×›× ×™×¡×” ××œ×™×” ×ª×”×™×” ×—×•×¤×©×™×ª ×œ×›×œ ×”×ª×•×©×‘×™×.", "label": 1, "note": "gib: he mojibake"}
+{"text": "à¤¹à¤®à¤¾à¤°à¥‡ à¤—à¤¾à¤à¤µ à¤®à¥‡à¤‚ à¤¹à¤° à¤¸à¤¾à¤² à¤¦à¤¿à¤µà¤¾à¤²à¥€ à¤•à¥‡ à¤…à¤µà¤¸à¤° à¤ªà¤° à¤¬à¤¡à¤¼à¤¾ à¤®à¥‡à¤²à¤¾ à¤²à¤—à¤¤à¤¾ à¤¹à¥ˆ, à¤œà¤¹à¤¾à¤ à¤¦à¥‚à¤°-à¤¦à¥‚à¤° à¤¸à¥‡ à¤²à¥‹à¤— à¤®à¤¿à¤ à¤¾à¤‡à¤¯à¤¾à¤ à¤”à¤° à¤–à¤¿à¤²à¥Œà¤¨à¥‡ à¤–à¤°à¥€à¤¦à¤¨à¥‡ à¤†à¤¤à¥‡ à¤¹à¥ˆà¤‚à¥¤", "label": 1, "note": "gib: hi mojibake"}
+{"text": "à¦†à¦®à¦¾à¦¦à§‡à¦° à¦—à§à¦°à¦¾à¦®à§‡ à¦ªà§à¦°à¦¤à¦¿ à¦¬à¦›à¦° à¦¶à§€à¦¤à¦•à¦¾à¦²à§‡ à¦à¦•à¦Ÿà¦¿ à¦¬à¦¡à¦¼ à¦®à§‡à¦²à¦¾ à¦¬à¦¸à§‡, à¦¯à§‡à¦–à¦¾à¦¨à§‡ à¦¦à§‚à¦° à¦¦à§‚à¦°à¦¾à¦¨à§à¦¤ à¦¥à§‡à¦•à§‡ à¦®à¦¾à¦¨à§à¦· à¦ªà¦¿à¦ à¦¾ à¦†à¦° à¦¹à¦¸à§à¦¤à¦¶à¦¿à¦²à§à¦ª à¦•à¦¿à¦¨à¦¤à§‡ à¦†à¦¸à§‡à¥¤", "label": 1, "note": "gib: bn mojibake"}
+{"text": "à®Žà®™à¯à®•à®³à¯ à®Šà®°à®¿à®²à¯ à®’à®µà¯à®µà¯Šà®°à¯ à®†à®£à¯à®Ÿà¯à®®à¯ à®ªà¯Šà®™à¯à®•à®²à¯ à®¤à®¿à®°à¯à®µà®¿à®´à®¾ à®®à®¿à®•à®µà¯à®®à¯ à®šà®¿à®±à®ªà¯à®ªà®¾à®• à®•à¯Šà®£à¯à®Ÿà®¾à®Ÿà®ªà¯à®ªà®Ÿà¯à®•à®¿à®±à®¤à¯, à®…à®¤à®¿à®²à¯ à®Žà®²à¯à®²à¯‹à®°à¯à®®à¯ à®’à®©à¯à®±à®¾à®• à®•à®²à®¨à¯à®¤à¯ à®•à¯Šà®³à¯à®•à®¿à®±à®¾à®°à¯à®•à®³à¯.", "label": 1, "note": "gib: ta mojibake"}
+{"text": "ÛÙ…Ø§Ø±Û’ Ø´ÛØ± Ù…ÛŒÚº ÛØ± Ø³Ø§Ù„ Ø¨ÛØ§Ø± Ú©Û’ Ù…ÙˆØ³Ù… Ù…ÛŒÚº Ø§ÛŒÚ© Ø¨Ú‘Ø§ Ù…ÛŒÙ„Û Ù„Ú¯ØªØ§ ÛÛ’ Ø¬ÛØ§Úº Ø¯ÙˆØ± Ø¯ÙˆØ± Ø³Û’ Ù„ÙˆÚ¯ Ø®Ø±ÛŒØ¯Ø§Ø±ÛŒ Ú©Ø±Ù†Û’ Ø¢ØªÛ’ ÛÛŒÚºÛ”", "label": 1, "note": "gib: ur mojibake"}
+{"text": "å‘¨æœ«æˆ‘ä»¬ä¸€èµ·åŽ»éƒŠå¤–çˆ¬å±±ï¼Œä¸­åˆåœ¨å±±è„šä¸‹çš„å°é¥­é¦†åƒäº†å½“åœ°çš„ç‰¹è‰²èœï¼Œæ™šä¸Šæ‰å›žåˆ°åŸŽé‡Œã€‚", "label": 1, "note": "gib: zh mojibake"}
+{"text": "ì£¼ë§ì—ëŠ” ê°€ì¡±ê³¼ í•¨ê»˜ ê·¼ì²˜ ê³µì›ì— ê°€ì„œ ë„ì‹œë½ì„ ë¨¹ìœ¼ë©° ì²œì²œížˆ ê½ƒêµ¬ê²½ì„ í–ˆìŠµë‹ˆë‹¤.", "label": 1, "note": "gib: ko mojibake"}
+{"text": "à¸ªà¸¸à¸”à¸ªà¸±à¸›à¸”à¸²à¸«à¹Œà¸™à¸µà¹‰à¸„à¸£à¸­à¸šà¸„à¸£à¸±à¸§à¸‚à¸­à¸‡à¹€à¸£à¸²à¹„à¸›à¹€à¸—à¸µà¹ˆà¸¢à¸§à¸—à¸°à¹€à¸¥à¸à¸±à¸™ à¸•à¸­à¸™à¹€à¸Šà¹‰à¸²à¹€à¸”à¸´à¸™à¹€à¸¥à¹ˆà¸™à¸£à¸´", "label": 1, "note": "gib: th mojibake"}
+{"text": "é€±æœ«ã¯å®¶æ—ã¨ä¸€ç·’ã«è¿‘ãã®å…¬åœ’ã¸å‡ºã‹ã‘ã¦ã€ãŠå¼å½“ã‚’é£Ÿã¹ãªãŒã‚‰ã‚†ã£ãã‚Šã¨æ¡œã‚’çœºã‚ã¾ã—ãŸã€‚", "label": 1, "note": "gib: ja mojibake"}
+{"text": "yaar aaj office mein bahut kaam tha, kal milte hain pakka", "label": 0, "note": "clean: hi-Latn Hinglish"}
+{"text": "kya kar rahe ho bhai? chal chai peete hain", "label": 0, "note": "clean: hi-Latn Hinglish"}
+{"text": "mujhe lagta hai ki meeting kal subah 10 baje rakhni chahiye", "label": 0, "note": "clean: hi-Latn Hinglish"}
+{"text": "Aaj ka match dekha? Kohli ne kya shot maara yaar, mazaa aa gaya", "label": 0, "note": "clean: hi-Latn Hinglish"}
+{"text": "I will send the report by evening, tum tension mat lo", "label": 0, "note": "clean: en-hi code switching"}
+{"text": "Boss ne bola ki deadline Friday tak hai, so we need to hurry up", "label": 0, "note": "clean: en-hi code switching"}
+{"text": "Oye pani lao, I am so thirsty after the gym", "label": 0, "note": "clean: en-hi code switching"}
+{"text": "ami kal tomar sathe dekha korbo, aj onek byasto achi", "label": 0, "note": "clean: bn-Latn romanised Bengali"}
+{"text": "tumi kemon acho? ajke bikele ki korcho?", "label": 0, "note": "clean: bn-Latn romanised Bengali"}
+{"text": "nan nalaiku varen, innaiku romba busy ah irukken", "label": 0, "note": "clean: ta-Latn romanised Tamil"}
+{"text": "enna panra? saapteengala? seekiram vaanga da", "label": 0, "note": "clean: ta-Latn romanised Tamil"}
+{"text": "yaar kal milte hain, aaj mein bohat thak gaya hun", "label": 0, "note": "clean: ur-Latn romanised Urdu"}
+{"text": "aap ka bohat shukriya, Allah aap ko khush rakhe", "label": 0, "note": "clean: ur-Latn romanised Urdu"}
+{"text": "ana ba7ebak ya sa7bi, shou el akhbar? 3amel eh?", "label": 0, "note": "clean: ar-Latn Arabizi"}
+{"text": "wallah 7elw el jaw el yom, ta3ala nitmasha", "label": 0, "note": "clean: ar-Latn Arabizi"}
+{"text": "sha3'let kteer el yom, bas bukra ba3mel kil shi", "label": 0, "note": "clean: ar-Latn Arabizi"}
+{"text": "Wo xiang qu Beijing kan wo de pengyou, mingtian jiu zou", "label": 0, "note": "clean: zh-Latn pinyin"}
+{"text": "Wǒ jīntiān hěn máng, míngtiān zài liánxì nǐ ba", "label": 0, "note": "clean: zh-Latn pinyin tone marks"}
+{"text": "Nǐ hǎo, qǐngwèn dìtiězhàn zěnme zǒu?", "label": 0, "note": "clean: zh-Latn pinyin tone marks"}
+{"text": "Watashi wa kyou tomodachi to eiga o mi ni ikimasu", "label": 0, "note": "clean: ja-Latn romaji"}
+{"text": "Ohayou gozaimasu, kyou mo ganbarimashou ne", "label": 0, "note": "clean: ja-Latn romaji"}
+{"text": "Privet, kak dela? Ya segodnya idu v magazin za hlebom", "label": 0, "note": "clean: ru-Latn transliterated Russian"}
+{"text": "Spasibo bolshoe, ya poka ne znayu kogda priedu", "label": 0, "note": "clean: ru-Latn transliterated Russian"}
+{"text": "Nos vemos mañana, pero let me know if you need the files before", "label": 0, "note": "clean: en-es code switching"}
+{"text": "Ayer fui al supermarket y compré todo para the party", "label": 0, "note": "clean: en-es code switching"}
+{"text": "No manches, the movie was so good, tienes que verla", "label": 0, "note": "clean: en-es code switching"}

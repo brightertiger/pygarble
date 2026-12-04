@@ -1,0 +1,23 @@
+# The training side of pygarble's neural model: data, training, pruning,
+# export, bundling and evaluation. Never published, and nothing in the
+# pygarble package imports it. Install it editable from the repository
+# root with
+#   pip install -e training
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pygarble-training"
+version = "0.0.0"
+description = "Training pipeline of the pygarble neural model (not published)"
+requires-python = ">=3.10"
+license = "MIT"
+dynamic = ["dependencies"]
+classifiers = ["Private :: Do Not Upload"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}
+
+[tool.setuptools.packages.find]
+include = ["pygarble_training*"]

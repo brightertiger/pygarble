@@ -1,0 +1,17 @@
+# Pinned to the training box (2026-12-04, Python 3.12, RTX 3090).
+torch==2.15.0
+lightning==2.6.6
+torchmetrics==1.9.0
+transformers==5.25.1
+tokenizers==0.23.3
+huggingface_hub==2.6.0
+safetensors==0.8.0
+sentencepiece==0.2.3
+protobuf==7.36.2
+datasets==5.2.0
+fsspec==2026.9.0
+pyarrow==26.0.1
+numpy==2.5.5
+onnx==1.23.2
+onnxruntime==1.32.0
+PyYAML==6.0.4
