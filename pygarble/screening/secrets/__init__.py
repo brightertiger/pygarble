@@ -95,9 +95,14 @@ _KEYWORD = re.compile(
     + "|".join(KEYWORDS)
     + r")[A-Za-z0-9_]*))(?P=name)"
     r"[\"']?\s*(?:=>|[:=])\s*[\"']?"
-    # "&" ends the value only where a query-string pair (&user=) or an HTML
-    # entity (&amp;) follows, so a password such as "Tr0ub4dor&3" stays whole.
-    r"(?P<v>(?:[^\s\"',;&()]|&(?![A-Za-z0-9_.\-]*[=;])){8,})"
+    # "&" stays inside the value only when the run after it holds a digit
+    # and is neither a query-string pair (&user=) nor an HTML entity
+    # (&amp; &#38;), so "Tr0ub4dor&3xQ" stays whole while "&callback" and
+    # "&&" end the value as before. Each lookahead stops at the next "&".
+    r"(?P<v>(?:[^\s\"',;&()]|&"
+    r"(?![A-Za-z0-9_.\-]*="
+    r"|(?:[A-Za-z][A-Za-z0-9]{1,31}|#\d+|#[xX][0-9A-Fa-f]+);)"
+    r"(?=[^\s\"',;&()]*\d)){8,})"
 )
 _BASE64_TOKEN = re.compile(r"(?<![A-Za-z0-9+/=_\-])[A-Za-z0-9+/=_\-]{32,}")
 _HEX_TOKEN = re.compile(r"(?<![0-9A-Fa-f])[0-9A-Fa-f]{32,}(?![0-9A-Fa-f])")

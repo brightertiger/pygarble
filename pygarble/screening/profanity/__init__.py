@@ -40,6 +40,7 @@ _NAME_AMBIGUOUS = frozenset(NAME_AMBIGUOUS)
 _NAME_CONFIDENCE = 0.4  # below the scanner's default min_confidence
 _NAME_GAP = re.compile(r"^\s+$")
 _INITIAL_GAP = re.compile(r"^\.\s+$")  # "Philip K. Dick"
+_SENTENCE_END = re.compile(r"[.!?]")
 _PHRASE_MAX = max(len(p) for p in PHRASES)
 _PHRASE_SET = frozenset(PHRASES)
 # First words of the phrases of each length: a window can be a phrase only
@@ -95,17 +96,32 @@ def _masked_candidates(masked: str) -> Tuple[Tuple[str, ...], bool]:
     return (strong, clean)
 
 
+def _starts_sentence(text: str, tokens: Sequence[Token], index: int) -> bool:
+    """The token opens the text or follows ".", "!" or "?"."""
+    if index == 0:
+        return True
+    return (
+        _SENTENCE_END.search(text[tokens[index - 1][1] : tokens[index][0]])
+        is not None
+    )
+
+
 def _in_name_context(text: str, tokens: Sequence[Token], index: int) -> bool:
-    """A Capitalised token right next to another Capitalised token."""
+    """A Capitalised token right next to another Capitalised token that is
+    not capitalised only because it starts a sentence ("Hey Dyke")."""
     raw = tokens[index][2]
     if not (raw[:1].isupper() and raw[1:].islower()):
         return False
     if index > 0:
         before = tokens[index - 1]
         gap = text[before[1] : tokens[index][0]]
-        if before[2][:1].isupper() and (
-            _NAME_GAP.match(gap)
-            or (len(before[2]) == 1 and _INITIAL_GAP.match(gap))
+        if (
+            before[2][:1].isupper()
+            and not _starts_sentence(text, tokens, index - 1)
+            and (
+                _NAME_GAP.match(gap)
+                or (len(before[2]) == 1 and _INITIAL_GAP.match(gap))
+            )
         ):
             return True
     if index + 1 < len(tokens):
