@@ -171,7 +171,7 @@ class TestDataModule:
         # alphabet runs like "abcd", keyboard runs like "dfg", truncations
         # like "caf"), plus 208 curated chat abbreviations and tech tokens
         # ("lgtm", "yaml")
-        assert len(ENGLISH_WORDS) == 49531
+        assert len(ENGLISH_WORDS) == 49534
         assert "hello" in ENGLISH_WORDS
         assert "world" in ENGLISH_WORDS
         assert "the" in ENGLISH_WORDS

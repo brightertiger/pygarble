@@ -105,3 +105,20 @@ class TestRepetitionWordLevel:
     def test_occasional_repeats_not_flagged(self):
         strategy = RepetitionStrategy()
         assert strategy.predict_proba("it is what it is") < 0.5
+
+
+def test_numbers_tables_and_structured_tokens_are_not_llm_loops():
+    detector = EnsembleDetector(profile="llm_output")
+    for text in [
+        "Scores: 1, 1, 1, 2",
+        "timecode 00:00:00:00 start",
+        "MAC ff:ff:ff:ff:ff:ff",
+        "| 0 | 0 | 0 | 0 |",
+    ]:
+        assert detector.predict(text) is False, text
+    for text in [
+        "the the the the the the the the",
+        "abcabcabcabcabcabc",
+        "The cat sat on the mat. " * 5,
+    ]:
+        assert detector.predict(text) is True, text

@@ -92,3 +92,11 @@ def test_pattern_matching_options_raise_value_error():
         GarbleDetector("pattern_matching", patterns={"x": "("})
     with pytest.raises(ValueError, match="override_defaults"):
         GarbleDetector("pattern_matching", override_defaults="yes")
+
+
+def test_laughter_and_held_letters_are_not_garbled():
+    detector = EnsembleDetector(profile="english_extended")
+    for text in ["hahaha that is so funny", "mmhmm ok", "sooooo good"]:
+        assert detector.predict(text) is False, text
+    for text in ["ababababababab", "asdfasdfasdfasdf", "xxxxxxxxxxxxxxxx"]:
+        assert detector.predict(text) is True, text

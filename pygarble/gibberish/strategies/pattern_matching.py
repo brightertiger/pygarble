@@ -1,8 +1,38 @@
 import re
 from typing import Any, Dict, Pattern
 
+from ...data import ENGLISH_WORDS
 from ...validation import parameter_value
 from .base import BaseStrategy
+
+# Laughter written out: "hahaha", "hehehe", "ahahah", "jajaja", "lololol".
+_LAUGHTER = re.compile(
+    r"(?:[hj][aeiou]){2,}[hj]?|(?:[aeiou]h){2,}[aeiou]?|(?:lo){2,}l?"
+)
+_RUN = re.compile(r"([a-z])\1{2,}")
+_EDGES = re.compile(r"^[^a-z]+|[^a-z]+$")
+
+
+def without_expressive(text: str) -> str:
+    """The text's whitespace-separated tokens, without expressive words."""
+    return " ".join(
+        token
+        for token in text.split()
+        if not expressive(_EDGES.sub("", token.lower()))
+    )
+
+
+def expressive(word: str) -> bool:
+    """Laughter, or an English word with a letter held ("sooooo",
+    "yesss", "goooood"): emphasis in chat, not garble."""
+    if _LAUGHTER.fullmatch(word):
+        return True
+    if not _RUN.search(word):
+        return False
+    return any(
+        _RUN.sub(lambda m: m.group(1) * width, word) in ENGLISH_WORDS
+        for width in (1, 2)
+    )
 
 
 class PatternMatchingStrategy(BaseStrategy):
@@ -62,6 +92,9 @@ class PatternMatchingStrategy(BaseStrategy):
     # consonant_cluster only judges words the dictionary cannot vouch for;
     # "strengths", "catchphrase" and "worthwhile" are real English.
     NOVEL_ONLY_PATTERNS = {"consonant_cluster"}
+    # Laughter and held letters repeat by design; these patterns skip
+    # them ("hahaha", "sooooo good") but still see "abababab", "xxxxxxx".
+    EXPRESSIVE_EXEMPT_PATTERNS = {"repeated_chars", "alternating_pattern"}
 
     def _predict_proba_impl(self, text: str) -> float:
         if not self._compiled_patterns:
@@ -77,6 +110,7 @@ class PatternMatchingStrategy(BaseStrategy):
             and not t.lower().startswith("www.")
         )
         novel_text = None
+        plain_text = None
 
         strong = weak = 0
         for name, pattern in self._compiled_patterns.items():
@@ -85,6 +119,10 @@ class PatternMatchingStrategy(BaseStrategy):
                 if novel_text is None:
                     novel_text = " ".join(self._novel_words(text))
                 target = novel_text
+            elif name in self.EXPRESSIVE_EXEMPT_PATTERNS:
+                if plain_text is None:
+                    plain_text = without_expressive(text)
+                target = plain_text
             if pattern.search(target):
                 if name in self.WEAK_PATTERNS:
                     weak += 1
