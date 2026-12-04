@@ -104,6 +104,22 @@ def test_pickle_round_trip_and_threads_give_the_same_scores():
     assert results == expected * 8
 
 
+def test_bad_bundles_are_reported_as_usage_errors(tmp_path, capsys):
+    neural_strategy()
+    bundle = tmp_path / "bundle"
+    bundle.mkdir()
+    for name in ("model.onnx", "pygarble_neural.json"):
+        (bundle / name).write_bytes((Path(FIXTURE) / name).read_bytes())
+    argv = ["score", "--strategy", "neural", "--neural-model", str(bundle)]
+    assert main(argv + ["-t", MASH]) == 2
+    assert "lacks tokenizer.json" in capsys.readouterr().err
+
+    (bundle / "tokenizer.json").write_text("{", encoding="utf-8")
+    assert main(argv + ["-t", MASH]) == 2
+    err = capsys.readouterr().err
+    assert "tokenizer.json: cannot be loaded" in err
+
+
 def test_missing_extra_is_reported_on_construction(monkeypatch):
     from pygarble.gibberish.strategies.neural import NeuralStrategy
 

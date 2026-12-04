@@ -22,6 +22,8 @@ from ..neural import (
 from ..preprocessing import TextFeatures
 from .base import BaseStrategy
 
+MAX_THREADS = 256
+
 
 class NeuralStrategy(BaseStrategy):
     """
@@ -45,7 +47,7 @@ class NeuralStrategy(BaseStrategy):
         Hugging Face cache (``HF_HOME`` / ``HF_HUB_CACHE``).
 
     threads : int, optional
-        ONNX Runtime intra-op threads. Default is 1.
+        ONNX Runtime intra-op threads, 1 to 256. Default is 1.
 
     Examples
     --------
@@ -62,9 +64,16 @@ class NeuralStrategy(BaseStrategy):
             kwargs.get("cache_dir")
         )
         self.threads: int = positive_int("threads", kwargs.get("threads", 1))
+        if self.threads > MAX_THREADS:
+            raise ValueError(f"threads must be at most {MAX_THREADS}")
         require_extra()
         self._lock = threading.Lock()
         self._runtime: Optional[Runtime] = None
+
+    def load(self) -> None:
+        """Open the model now instead of on first use; load errors are
+        OSError (download) or ValueError (bundle files)."""
+        self.runtime()
 
     def runtime(self) -> Runtime:
         """The opened bundle, built (and downloaded) on first use."""

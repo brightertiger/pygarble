@@ -16,10 +16,11 @@ module import time; they load when a bundle is first opened.
 import json
 import os
 import sys
+from contextlib import contextmanager
 from importlib import import_module
 from importlib.util import find_spec
 from types import ModuleType
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any, Dict, Iterator, List, Optional, Tuple, Union
 
 FORMAT = 1
 FILES = ["model.onnx", "tokenizer.json", "pygarble_neural.json"]
@@ -80,7 +81,16 @@ def check_model(model: Any) -> str:
         )
     if model in MODELS:
         return model
-    if os.path.isdir(os.path.expanduser(model)):
+    path = os.path.expanduser(model)
+    if os.path.isdir(path):
+        missing = [
+            f for f in FILES if not os.path.isfile(os.path.join(path, f))
+        ]
+        if missing:
+            raise ValueError(
+                f"model: the bundle directory {model!r} lacks "
+                f"{', '.join(missing)}"
+            )
         return model
     raise ValueError(
         f"model must be one of {', '.join(sorted(MODELS))} or a bundle "
@@ -123,7 +133,17 @@ def resolve(model: PathLike, cache_dir: Optional[PathLike] = None) -> str:
             return str(path)
     except OSError:  # not cached yet (LocalEntryNotFoundError)
         pass
-    return str(hub.snapshot_download(repo, **options))
+    try:
+        path = hub.snapshot_download(repo, **options)
+    except Exception as error:  # offline, not found, HTTP or disk errors
+        raise OSError(
+            f"could not download the {name!r} model from the Hugging Face "
+            f"Hub ({repo} at revision {revision}); give a bundle directory "
+            f"as the model to run without the Hub. Cause: {error}"
+        ) from error
+    if not _complete(path):
+        raise OSError(f"the downloaded {name!r} model at {path} is incomplete")
+    return str(path)
 
 
 def download(
@@ -138,8 +158,12 @@ def download(
 
 def read_meta(path: str) -> Dict[str, Any]:
     """The bundle's metadata, after checking its format number."""
-    with open(os.path.join(path, META), encoding="utf-8") as handle:
-        meta = json.load(handle)
+    file = os.path.join(path, META)
+    try:
+        with open(file, encoding="utf-8") as handle:
+            meta = json.load(handle)
+    except ValueError as error:  # JSON or UTF-8 decoding
+        raise ValueError(f"{file}: not valid JSON ({error})") from error
     if not isinstance(meta, dict) or meta.get("format") != FORMAT:
         found = meta.get("format") if isinstance(meta, dict) else None
         raise ValueError(
@@ -170,6 +194,16 @@ def windows(pieces: List[int], width: int) -> List[Tuple[int, int]]:
     return [(start, start + width) for start in starts]
 
 
+@contextmanager
+def _loading(file: str) -> Iterator[None]:
+    """Turn a library's load failure into a ValueError naming the file.
+    (onnxruntime and tokenizers raise bare Exception subclasses.)"""
+    try:
+        yield
+    except Exception as error:
+        raise ValueError(f"{file}: cannot be loaded ({error})") from error
+
+
 class Runtime:
     """An opened bundle: ONNX Runtime session, tokenizer and metadata.
 
@@ -186,14 +220,14 @@ class Runtime:
         options = ort.SessionOptions()
         options.intra_op_num_threads = threads
         options.inter_op_num_threads = 1
-        self._session = ort.InferenceSession(
-            os.path.join(path, "model.onnx"),
-            options,
-            providers=["CPUExecutionProvider"],
-        )
-        self._tokenizer = tokenizers.Tokenizer.from_file(
-            os.path.join(path, "tokenizer.json")
-        )
+        model = os.path.join(path, "model.onnx")
+        with _loading(model):
+            self._session = ort.InferenceSession(
+                model, options, providers=["CPUExecutionProvider"]
+            )
+        tokenizer = os.path.join(path, "tokenizer.json")
+        with _loading(tokenizer):
+            self._tokenizer = tokenizers.Tokenizer.from_file(tokenizer)
         # The contract forbids baked-in truncation or padding; make sure.
         self._tokenizer.no_truncation()
         self._tokenizer.no_padding()
