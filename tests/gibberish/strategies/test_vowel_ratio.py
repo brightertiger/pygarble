@@ -106,3 +106,11 @@ class TestVowelRatioFix:
             assert detector.predict(text) == (
                 detector.predict_proba(text) >= 0.5
             )
+
+
+def test_accented_and_non_latin_letters_are_not_consonants():
+    detector = GarbleDetector(Strategy.VOWEL_RATIO)
+    assert detector.predict_proba("déjà vu") == 0.0
+    signal = detector.analyze("Привет мир").signals[0]
+    assert (signal.score, signal.applicable) == (0.0, False)
+    assert detector.predict("xkcdqwzt") is True
