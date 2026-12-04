@@ -1,0 +1,156 @@
+"""The gibberish commands: check, score, analyze and calibrate."""
+
+import argparse
+import json
+from dataclasses import asdict
+from typing import Any, Dict
+
+from ._io import (
+    EXIT_ERROR,
+    EXIT_GARBLED,
+    EXIT_OK,
+    CliError,
+    escape_text,
+    iter_lines,
+    load_allowlist,
+    numbered_inputs,
+    parse_field_line,
+)
+
+
+def make_detector(args: argparse.Namespace) -> Any:
+    from .. import EnsembleDetector, GarbleDetector, Strategy
+
+    allowlist = load_allowlist(args.allowlist) if args.allowlist else None
+    try:
+        if args.strategy:
+            return GarbleDetector(
+                Strategy(args.strategy),
+                threshold=args.threshold,
+                allowlist=allowlist,
+            )
+        return EnsembleDetector(
+            threshold=args.threshold,
+            profile=args.profile or "english",
+            allowlist=allowlist,
+        )
+    except ValueError as error:
+        raise CliError(str(error))
+
+
+def analysis_row(text: str, analysis: Any) -> Dict[str, Any]:
+    return {
+        "text": text,
+        "garbled": analysis.garbled,
+        "score": analysis.score,
+        "status": analysis.status,
+        "profile": analysis.profile,
+        "spans": [asdict(span) for span in analysis.spans],
+        "signals": [
+            {
+                "strategy": s.strategy,
+                "score": s.score,
+                "applicable": s.applicable,
+                "reason": s.reason,
+            }
+            for s in analysis.signals
+        ],
+    }
+
+
+def format_row(command: str, fmt: str, text: str, analysis: Any) -> str:
+    if fmt == "jsonl":
+        return json.dumps(analysis_row(text, analysis), ensure_ascii=False)
+    text = escape_text(text)
+    if fmt == "tsv":
+        return "\t".join(
+            [
+                "1" if analysis.garbled else "0",
+                f"{analysis.score:.4f}",
+                analysis.status,
+                text,
+            ]
+        )
+    if command == "score":
+        return f"{analysis.score:.4f}\t{text}"
+    label = (
+        "garbled"
+        if analysis.garbled
+        else (
+            "insufficient"
+            if analysis.status == "insufficient_evidence"
+            else "clean"
+        )
+    )
+    return f"{label}\t{text}"
+
+
+def run_texts(args: argparse.Namespace, out: Any, err: Any) -> int:
+    detector = make_detector(args)
+    any_garbled = False
+    had_error = False
+    for number, line in numbered_inputs(args):
+        if args.field is None:
+            analysis = detector.analyze(line)
+            any_garbled = any_garbled or analysis.garbled
+            out.write(
+                format_row(args.command, args.format, line, analysis) + "\n"
+            )
+            continue
+        obj, problem = parse_field_line(line, args.field)
+        if problem is not None:
+            err.write(f"line {number}: {problem}\n")
+            had_error = True
+            continue
+        value = obj[args.field]
+        analysis = detector.analyze(value)
+        any_garbled = any_garbled or analysis.garbled
+        obj["pygarble"] = analysis_row(value, analysis)
+        del obj["pygarble"]["text"]
+        out.write(json.dumps(obj, ensure_ascii=False) + "\n")
+    if had_error:
+        return EXIT_ERROR
+    if args.command == "check" and any_garbled:
+        return EXIT_GARBLED
+    return EXIT_OK
+
+
+def run_calibrate(args: argparse.Namespace, out: Any) -> int:
+    from ..gibberish.calibration import calibrate
+
+    objective = args.objective
+    if objective is None:
+        objective = "max_fpr" if args.max_fpr is not None else "f1"
+    elif objective == "f1" and args.max_fpr is not None:
+        raise CliError("--max-fpr requires --objective max_fpr")
+    detector = make_detector(args)
+    garbled = [line for line in iter_lines([args.garbled]) if line.strip()]
+    clean = [line for line in iter_lines([args.clean]) if line.strip()]
+    try:
+        report = calibrate(
+            detector,
+            garbled,
+            clean,
+            objective=objective,
+            max_false_positive_rate=args.max_fpr,
+        )
+    except ValueError as error:
+        raise CliError(str(error))
+    if args.format == "jsonl":
+        out.write(json.dumps(asdict(report)) + "\n")
+        return EXIT_OK
+    out.write(f"objective: {report.objective}\n")
+    if report.max_false_positive_rate is not None:
+        out.write(f"max fpr: {report.max_false_positive_rate}\n")
+    out.write("threshold\tprecision\trecall\tf1\tfpr\n")
+    for p in report.points:
+        out.write(
+            f"{p.threshold:.4f}\t{p.precision:.3f}\t{p.recall:.3f}\t"
+            f"{p.f1:.3f}\t{p.false_positive_rate:.3f}\n"
+        )
+    r = report.recommended
+    out.write(
+        f"recommended threshold: {r.threshold:.4f} "
+        f"(f1={r.f1:.3f}, fpr={r.false_positive_rate:.3f})\n"
+    )
+    return EXIT_OK
