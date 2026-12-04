@@ -3176,5 +3176,172 @@
     "reason": "strong"
    }
   ]
+ },
+ {
+  "text": "card 4111 1111 1111 1111 12/25",
+  "categories": [
+   "pii"
+  ],
+  "note": "card followed by an expiry",
+  "expected": [
+   {
+    "category": "pii",
+    "kind": "credit_card",
+    "start": 5,
+    "end": 24,
+    "confidence": 1.0,
+    "reason": "luhn_visa"
+   }
+  ]
+ },
+ {
+  "text": "card 4111 1111 1111 1111 123",
+  "categories": [
+   "pii"
+  ],
+  "note": "card followed by a CVV",
+  "expected": [
+   {
+    "category": "pii",
+    "kind": "credit_card",
+    "start": 5,
+    "end": 24,
+    "confidence": 1.0,
+    "reason": "luhn_visa"
+   }
+  ]
+ },
+ {
+  "text": "IBAN AT61 1904 3002 3457 3201 BIC BKAUATWW",
+  "categories": [
+   "pii"
+  ],
+  "note": "IBAN followed by a BIC",
+  "expected": [
+   {
+    "category": "pii",
+    "kind": "iban",
+    "start": 5,
+    "end": 29,
+    "confidence": 1.0,
+    "reason": "mod97"
+   }
+  ]
+ },
+ {
+  "text": "Samsung Galaxy A55",
+  "categories": [
+   "profanity"
+  ],
+  "note": "model number read through leetspeak is code_like",
+  "expected": [
+   {
+    "category": "profanity",
+    "kind": "profanity",
+    "start": 15,
+    "end": 18,
+    "confidence": 0.4,
+    "reason": "code_like"
+   }
+  ]
+ },
+ {
+  "text": "tyre size P155/80R13",
+  "categories": [
+   "profanity"
+  ],
+  "note": "tyre size is code_like",
+  "expected": [
+   {
+    "category": "profanity",
+    "kind": "profanity",
+    "start": 10,
+    "end": 14,
+    "confidence": 0.4,
+    "reason": "code_like"
+   }
+  ]
+ },
+ {
+  "text": "color: #a55;",
+  "categories": [
+   "profanity"
+  ],
+  "note": "hex colour is code_like",
+  "expected": [
+   {
+    "category": "profanity",
+    "kind": "profanity",
+    "start": 7,
+    "end": 11,
+    "confidence": 0.4,
+    "reason": "code_like"
+   }
+  ]
+ },
+ {
+  "text": "SKU F4G-200",
+  "categories": [
+   "profanity"
+  ],
+  "note": "part number is code_like",
+  "expected": [
+   {
+    "category": "profanity",
+    "kind": "profanity",
+    "start": 4,
+    "end": 7,
+    "confidence": 0.4,
+    "reason": "code_like"
+   }
+  ]
+ },
+ {
+  "text": "#hits",
+  "categories": [
+   "profanity"
+  ],
+  "note": "hashtag is not a mask",
+  "expected": []
+ },
+ {
+  "text": "#hit single",
+  "categories": [
+   "profanity"
+  ],
+  "note": "hashtag word is not a mask",
+  "expected": []
+ },
+ {
+  "text": "@itch games",
+  "categories": [
+   "profanity"
+  ],
+  "note": "mention is not a mask",
+  "expected": []
+ },
+ {
+  "text": "*hi*",
+  "categories": [
+   "profanity"
+  ],
+  "note": "markdown emphasis is not a mask",
+  "expected": []
+ },
+ {
+  "text": "**hi** and *hi* everyone",
+  "categories": [
+   "profanity"
+  ],
+  "note": "markdown bold and italic are not masks",
+  "expected": []
+ },
+ {
+  "text": "db postgres://admin:s3cretpw@db.internal.com/app",
+  "categories": [
+   "pii"
+  ],
+  "note": "email inside URL credentials with pii only",
+  "expected": []
  }
 ]

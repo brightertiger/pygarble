@@ -3542,7 +3542,7 @@
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "abweefgd"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "2 weeks today we shall be travelling down the motorway to gretna to prepare for our wedding day to say ''i do'' :d hehehe ~@user  "}
 {"garbled": false, "profile": "english", "score": 0.203617396906, "spans": [], "status": "clean", "text": "2 weeks today we shall be travelling down the motorway to gretna to prepare for our wedding day to say ''i do'' :d hehehe ~@user  "}
-{"garbled": true, "profile": "english_extended", "score": 0.65, "spans": [], "status": "garbled", "text": "2 weeks today we shall be travelling down the motorway to gretna to prepare for our wedding day to say ''i do'' :d hehehe ~@user  "}
+{"garbled": false, "profile": "english_extended", "score": 0.203617396906, "spans": [], "status": "clean", "text": "2 weeks today we shall be travelling down the motorway to gretna to prepare for our wedding day to say ''i do'' :d hehehe ~@user  "}
 {"garbled": false, "profile": "english_fusion", "score": 0.154718401308, "spans": [], "status": "clean", "text": "2 weeks today we shall be travelling down the motorway to gretna to prepare for our wedding day to say ''i do'' :d hehehe ~@user  "}
 {"garbled": false, "profile": "legacy", "score": 0.203617396906, "spans": [], "status": "clean", "text": "2 weeks today we shall be travelling down the motorway to gretna to prepare for our wedding day to say ''i do'' :d hehehe ~@user  "}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "2 weeks today we shall be travelling down the motorway to gretna to prepare for our wedding day to say ''i do'' :d hehehe ~@user  "}
@@ -3608,7 +3608,7 @@
 {"garbled": true, "profile": "english_extended", "score": 0.733333333333, "spans": [], "status": "garbled", "text": "@user @user yepppppp smile and you make yourself  "}
 {"garbled": false, "profile": "english_fusion", "score": 0.441781100423, "spans": [], "status": "clean", "text": "@user @user yepppppp smile and you make yourself  "}
 {"garbled": false, "profile": "legacy", "score": 0.386546148483, "spans": [], "status": "clean", "text": "@user @user yepppppp smile and you make yourself  "}
-{"garbled": true, "profile": "llm_output", "score": 0.6, "spans": [], "status": "garbled", "text": "@user @user yepppppp smile and you make yourself  "}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "@user @user yepppppp smile and you make yourself  "}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "@user @user yepppppp smile and you make yourself  "}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "jvjql"}
 {"garbled": true, "profile": "english", "score": 1.0, "spans": [[0, 5, "anomalous_word"]], "status": "garbled", "text": "jvjql"}
@@ -4130,10 +4130,10 @@
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "@user me and @user mr. nura were in thesame cds group. i still have his gift given to us by nysc. rest in peace brother.   #\u00e2\u0080\u00a6"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "@user @user @user could someone pleeeease tell me what time i will be able to cross #ournewbridge tomorrow??  "}
 {"garbled": false, "profile": "english", "score": 0.260397894818, "spans": [], "status": "clean", "text": "@user @user @user could someone pleeeease tell me what time i will be able to cross #ournewbridge tomorrow??  "}
-{"garbled": true, "profile": "english_extended", "score": 0.65, "spans": [], "status": "garbled", "text": "@user @user @user could someone pleeeease tell me what time i will be able to cross #ournewbridge tomorrow??  "}
+{"garbled": false, "profile": "english_extended", "score": 0.260397894818, "spans": [], "status": "clean", "text": "@user @user @user could someone pleeeease tell me what time i will be able to cross #ournewbridge tomorrow??  "}
 {"garbled": false, "profile": "english_fusion", "score": 0.117630256805, "spans": [], "status": "clean", "text": "@user @user @user could someone pleeeease tell me what time i will be able to cross #ournewbridge tomorrow??  "}
 {"garbled": false, "profile": "legacy", "score": 0.260397894818, "spans": [], "status": "clean", "text": "@user @user @user could someone pleeeease tell me what time i will be able to cross #ournewbridge tomorrow??  "}
-{"garbled": false, "profile": "llm_output", "score": 0.4, "spans": [], "status": "clean", "text": "@user @user @user could someone pleeeease tell me what time i will be able to cross #ournewbridge tomorrow??  "}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "@user @user @user could someone pleeeease tell me what time i will be able to cross #ournewbridge tomorrow??  "}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "@user @user @user could someone pleeeease tell me what time i will be able to cross #ournewbridge tomorrow??  "}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "&#8220;@BeautyOfASinner: So they really deleted flappy bird from the App Store cus someone killed themselves over it &#128514;&#8221; foreal foreal ?? &#128561;&#128557;"}
 {"garbled": false, "profile": "english", "score": 0.102446256408, "spans": [], "status": "clean", "text": "&#8220;@BeautyOfASinner: So they really deleted flappy bird from the App Store cus someone killed themselves over it &#128514;&#8221; foreal foreal ?? &#128561;&#128557;"}
@@ -4527,3 +4527,157 @@
 {"garbled": false, "profile": "legacy", "score": 0.064468464892, "spans": [], "status": "clean", "text": "S\u00f8ren"}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "S\u00f8ren"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "S\u00f8ren"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "see IMG20231204 attached"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "see IMG20231204 attached"}
+{"garbled": false, "profile": "english_extended", "score": 0.3, "spans": [], "status": "clean", "text": "see IMG20231204 attached"}
+{"garbled": false, "profile": "english_fusion", "score": 0.0, "spans": [], "status": "clean", "text": "see IMG20231204 attached"}
+{"garbled": false, "profile": "legacy", "score": 0.051311177933, "spans": [], "status": "clean", "text": "see IMG20231204 attached"}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "see IMG20231204 attached"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "see IMG20231204 attached"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "invoice INV20240115 is due"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "invoice INV20240115 is due"}
+{"garbled": false, "profile": "english_extended", "score": 0.3, "spans": [], "status": "clean", "text": "invoice INV20240115 is due"}
+{"garbled": false, "profile": "english_fusion", "score": 0.050707263424, "spans": [], "status": "clean", "text": "invoice INV20240115 is due"}
+{"garbled": false, "profile": "legacy", "score": 0.080734996464, "spans": [], "status": "clean", "text": "invoice INV20240115 is due"}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "invoice INV20240115 is due"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "invoice INV20240115 is due"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "ref txn1234567 confirmed"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "ref txn1234567 confirmed"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "ref txn1234567 confirmed"}
+{"garbled": false, "profile": "english_fusion", "score": 0.19269114206, "spans": [], "status": "clean", "text": "ref txn1234567 confirmed"}
+{"garbled": false, "profile": "legacy", "score": 0.069136989828, "spans": [], "status": "clean", "text": "ref txn1234567 confirmed"}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "ref txn1234567 confirmed"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "ref txn1234567 confirmed"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "DSC00012345.jpg"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "DSC00012345.jpg"}
+{"garbled": false, "profile": "english_extended", "score": 0.3, "spans": [], "status": "clean", "text": "DSC00012345.jpg"}
+{"garbled": false, "profile": "english_fusion", "score": 0.0, "spans": [], "status": "clean", "text": "DSC00012345.jpg"}
+{"garbled": false, "profile": "legacy", "score": 0.0, "spans": [], "status": "clean", "text": "DSC00012345.jpg"}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "DSC00012345.jpg"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "DSC00012345.jpg"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "asdfgh"}
+{"garbled": true, "profile": "english", "score": 1.0, "spans": [], "status": "garbled", "text": "asdfgh"}
+{"garbled": true, "profile": "english_extended", "score": 1.0, "spans": [], "status": "garbled", "text": "asdfgh"}
+{"garbled": true, "profile": "english_fusion", "score": 0.619338325815, "spans": [], "status": "garbled", "text": "asdfgh"}
+{"garbled": true, "profile": "legacy", "score": 0.797018838795, "spans": [], "status": "garbled", "text": "asdfgh"}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "asdfgh"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "asdfgh"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "qwertyuiop"}
+{"garbled": true, "profile": "english", "score": 1.0, "spans": [], "status": "garbled", "text": "qwertyuiop"}
+{"garbled": true, "profile": "english_extended", "score": 1.0, "spans": [], "status": "garbled", "text": "qwertyuiop"}
+{"garbled": true, "profile": "english_fusion", "score": 0.749653091956, "spans": [], "status": "garbled", "text": "qwertyuiop"}
+{"garbled": true, "profile": "legacy", "score": 0.626228895876, "spans": [], "status": "garbled", "text": "qwertyuiop"}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "qwertyuiop"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "qwertyuiop"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "zxcvbnm"}
+{"garbled": true, "profile": "english", "score": 1.0, "spans": [[0, 7, "anomalous_word"]], "status": "garbled", "text": "zxcvbnm"}
+{"garbled": true, "profile": "english_extended", "score": 1.0, "spans": [[0, 7, "anomalous_word"]], "status": "garbled", "text": "zxcvbnm"}
+{"garbled": true, "profile": "english_fusion", "score": 0.619338325815, "spans": [], "status": "garbled", "text": "zxcvbnm"}
+{"garbled": true, "profile": "legacy", "score": 1.0, "spans": [[0, 7, "anomalous_word"]], "status": "garbled", "text": "zxcvbnm"}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "zxcvbnm"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "zxcvbnm"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "asdfjkl;"}
+{"garbled": true, "profile": "english", "score": 1.0, "spans": [[0, 7, "anomalous_word"]], "status": "garbled", "text": "asdfjkl;"}
+{"garbled": true, "profile": "english_extended", "score": 1.0, "spans": [[0, 7, "anomalous_word"]], "status": "garbled", "text": "asdfjkl;"}
+{"garbled": true, "profile": "english_fusion", "score": 0.619338325815, "spans": [], "status": "garbled", "text": "asdfjkl;"}
+{"garbled": true, "profile": "legacy", "score": 1.0, "spans": [[0, 7, "anomalous_word"]], "status": "garbled", "text": "asdfjkl;"}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "asdfjkl;"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "asdfjkl;"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "Scores: 1, 1, 1, 2"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "Scores: 1, 1, 1, 2"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "Scores: 1, 1, 1, 2"}
+{"garbled": false, "profile": "english_fusion", "score": 0.0, "spans": [], "status": "clean", "text": "Scores: 1, 1, 1, 2"}
+{"garbled": false, "profile": "legacy", "score": 0.035576364466, "spans": [], "status": "clean", "text": "Scores: 1, 1, 1, 2"}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "Scores: 1, 1, 1, 2"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "Scores: 1, 1, 1, 2"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "timecode 00:00:00:00 start"}
+{"garbled": false, "profile": "english", "score": 0.088916998767, "spans": [], "status": "clean", "text": "timecode 00:00:00:00 start"}
+{"garbled": false, "profile": "english_extended", "score": 0.088916998767, "spans": [], "status": "clean", "text": "timecode 00:00:00:00 start"}
+{"garbled": false, "profile": "english_fusion", "score": 0.117630256805, "spans": [], "status": "clean", "text": "timecode 00:00:00:00 start"}
+{"garbled": false, "profile": "legacy", "score": 0.088916998767, "spans": [], "status": "clean", "text": "timecode 00:00:00:00 start"}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "timecode 00:00:00:00 start"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "timecode 00:00:00:00 start"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "MAC ff:ff:ff:ff:ff:ff"}
+{"garbled": false, "profile": "english", "score": 0.104142985756, "spans": [], "status": "clean", "text": "MAC ff:ff:ff:ff:ff:ff"}
+{"garbled": false, "profile": "english_extended", "score": 0.104142985756, "spans": [], "status": "clean", "text": "MAC ff:ff:ff:ff:ff:ff"}
+{"garbled": true, "profile": "english_fusion", "score": 0.502554138731, "spans": [], "status": "garbled", "text": "MAC ff:ff:ff:ff:ff:ff"}
+{"garbled": false, "profile": "legacy", "score": 0.104142985756, "spans": [], "status": "clean", "text": "MAC ff:ff:ff:ff:ff:ff"}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "MAC ff:ff:ff:ff:ff:ff"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "MAC ff:ff:ff:ff:ff:ff"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "| 0 | 0 | 0 | 0 |"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "| 0 | 0 | 0 | 0 |"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "| 0 | 0 | 0 | 0 |"}
+{"garbled": false, "profile": "english_fusion", "score": 0.0, "spans": [], "status": "clean", "text": "| 0 | 0 | 0 | 0 |"}
+{"garbled": false, "profile": "legacy", "score": 0.0, "spans": [], "status": "insufficient_evidence", "text": "| 0 | 0 | 0 | 0 |"}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "| 0 | 0 | 0 | 0 |"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "| 0 | 0 | 0 | 0 |"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "the the the the the the the the"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "the the the the the the the the"}
+{"garbled": true, "profile": "english_extended", "score": 1.0, "spans": [], "status": "garbled", "text": "the the the the the the the the"}
+{"garbled": false, "profile": "english_fusion", "score": 0.050707263424, "spans": [], "status": "clean", "text": "the the the the the the the the"}
+{"garbled": false, "profile": "legacy", "score": 0.01450798375, "spans": [], "status": "clean", "text": "the the the the the the the the"}
+{"garbled": true, "profile": "llm_output", "score": 1.0, "spans": [], "status": "garbled", "text": "the the the the the the the the"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "the the the the the the the the"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "abcabcabcabcabcabc"}
+{"garbled": true, "profile": "english", "score": 0.59854926206, "spans": [], "status": "garbled", "text": "abcabcabcabcabcabc"}
+{"garbled": true, "profile": "english_extended", "score": 1.0, "spans": [], "status": "garbled", "text": "abcabcabcabcabcabc"}
+{"garbled": true, "profile": "english_fusion", "score": 0.710645761361, "spans": [], "status": "garbled", "text": "abcabcabcabcabcabc"}
+{"garbled": true, "profile": "legacy", "score": 0.59854926206, "spans": [], "status": "garbled", "text": "abcabcabcabcabcabc"}
+{"garbled": true, "profile": "llm_output", "score": 1.0, "spans": [], "status": "garbled", "text": "abcabcabcabcabcabc"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "abcabcabcabcabcabc"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "The cat sat on the mat. The cat sat on the mat. The cat sat on the mat. The cat sat on the mat. The cat sat on the mat. "}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "The cat sat on the mat. The cat sat on the mat. The cat sat on the mat. The cat sat on the mat. The cat sat on the mat. "}
+{"garbled": true, "profile": "english_extended", "score": 0.8, "spans": [], "status": "garbled", "text": "The cat sat on the mat. The cat sat on the mat. The cat sat on the mat. The cat sat on the mat. The cat sat on the mat. "}
+{"garbled": false, "profile": "english_fusion", "score": 0.050707263424, "spans": [], "status": "clean", "text": "The cat sat on the mat. The cat sat on the mat. The cat sat on the mat. The cat sat on the mat. The cat sat on the mat. "}
+{"garbled": false, "profile": "legacy", "score": 0.027341797932, "spans": [], "status": "clean", "text": "The cat sat on the mat. The cat sat on the mat. The cat sat on the mat. The cat sat on the mat. The cat sat on the mat. "}
+{"garbled": true, "profile": "llm_output", "score": 0.8, "spans": [], "status": "garbled", "text": "The cat sat on the mat. The cat sat on the mat. The cat sat on the mat. The cat sat on the mat. The cat sat on the mat. "}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "The cat sat on the mat. The cat sat on the mat. The cat sat on the mat. The cat sat on the mat. The cat sat on the mat. "}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "hahaha that is so funny"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "hahaha that is so funny"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "hahaha that is so funny"}
+{"garbled": false, "profile": "english_fusion", "score": 0.166886415465, "spans": [], "status": "clean", "text": "hahaha that is so funny"}
+{"garbled": false, "profile": "legacy", "score": 0.08416796849, "spans": [], "status": "clean", "text": "hahaha that is so funny"}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "hahaha that is so funny"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "hahaha that is so funny"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "mmhmm ok"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "mmhmm ok"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "mmhmm ok"}
+{"garbled": true, "profile": "english_fusion", "score": 0.599244995552, "spans": [], "status": "garbled", "text": "mmhmm ok"}
+{"garbled": false, "profile": "legacy", "score": 0.30069410079, "spans": [], "status": "clean", "text": "mmhmm ok"}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "mmhmm ok"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "mmhmm ok"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "sooooo good"}
+{"garbled": false, "profile": "english", "score": 0.332300049717, "spans": [], "status": "clean", "text": "sooooo good"}
+{"garbled": false, "profile": "english_extended", "score": 0.332300049717, "spans": [], "status": "clean", "text": "sooooo good"}
+{"garbled": false, "profile": "english_fusion", "score": 0.431484970453, "spans": [], "status": "clean", "text": "sooooo good"}
+{"garbled": false, "profile": "legacy", "score": 0.332300049717, "spans": [], "status": "clean", "text": "sooooo good"}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "sooooo good"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "sooooo good"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "ababababababab"}
+{"garbled": false, "profile": "english", "score": 0.256277768037, "spans": [], "status": "clean", "text": "ababababababab"}
+{"garbled": true, "profile": "english_extended", "score": 1.0, "spans": [], "status": "garbled", "text": "ababababababab"}
+{"garbled": true, "profile": "english_fusion", "score": 0.530871589933, "spans": [], "status": "garbled", "text": "ababababababab"}
+{"garbled": false, "profile": "legacy", "score": 0.256277768037, "spans": [], "status": "clean", "text": "ababababababab"}
+{"garbled": true, "profile": "llm_output", "score": 1.0, "spans": [], "status": "garbled", "text": "ababababababab"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "ababababababab"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "asdfasdfasdfasdf"}
+{"garbled": true, "profile": "english", "score": 0.825905941638, "spans": [], "status": "garbled", "text": "asdfasdfasdfasdf"}
+{"garbled": true, "profile": "english_extended", "score": 0.825905941638, "spans": [], "status": "garbled", "text": "asdfasdfasdfasdf"}
+{"garbled": true, "profile": "english_fusion", "score": 0.749653091956, "spans": [], "status": "garbled", "text": "asdfasdfasdfasdf"}
+{"garbled": true, "profile": "legacy", "score": 0.825905941638, "spans": [], "status": "garbled", "text": "asdfasdfasdfasdf"}
+{"garbled": false, "profile": "llm_output", "score": 0.166666666667, "spans": [], "status": "clean", "text": "asdfasdfasdfasdf"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "asdfasdfasdfasdf"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "xxxxxxxxxxxxxxxx"}
+{"garbled": true, "profile": "english", "score": 1.0, "spans": [], "status": "garbled", "text": "xxxxxxxxxxxxxxxx"}
+{"garbled": true, "profile": "english_extended", "score": 1.0, "spans": [], "status": "garbled", "text": "xxxxxxxxxxxxxxxx"}
+{"garbled": true, "profile": "english_fusion", "score": 0.749653091956, "spans": [], "status": "garbled", "text": "xxxxxxxxxxxxxxxx"}
+{"garbled": true, "profile": "legacy", "score": 0.726982025164, "spans": [], "status": "garbled", "text": "xxxxxxxxxxxxxxxx"}
+{"garbled": true, "profile": "llm_output", "score": 1.0, "spans": [], "status": "garbled", "text": "xxxxxxxxxxxxxxxx"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "xxxxxxxxxxxxxxxx"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "d\u00e9j\u00e0 vu"}
+{"garbled": false, "profile": "english", "score": 0.382242786352, "spans": [], "status": "clean", "text": "d\u00e9j\u00e0 vu"}
+{"garbled": false, "profile": "english_extended", "score": 0.382242786352, "spans": [], "status": "clean", "text": "d\u00e9j\u00e0 vu"}
+{"garbled": true, "profile": "english_fusion", "score": 0.558416757797, "spans": [], "status": "garbled", "text": "d\u00e9j\u00e0 vu"}
+{"garbled": false, "profile": "legacy", "score": 0.382242786352, "spans": [], "status": "clean", "text": "d\u00e9j\u00e0 vu"}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "d\u00e9j\u00e0 vu"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "d\u00e9j\u00e0 vu"}
