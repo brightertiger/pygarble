@@ -1,0 +1,15 @@
+{
+  "bias": 1.221272,
+  "bits": 12,
+  "format": 1,
+  "max_chars": 2000,
+  "metrics": {},
+  "ngram_max": 5,
+  "ngram_min": 1,
+  "scale": 0.012632,
+  "sha256": "87674207fadf4df18f04cd216b0002a43772a08e95e412b0bcd93b70cea08969",
+  "training": {
+    "script": "tools/make_ngram_fixture.py",
+    "seed": 20261204
+  }
+}

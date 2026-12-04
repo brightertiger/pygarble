@@ -22,10 +22,12 @@ def make_detector(args: argparse.Namespace) -> Any:
 
     allowlist = load_allowlist(args.allowlist) if args.allowlist else None
     options = {}
-    if args.neural_model is not None:
-        if args.strategy != Strategy.NEURAL.value:
-            raise CliError("--neural-model needs --strategy neural")
-        options["model"] = args.neural_model
+    if args.model is not None:
+        if args.strategy not in ("neural", "ngram_classifier"):
+            raise CliError(
+                "--model needs --strategy neural or ngram_classifier"
+            )
+        options["model"] = args.model
     try:
         if args.strategy:
             detector = GarbleDetector(

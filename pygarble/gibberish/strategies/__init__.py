@@ -42,6 +42,9 @@ if TYPE_CHECKING:
     from .markov_chain import MarkovChainStrategy as MarkovChainStrategy
     from .mojibake import MojibakeStrategy as MojibakeStrategy
     from .neural import NeuralStrategy as NeuralStrategy
+    from .ngram_classifier import (
+        NGramClassifierStrategy as NGramClassifierStrategy,
+    )
     from .ngram_frequency import (
         NGramFrequencyStrategy as NGramFrequencyStrategy,
     )
@@ -112,6 +115,7 @@ _EXPORTS = {
     "NGramRankStrategy": "ngram_rank",
     "PermutationTestStrategy": "permutation_test",
     "NeuralStrategy": "neural",
+    "NGramClassifierStrategy": "ngram_classifier",
 }
 __all__ = [
     "ControlCharactersStrategy",
@@ -149,6 +153,7 @@ __all__ = [
     "NGramRankStrategy",
     "PermutationTestStrategy",
     "NeuralStrategy",
+    "NGramClassifierStrategy",
 ]
 
 

@@ -42,7 +42,7 @@ def test_fixture_bundle_end_to_end(capsys):
     ensemble = EnsembleDetector(strategies=[Strategy.NEURAL], model=FIXTURE)
     assert ensemble.predict(texts) == expected
 
-    argv = ["check", "--strategy", "neural", "--neural-model", FIXTURE]
+    argv = ["check", "--strategy", "neural", "--model", FIXTURE]
     code = main(argv + [arg for text in texts for arg in ("-t", text)])
     out = capsys.readouterr().out
     assert code == 1
@@ -110,7 +110,7 @@ def test_bad_bundles_are_reported_as_usage_errors(tmp_path, capsys):
     bundle.mkdir()
     for name in ("model.onnx", "pygarble_neural.json"):
         (bundle / name).write_bytes((Path(FIXTURE) / name).read_bytes())
-    argv = ["score", "--strategy", "neural", "--neural-model", str(bundle)]
+    argv = ["score", "--strategy", "neural", "--model", str(bundle)]
     assert main(argv + ["-t", MASH]) == 2
     assert "lacks tokenizer.json" in capsys.readouterr().err
 

@@ -37,6 +37,11 @@ DOWNLOAD_RETRY_SECONDS = 5.0
 SCRIPT_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = SCRIPT_DIR.parent
 DATA_DIR = PROJECT_ROOT / "pygarble" / "data"
+# Shipped artefacts this script cannot regenerate (trained elsewhere). The
+# manifest lists their hashes under "external" when they are present;
+# --check verifies them by hash only and --register-external rewrites that
+# entry alone, without the word-list source.
+EXTERNAL_ARTIFACTS = ("ngram_classifier.bin", "ngram_classifier.json")
 
 # Log probability for unseen bigrams, shared by the .py and .json tables
 DEFAULT_LOG_PROB = -10.0
@@ -342,13 +347,13 @@ def compute_score_null_tails(
 ) -> Dict[str, List[float]]:
     """Upper-tail thresholds of each default strategy's null scores."""
     from pygarble.gibberish.preprocessing import TextFeatures
-    from pygarble.gibberish.registry import EXTRAS, STRATEGY_MAP, Strategy
+    from pygarble.gibberish.registry import LEARNED, STRATEGY_MAP, Strategy
 
     features = [TextFeatures(text) for text in texts]
     tails: Dict[str, List[float]] = {}
     for strategy in Strategy:
-        if strategy in EXTRAS:
-            continue  # optional models have no synthetic null table
+        if strategy in LEARNED:
+            continue  # learned models have no synthetic null table
         instance = STRATEGY_MAP[strategy]()
         scores = sorted(
             evidence.score
@@ -636,6 +641,30 @@ def write_json(payload: object, filepath: Path) -> None:
     )
 
 
+def external_hashes(directory: Path) -> Dict[str, str]:
+    return {
+        name: hashlib.sha256((directory / name).read_bytes()).hexdigest()
+        for name in EXTERNAL_ARTIFACTS
+        if (directory / name).is_file()
+    }
+
+
+def manifest_text(manifest: Dict[str, object]) -> str:
+    return json.dumps(manifest, indent=2, sort_keys=True) + "\n"
+
+
+def register_external(directory: Path) -> None:
+    """Record the external artefacts' hashes in the existing manifest."""
+    path = directory / "manifest.json"
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    manifest.pop("external", None)
+    external = external_hashes(directory)
+    if external:
+        manifest["external"] = external
+    path.write_text(manifest_text(manifest), encoding="utf-8")
+    print(f"Registered {len(external)} external artifact(s)")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -647,8 +676,16 @@ def main() -> None:
         action="store_true",
         help="Verify reproducible files without writing",
     )
+    parser.add_argument(
+        "--register-external",
+        action="store_true",
+        help="Only record the hashes of " + ", ".join(EXTERNAL_ARTIFACTS),
+    )
     parser.add_argument("--score-tails", type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
+    if args.register_external:
+        register_external(args.output_dir)
+        return
     if args.score_tails:
         score_tails_from(args.score_tails)
         return
@@ -729,7 +766,7 @@ def main() -> None:
         write_json(reference_words, directory / "reference.json")
         write_json(ngram_ranks, directory / "ngram_ranks.json")
         write_json(calibration, directory / "calibration.json")
-        manifest = {
+        manifest: Dict[str, object] = {
             "model_version": "english-v3",
             "source_url": curation["source_url"],
             "source_sha256": curation["source_sha256"],
@@ -752,9 +789,11 @@ def main() -> None:
                 and file.name != "manifest.json"
             },
         }
+        external = external_hashes(args.output_dir)
+        if external:
+            manifest["external"] = external
         (directory / "manifest.json").write_text(
-            json.dumps(manifest, indent=2, sort_keys=True) + "\n",
-            encoding="utf-8",
+            manifest_text(manifest), encoding="utf-8"
         )
         if not args.check:
             args.output_dir.mkdir(parents=True, exist_ok=True)

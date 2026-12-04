@@ -331,6 +331,29 @@ positives. See :doc:`api` for voting and abstention, and :doc:`migration` for ch
 from the previous default. The earlier conditional-trigram experiment is retained in Git history;
 no additional trigram model is shipped by 0.11.0.
 
+N-gram classifier strategy
+--------------------------
+
+``Strategy.NGRAM_CLASSIFIER`` (``"ngram_classifier"``) is a linear
+classifier over hashed character 1- to 5-grams, trained in the NB-SVM style.
+It is multilingual (TODO-LANGUAGES) and needs no dependencies: scoring is
+pure standard library, and its weight table ships inside the package. It is
+in no profile; use it on its own, as a member of
+``EnsembleDetector(strategies=[...])``, or with
+``--strategy ngram_classifier`` on the command line. ``voting="fisher"`` does
+not accept it, because it has no null-score table.
+
+The text is normalised (NFKC, lower case, digits to ``0``, whitespace
+collapsed), and only its first 2,000 characters are read. The score is the
+classifier's calibrated probability of gibberish. The ``model`` setting (or
+``--model DIR``) loads another table from a directory holding
+``ngram_classifier.bin`` and ``ngram_classifier.json``; the table is read
+once per process, on first use.
+
+Cost: the table takes about TODO-NUMBER MB in the package and in memory. One
+short text takes about TODO-NUMBER ms, against about TODO-NUMBER ms for
+``markov_chain`` and TODO-NUMBER ms for the default ``english`` profile.
+
 Optional neural strategy
 ------------------------
 
@@ -371,7 +394,7 @@ pass it as ``model``:
    $ python -c "from pygarble.gibberish.neural import download; print(download())"
    $ cp -r <printed directory> /opt/models/pygarble-minilm
    $ python -c "from pygarble import GarbleDetector, Strategy; d = GarbleDetector(Strategy.NEURAL, model='/opt/models/pygarble-minilm'); print(d.predict('asdkjh qwpoeiru'))"
-   $ pygarble check --strategy neural --neural-model /opt/models/pygarble-minilm -t "asdkjh qwpoeiru"
+   $ pygarble check --strategy neural --model /opt/models/pygarble-minilm -t "asdkjh qwpoeiru"
 
 A populated cache with ``HF_HUB_OFFLINE=1`` also works.
 

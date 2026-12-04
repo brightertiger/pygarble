@@ -22,7 +22,7 @@ from pygarble.gibberish.fisher import (
     tail_p_value,
 )
 from pygarble.gibberish.measures import Lcg
-from pygarble.gibberish.registry import EXTRAS
+from pygarble.gibberish.registry import LEARNED
 
 ROOT = Path(__file__).resolve().parents[2]
 THRESHOLDS = (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9)
@@ -214,7 +214,7 @@ def test_higher_member_scores_never_lower_the_combined_score():
 
 def test_score_null_tails_cover_every_strategy():
     assert list(SCORE_NULL_TAILS) == [
-        s.value for s in Strategy if s not in EXTRAS
+        s.value for s in Strategy if s not in LEARNED
     ]
     for name, row in SCORE_NULL_TAILS.items():
         assert len(row) in (0, len(TAIL_GRID)), name
@@ -457,7 +457,7 @@ def test_fisher_voting_on_an_existing_profile():
     assert detector.predict(MASH)
 
 
-@pytest.mark.parametrize("strategy", [s for s in Strategy if s not in EXTRAS])
+@pytest.mark.parametrize("strategy", [s for s in Strategy if s not in LEARNED])
 def test_fisher_voting_accepts_any_strategy(strategy):
     detector = EnsembleDetector(strategies=[strategy], voting="fisher")
     assert detector.profile == "custom"
