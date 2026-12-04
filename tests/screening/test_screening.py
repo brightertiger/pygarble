@@ -167,3 +167,32 @@ def test_optional_module_names_missing_setuptools(tmp_path, monkeypatch):
     assert "pygarble[stdnum]" not in str(info.value)
     with pytest.raises(ImportError, match=r"pygarble\[stdnum\]"):
         optional_module("no_such_backend_module", "stdnum")
+
+
+def test_top_level_scanner_takes_the_screening_options():
+    import pygarble
+
+    class Unhashable(CustomDetector):
+        __hash__ = None
+
+    text = "mail a@b.co ID123 damn qxzjkwpv bnmqwer zzxqv"
+    full = LegacyScanner(
+        detectors=[CustomDetector()], profanity_tiers=["mild"]
+    )
+    assert full.scan(text).kinds() == (
+        "customer_id",
+        "email",
+        "garbled",
+        "profanity",
+    )
+    only = LegacyScanner(detectors=[CustomDetector()], builtin=False)
+    assert only.scan(text).kinds() == ("customer_id",)
+    assert (
+        only.scan(text).findings
+        == Scanner(detectors=[CustomDetector()], builtin=False)
+        .scan(text)
+        .findings
+    )
+    # An unhashable option value skips the module-level scanner cache.
+    report = pygarble.scan(text, detectors=[Unhashable()], builtin=False)
+    assert report.kinds() == ("customer_id",)
