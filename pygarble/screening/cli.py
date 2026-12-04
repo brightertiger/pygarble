@@ -100,6 +100,9 @@ def _parser() -> argparse.ArgumentParser:
 
 def _read(handle: TextIO, limit: int) -> str:
     text = handle.read(limit + 1)
+    if text.startswith("\ufeff"):
+        # A UTF-8 byte order mark is not part of the document.
+        text = text[1:] + handle.read(1)
     if len(text) > limit:
         raise _TooLarge("document exceeds max_input_length")
     return text

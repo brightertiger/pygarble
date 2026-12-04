@@ -24,8 +24,14 @@ def read_lines(handle: Iterable[str]) -> Iterator[str]:
     separators, NEL and the Unicode line and paragraph separators, hiding
     the very characters some strategies detect. Open handles with
     ``newline="\n"``; ``newline=""`` would still end lines at a bare "\r".
+    A UTF-8 byte order mark at the start of the input is dropped.
     """
+    first = True
     for chunk in handle:
+        if first:
+            first = False
+            if chunk.startswith("\ufeff"):
+                chunk = chunk[1:]
         if chunk.endswith("\n"):
             chunk = chunk[:-1]
         if chunk.endswith("\r"):
