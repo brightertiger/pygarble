@@ -294,5 +294,17 @@ def test_card_and_iban_followed_by_extra_groups_are_found_exactly():
         ),
     ]:
         assert spans(text, detect(text)) == [(kind, number, 1.0)]
+    # The groups after an accepted prefix are scanned again.
+    for text, numbers in [
+        (
+            "IBANs AT61 1904 3002 3457 3201 DE89 3704 0044 0532 0130 00",
+            ["AT61 1904 3002 3457 3201", "DE89 3704 0044 0532 0130 00"],
+        ),
+        (
+            "cards 3782 822463 10005 4111 1111 1111 1111",
+            ["3782 822463 10005", "4111 1111 1111 1111"],
+        ),
+    ]:
+        assert [n for _, n, _ in spans(text, detect(text))] == numbers
     # An unbroken digit run is never cut into a card number.
     assert detect("order 41111111111111111234 shipped") == ()

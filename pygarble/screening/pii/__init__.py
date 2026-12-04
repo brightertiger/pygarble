@@ -290,7 +290,12 @@ class PIIDetector:
             if not facts.passes(checks):
                 continue
             kind, _, confidence, reason, validator = rule
-            for match in pattern.finditer(text):
+            position = 0
+            while True:
+                match = pattern.search(text, position)
+                if match is None:
+                    break
+                position = max(match.end(), match.start() + 1)
                 if "v" in match.groupdict() and match.group("v") is not None:
                     start, end = match.span("v")
                 else:
@@ -302,7 +307,9 @@ class PIIDetector:
                             validator, text[start : start + cut]
                         )
                         if verdict is not None:
-                            end = start + cut
+                            # Rescan the dropped groups: they may hold a
+                            # second number ("AT61 ... 3201 DE89 ...").
+                            end = position = start + cut
                             break
                 if verdict is None:
                     continue
