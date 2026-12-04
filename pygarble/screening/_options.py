@@ -149,6 +149,27 @@ def _selected_kinds(
     return wanted - excluded
 
 
+def _check_categories_selected(
+    chosen: Tuple[str, ...],
+    backends: Tuple[str, ...],
+    custom: List[CustomDetector],
+) -> None:
+    """Every backend and custom detector must report into a selected
+    category."""
+    if backends:
+        from .backends import BACKENDS
+
+        for name in backends:
+            if BACKENDS[name].category not in chosen:
+                raise ValueError("backend category is not selected: " + name)
+    for detector, _ in custom:
+        if detector.category not in chosen:
+            raise ValueError(
+                "custom detector category is not selected: "
+                + detector.category
+            )
+
+
 def resolve_options(
     categories: Iterable[str],
     category_kinds: Mapping[str, FrozenSet[str]],
@@ -186,6 +207,7 @@ def resolve_options(
         if profanity_allowlist is None
         else tuple(_names("profanity_allowlist", profanity_allowlist))
     )
+    _check_categories_selected(chosen, chosen_backends, custom)
     return ScanOptions(
         chosen,
         confidence,
@@ -259,17 +281,21 @@ def build_detectors(
     """The built-in rule detectors, backends and custom detectors that
     have a selected kind left, in that order.
 
-    With check_unselected the profanity settings are validated even when
-    profanity does not run (pygarble.screening.Scanner); without it they
-    are validated only when it runs (pygarble.Scanner).
+    profanity_tiers is always validated. With check_unselected the
+    profanity allowlist entries are validated even when profanity does not
+    run (pygarble.screening.Scanner); without it they are validated only
+    when it runs (pygarble.Scanner, whose 0.11.0 behaviour this keeps).
     """
+    tiers = tuple(profanity_tiers)
 
     def profanity() -> ProfanityDetector:
         return ProfanityDetector(
-            allowlist=options.profanity_allowlist, tiers=profanity_tiers
+            allowlist=options.profanity_allowlist, tiers=tiers
         )
 
     eager = profanity() if check_unselected else None
+    if eager is None:
+        ProfanityDetector(tiers=tiers)  # validates the tiers alone
     found: List[Detector] = []
     if builtin:
         found.extend(
@@ -319,8 +345,6 @@ def _backend_detectors(options: ScanOptions) -> List[Detector]:
         from .backends import BACKENDS
 
         factory = BACKENDS[name]
-        if factory.category not in options.categories:
-            raise ValueError("backend category is not selected: " + name)
         if options.selected & factory.kinds:
             backend = factory(**dict(options.backend_options.get(name, {})))
             live = options.selected & backend.kinds
@@ -332,11 +356,6 @@ def _backend_detectors(options: ScanOptions) -> List[Detector]:
 def _custom_detectors(options: ScanOptions) -> List[Detector]:
     found: List[Detector] = []
     for detector, declared in options.custom:
-        if detector.category not in options.categories:
-            raise ValueError(
-                "custom detector category is not selected: "
-                + detector.category
-            )
         live = options.selected & declared
         if live:
             found.append(_Selected(detector, live, True, declared))

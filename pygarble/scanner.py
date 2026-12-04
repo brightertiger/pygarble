@@ -156,6 +156,10 @@ _CACHE_LIMIT = 32
 
 
 def _cached(kwargs: Dict[str, Any]) -> Scanner:
+    if kwargs.get("detectors") or kwargs.get("backend_options"):
+        # User objects: their own == and hash say nothing about what they
+        # detect, and caching would keep them alive. Build a fresh scanner.
+        return Scanner(**kwargs)
     key = tuple(sorted((k, _freeze(v)) for k, v in kwargs.items()))
     try:
         hash(key)
