@@ -60,12 +60,15 @@ All notable changes to pygarble are documented here. The format follows
 - A card number or IBAN followed by more digits or a short uppercase word
   (`4111 1111 1111 1111 12/25`, `... 1111 123`, `AT61 ... 3201 BIC`) is
   now reported and redacted; when the whole match fails its checksum,
-  shorter prefixes ending at a separator are retried. The `stdnum` backend
-  does the same for IBANs.
+  shorter prefixes ending at a separator are retried, and the dropped groups
+  are scanned again so a second number right after the first is also found.
+  The `stdnum` backend does the same for IBANs.
 - Product and model codes, sizes and hex colours that read as profanity only
   through leetspeak digits (`Galaxy A55`, `P155/80R13`, `#a55`, `F4G-200`)
   are reported at confidence 0.4 with reason `code_like`, below the default
-  `min_confidence`. `sh1t`, `a55hole`, `5hit` and `b1tch` stay at 1.0.
+  `min_confidence`. The `-`/`/` rule applies only to parts with at most two
+  letters, so `sh1t`, `a55hole`, `5hit` and `b1tch` stay at 1.0, also as
+  `sh1t-2` or `b1tch-1`.
 - A leading `#` or `@` (`#hits`, `@itch`) and Markdown emphasis (`*hi*`,
   `**hi**`) are no longer read as masked profanity.
 - `keyboard_adjacency` no longer treats digit runs as mashing, so IDs such as
@@ -74,15 +77,14 @@ All notable changes to pygarble are documented here. The format follows
 - `pygarble` and `pygarble-screen` drop a UTF-8 byte order mark at the start
   of a file, stdin or allowlist, so `--field` accepts the first JSON line and
   the first allowlist word matches.
-- `repetition` ignores units without a letter (`Scores: 1, 1, 1, 2`,
-  `| 0 | 0 | 0 |`), MAC addresses and timecodes, and held letters in English
-  words (`sooooo good`); `pattern_matching` also skips laughter (`hahaha`)
+- `repetition` ignores short repeats of units without a letter
+  (`Scores: 1, 1, 1, 2`, `| 0 | 0 | 0 |`), MAC addresses, timecodes and
+  IPv6-like groups (up to eight), and held letters in English words
+  (`sooooo good`). A digit-only unit counts again from ten repeats with a
+  separator (`0 0 0 ...`, `1, 1, 1, ...`) or twenty without (`1111...`); `pattern_matching` also skips laughter (`hahaha`)
   and held letters. The word table gains `mmhmm`, `mmhm` and `mhm`.
 - `vowel_ratio` folds diacritics and scores only ASCII letters, so `déjà vu`
   scores 0.0 and `Привет мир` is not applicable.
-- An email inside URL credentials is dropped whichever categories are
-  selected: `redact(..., categories=["pii"])` no longer turns
-  `postgres://admin:pw@db.internal.com` into `admin:[EMAIL]`.
 - A custom detector whose `kinds` is a list, tuple or other iterable of names
   is accepted instead of raising `TypeError`.
 
