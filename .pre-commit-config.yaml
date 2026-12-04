@@ -1,9 +1,23 @@
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.4.0
+    rev: v6.0.0
     hooks:
       - id: check-yaml
+      - id: check-toml
       - id: check-added-large-files
       - id: check-merge-conflict
-
-
+  - repo: https://github.com/psf/black
+    rev: 24.8.0
+    hooks:
+      - id: black
+        files: ^(pygarble|tests|tools|conformance|paper/scripts|docs/_ext)/.*\.pyi?$
+  - repo: https://github.com/PyCQA/isort
+    rev: 9.0.2
+    hooks:
+      - id: isort
+        files: ^(pygarble|tests|tools|conformance|paper/scripts|docs/_ext)/.*\.pyi?$
+  - repo: https://github.com/PyCQA/flake8
+    rev: 7.5.0
+    hooks:
+      - id: flake8
+        files: ^(pygarble|tests|tools|conformance|paper/scripts|docs/_ext)/.*\.py$

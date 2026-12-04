@@ -6,10 +6,16 @@ reading, escaping, exit codes), _parser (the argument parser), _gibberish
 below stays importable from pygarble.cli.
 """
 
-import io
 import sys
 from typing import Any, List, Optional
 
+from .._stdio import (
+    DataWriter,
+    StdoutError,
+    open_stdout,
+    release_stdout,
+    silence_stdout,
+)
 from ._gibberish import (
     analysis_row,
     format_row,
@@ -29,7 +35,6 @@ from ._io import (
     open_text,
     read_lines,
     read_stdin,
-    silence_stdout,
 )
 from ._parser import build_parser
 from ._scan import format_scan, make_scanner, run_scan, scan_row
@@ -67,26 +72,21 @@ def main(argv: Optional[List[str]] = None) -> int:
         parser.print_help(sys.stderr)
         return EXIT_ERROR
     args = parser.parse_args(argv)
-    # Write UTF-8 regardless of locale; unencodable text such as lone
-    # surrogates is backslash-escaped instead of raising.
-    buffer = getattr(sys.stdout, "buffer", None)
-    wrapper: Optional[io.TextIOWrapper] = None
-    out: Any = sys.stdout
-    if buffer is not None:
-        sys.stdout.flush()
-        wrapper = io.TextIOWrapper(
-            buffer,
-            encoding="utf-8",
-            errors="backslashreplace",
-            line_buffering=True,
-        )
-        out = wrapper
+    # Write UTF-8 regardless of locale and "\n" regardless of platform;
+    # unencodable text such as lone surrogates is backslash-escaped
+    # instead of raising.
+    writer: Optional[DataWriter] = None
     try:
+        writer = open_stdout(errors="backslashreplace", line_buffering=True)
+        out: Any = sys.stdout if writer is None else writer
         if args.command == "calibrate":
-            return run_calibrate(args, out)
-        if args.command in ("scan", "redact"):
-            return run_scan(args, out, sys.stderr)
-        return run_texts(args, out, sys.stderr)
+            code = run_calibrate(args, out)
+        elif args.command in ("scan", "redact"):
+            code = run_scan(args, out, sys.stderr)
+        else:
+            code = run_texts(args, out, sys.stderr)
+        out.flush()
+        return code
     except CliError as error:
         sys.stderr.write(f"pygarble: {error}\n")
         return EXIT_ERROR
@@ -95,11 +95,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         # the interpreter's final flush cannot raise again.
         silence_stdout()
         return EXIT_OK
+    except StdoutError:
+        # Output failed (disk full, stdout closed); the same goes for the
+        # interpreter's final flush unless stdout points at devnull.
+        silence_stdout()
+        sys.stderr.write("pygarble: cannot write output\n")
+        return EXIT_ERROR
     finally:
-        try:
-            out.flush()
-        except BrokenPipeError:
-            silence_stdout()
-        if wrapper is not None:
-            # Detach so collecting the wrapper never closes sys.stdout.
-            wrapper.detach()
+        release_stdout(writer)

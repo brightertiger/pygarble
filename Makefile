@@ -1,6 +1,6 @@
 PYTHON ?= python
 
-.PHONY: benchmark-verify preprint help install install-dev test lint format clean build docs docs-clean docs-serve docs-deploy
+.PHONY: benchmark-verify preprint help install install-dev test lint format clean build docs docs-clean docs-serve
 
 help:
 	@echo "Available commands:"
@@ -16,7 +16,6 @@ help:
 	@echo "  docs         Build documentation"
 	@echo "  docs-clean   Clean documentation build"
 	@echo "  docs-serve   Serve documentation locally"
-	@echo "  docs-deploy  Deploy documentation to GitHub Pages"
 
 install:
 	pip install .
@@ -53,16 +52,6 @@ docs-clean:
 
 docs-serve: docs
 	cd docs/_build/html && python -m http.server 8000
-
-docs-deploy: docs
-	@echo "Deploying documentation to GitHub Pages..."
-	@echo "Note: This requires GitHub Actions to be set up for automatic deployment"
-	@echo "Manual deployment steps:"
-	@echo "1. Ensure GitHub Pages is enabled in repository settings"
-	@echo "2. Push to main branch or create a release"
-	@echo "3. GitHub Actions will automatically deploy the docs"
-	@echo ""
-	@echo "Current documentation build is ready in docs/_build/html/"
 
 # Preprint benchmark (paper/scripts/benchmark); needs numpy, not the raw data.
 benchmark-verify:

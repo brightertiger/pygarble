@@ -52,6 +52,19 @@ All notable changes to pygarble are documented here. The format follows
 
 ### Fixed
 
+- Windows: `pygarble` writes its rows (text, TSV, JSONL, redacted lines)
+  with "\n" endings instead of "\r\n", so output is byte-identical across
+  platforms.
+- Windows: `pygarble-screen redact` keeps the document's own line endings
+  byte for byte instead of doubling CRLF; stdin is read as UTF-8 without
+  newline translation and `scan` rows end in "\n".
+- Windows: both CLIs exit 0 quietly when the reader closes the pipe (for
+  example `| head -1`). Windows reports this as `OSError` with errno
+  `EINVAL`, which the stdout writer now treats as a closed pipe.
+- Both CLIs report any other output failure (disk full, stdout closed or
+  missing) as one `cannot write output` line on stderr with exit code 2,
+  instead of a traceback or, in `pygarble-screen`, a misleading backend
+  error, and never close the caller's `sys.stdout`.
 - Text made only of known words is no longer flagged by `log_likelihood_ratio`
   on character statistics alone in the `english` and `english_extended`
   profiles (for example `fyi`).

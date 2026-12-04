@@ -32,5 +32,6 @@ Open a pull request explaining the problem, resulting behavior and checks
 you ran. Use synthetic examples; do not include real credentials or personal
 data. Report vulnerabilities through [SECURITY.md](SECURITY.md).
 
-Keep discussions constructive and focused on reproducible behavior. Release
+Keep discussions constructive and focused on reproducible behavior, and follow
+the [Code of Conduct](CODE_OF_CONDUCT.md). Release
 and discoverability steps are in the [maintainer guide](docs/publishing.rst).

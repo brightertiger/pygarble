@@ -3,7 +3,6 @@
 import argparse
 import io
 import json
-import os
 import sys
 from typing import Any, Iterable, Iterator, List, Optional, Tuple
 
@@ -154,12 +153,3 @@ def escape_text(text: str) -> str:
     the lossless format.
     """
     return text.translate(_ROW_ESCAPES)
-
-
-def silence_stdout() -> None:
-    try:
-        devnull = os.open(os.devnull, os.O_WRONLY)
-        os.dup2(devnull, sys.stdout.fileno())
-        os.close(devnull)
-    except (AttributeError, OSError, ValueError, io.UnsupportedOperation):
-        pass
