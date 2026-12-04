@@ -15,6 +15,7 @@ generated shares of positives seen) and, at the end, train.done.
 
 import argparse
 import json
+import multiprocessing as mp
 import os
 import shutil
 import subprocess
@@ -157,6 +158,8 @@ def main():
     standalone = ensure_tables(cfg)
     print("standalone frequent-token rows:", standalone, flush=True)
     workers = t.get("workers", 8)
+    # Generated rows matching a benchmark text are redrawn; workers count.
+    redraws = mp.Value("q", 0)
     train_dl = DataLoader(
         batch_stream(
             data_dir(cfg, "store"),
@@ -168,6 +171,8 @@ def main():
             t["p_augment"],
             mix,
             standalone,
+            data_dir(cfg, "exclude_keys.json"),
+            redraws,
         ),
         batch_size=None,
         num_workers=workers,
@@ -226,8 +231,12 @@ def main():
     val_rep = {k: float(v) for k, v in m.items()}
     val_rep.update(step=best_step, layers=mc.get("layers"), name=cfg["name"])
     save_hf(module, os.path.join(out, "hf_best"), tok_path, info, val_rep)
+    info["benchmark_redraws"] = redraws.value
+    with open(os.path.join(out, "run_info.json"), "w") as f:
+        json.dump(info, f, indent=1, default=str)
     done = {
         "steps": trainer.global_step,
+        "benchmark_redraws": redraws.value,
         "best": val_rep,
         "seconds": round(time.time() - t0),
         "best_ckpt": best.best_model_path,

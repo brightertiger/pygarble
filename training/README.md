@@ -224,7 +224,13 @@ say nothing about a source containing the benchmark (the lead accepted the
 distinctive-match rule on 2026-12-04). Full run `minilm6_distil`: 67,435
 benchmark texts excluded, 477 matching rows dropped, no source dropped
 (thresholds 25 characters and 4 words); the held-out real checks added
-3,523 texts to the filter, which dropped 35 more rows. The texts under
+3,523 texts to the filter, which dropped 35 more rows. The filter now also
+covers generated and augmented rows: one whose normalised text is a
+benchmark text is drawn again (counted as `benchmark_redraws` in
+`run_info.json`, `train.done` and the valid manifest). The recorded minilm
+1.0.0 run predates this: in 3 million generator draws, 182 of A's 3,513
+rows (short strings such as `asfg`) and 2 of B's coincide with generated
+text; capture on A is 0.939 on all rows and 0.942 without those 182. The texts under
 `tests/` and `conformance/` of this repository are not training data
 either. `evaluate --benchmark-dir` is for the lead, once,
 on the final bundle.

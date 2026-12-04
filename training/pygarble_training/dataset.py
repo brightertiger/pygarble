@@ -11,6 +11,9 @@ generated gibberish. Each pool of `pool_batches` batches is drawn from its
 own seeded generator; within a pool both halves are sorted by length and
 paired chunk by chunk, so a batch holds rows of similar length (bucketing)
 and is still half clean, half gibberish.
+
+Generated and augmented rows whose normalised text is a benchmark text
+(exclude_keys.json of the data build) are drawn again (Exclusion).
 """
 
 import json
@@ -126,6 +129,41 @@ def store_context(store, rng, n_rows=3000):
     return build_context(rng, rows)
 
 
+MAX_REDRAWS = 50
+
+
+class Exclusion:
+    """The benchmark keys (build_data.key) that no generated or augmented
+    row may have. `draw(make)` calls `make()` until its text is not one of
+    them, at most MAX_REDRAWS times, and counts the redraws."""
+
+    def __init__(self, keys=()):
+        self.keys = frozenset(keys)
+        self.redrawn = 0
+
+    @classmethod
+    def load(cls, path):
+        if not path or not os.path.exists(path):
+            return cls()
+        with open(path, encoding="utf-8") as f:
+            return cls(json.load(f))
+
+    def draw(self, make):
+        if not self.keys:
+            return make()
+        from .build_data import key  # build_data imports this module
+
+        for _ in range(MAX_REDRAWS):
+            out = make()
+            if key(out[0]) not in self.keys:
+                return out
+            self.redrawn += 1
+        raise RuntimeError(
+            f"{MAX_REDRAWS} draws in a row matched a benchmark text: "
+            f"{out[0]!r}"
+        )
+
+
 def gibberish(rng, ctx, weights=None):
     """generators.gibberish as (text, generator, lang)."""
     out = generators.gibberish(rng, ctx, weights)
@@ -162,27 +200,31 @@ def make_rows(
     weights=None,
     real=None,
     standalone=None,
+    exclusion=None,
 ):
     """(text, label, tag) rows: clean store rows (some augmented; a share
     standalone.p replaced by standalone frequent-token rows), real
-    positives (RealMix, at its share) and generated gibberish."""
+    positives (RealMix, at its share) and generated gibberish. Generated
+    and augmented rows go through `exclusion` (an Exclusion) if given."""
+    ex = exclusion if exclusion is not None else Exclusion()
     ctx = store_context(store, rng)
     out = []
     for _ in range(n_clean):
         if standalone is not None and rng.random() < standalone.p:
-            text, tag, _lang = standalone.draw(rng)
+            text, tag, _lang = ex.draw(lambda: standalone.draw(rng))
             out.append((text, 0, tag))
             continue
         text = store.text(rng.randrange(len(store)))
         tag = "none"
         if rng.random() < p_augment:
-            text, tag = generators.augment(rng, text)
+            source = text
+            text, tag = ex.draw(lambda: generators.augment(rng, source))
         out.append((text, 0, tag))
     for _ in range(n_gib):
         if real is not None and real.sources and rng.random() < real.p:
             text, tag = real.draw(rng)
         else:
-            text, tag, _lang = gibberish(rng, ctx, weights)
+            text, tag, _lang = ex.draw(lambda: gibberish(rng, ctx, weights))
         out.append((text, 1, tag))
     return out
 
@@ -279,6 +321,7 @@ def pool_batches(
     p_augment,
     real=None,
     standalone=None,
+    exclusion=None,
 ):
     """The batches of one pool, as dicts of numpy arrays."""
     rng = random.Random(f"{seed}:pool:{pool}")
@@ -291,6 +334,7 @@ def pool_batches(
         p_augment,
         real=real,
         standalone=standalone,
+        exclusion=exclusion,
     )
     ids = encoder.ids(r[0] for r in rows)
     clean = sorted(range(half * n_batches), key=lambda i: len(ids[i]))
@@ -317,9 +361,13 @@ def batch_stream(
     p_augment,
     real=None,
     standalone=None,
+    exclude_path=None,
+    redraws=None,
 ):
     """An endless torch IterableDataset of training batches. Worker w takes
     pools w, w + W, ...; a resumed run starts at the pool of its step.
+    `exclude_path`: exclude_keys.json; `redraws`: a shared
+    multiprocessing.Value the workers add their redraw counts to.
     `real`: {"path", "p", "weights"} of the real positives (train.real_mix).
     `standalone`: {"path", "p"} of the standalone frequent-token rows
     (standalone.ensure_tables).
@@ -339,6 +387,7 @@ def batch_stream(
                 from .standalone import Standalone
 
                 sa = Standalone(standalone["path"], standalone["p"])
+            ex = Exclusion.load(exclude_path)
             pool = start_step // n_batches + w
             while True:
                 for b in pool_batches(
@@ -351,8 +400,13 @@ def batch_stream(
                     p_augment,
                     mix,
                     sa,
+                    ex,
                 ):
                     yield {k: torch.from_numpy(v) for k, v in b.items()}
+                if redraws is not None and ex.redrawn:
+                    with redraws.get_lock():
+                        redraws.value += ex.redrawn
+                    ex.redrawn = 0
                 pool += n_workers
 
     return Stream()

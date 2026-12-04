@@ -535,11 +535,15 @@ def build_valid(cfg, out):
     rest = [i for i in range(len(store)) if i not in taken]
     chosen += rng.sample(rest, min(len(rest), n_clean - len(chosen)))
     out_rows = []
+    ex = dataset.Exclusion.load(os.path.join(out, "exclude_keys.json"))
     for i in chosen:
         r = store.row(i)
         r["tag"] = "none"
         if rng.random() < t["p_augment"]:
-            r["text"], r["tag"] = dataset.generators.augment(rng, r["text"])
+            text = r["text"]
+            r["text"], r["tag"] = ex.draw(
+                lambda: dataset.generators.augment(rng, text)
+            )
         r["label"] = 0
         out_rows.append(r)
     n_gib = d["valid_rows"] - len(chosen)
@@ -553,7 +557,7 @@ def build_valid(cfg, out):
         out_rows.append(r)
     ctx = dataset.store_context(store, rng)
     for _ in range(n_gib - len(real)):
-        text, gen, lang = dataset.gibberish(rng, ctx)
+        text, gen, lang = ex.draw(lambda: dataset.gibberish(rng, ctx))
         out_rows.append(
             {
                 "text": text,
@@ -574,6 +578,7 @@ def build_valid(cfg, out):
         "clean": len(chosen),
         "positives_real": len(real),
         "positives_generated": n_gib - len(real),
+        "benchmark_redraws": ex.redrawn,
         "clean_by_language": dict(langs.most_common()),
     }
 

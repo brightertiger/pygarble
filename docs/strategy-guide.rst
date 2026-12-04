@@ -385,8 +385,13 @@ CPU. For scale, the ``english`` profile takes about 0.07 ms per text. A text
 that needs three windows takes about three times as long.
 
 On the two public datasets of :doc:`benchmarks`, with the same default
-decision, measured through the package (neither dataset was used in
-training, model selection, calibration or thresholds; scored once):
+decision, measured through the package and scored once. No row of either
+dataset was read in training, model selection, calibration or thresholds,
+and the 477 training rows from real sources whose text matched a benchmark
+row were dropped. Generated gibberish was not filtered in the recorded
+training run, and 182 of the 3,513 short Survey Junk rows (such as
+``asfg``) coincide with generator output by chance; capture is 0.939 on all
+rows and 0.942 without them.
 
 .. list-table:: Survey Junk capture rate and Tweets vs. Random Strings (English rows)
    :header-rows: 1
