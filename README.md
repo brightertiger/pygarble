@@ -156,7 +156,7 @@ Overlapping findings merge into one region. `placeholder` templates accept `{KIN
 
 ## Throughput
 
-Measured on an Apple M2 (macOS arm64, Python 3.12.2) with `python paper/regression/throughput.py --size-mb 2`, on a synthetic corpus of five ASCII English paragraphs with 5% planted findings. MB is 10^6 UTF-8 bytes of scanned text; your numbers will differ.
+Measured on an Apple M2 (macOS arm64, Python 3.12.2) with `python conformance/throughput.py --size-mb 2`, on a synthetic corpus of five ASCII English paragraphs with 5% planted findings. MB is 10^6 UTF-8 bytes of scanned text; your numbers will differ.
 
 | Categories | Short lines (~110 bytes), MB/s | 4 KB documents (`--chunk-bytes 4096`), MB/s |
 | --- | --- | --- |
@@ -304,9 +304,9 @@ CI checks.
 
 - [Changelog](https://github.com/brightertiger/pygarble/blob/main/CHANGELOG.md)
 - [Preprint, benchmark and reproduction](https://github.com/brightertiger/pygarble/blob/main/paper/README.md)
-- [Engineering regression checks](https://github.com/brightertiger/pygarble/blob/main/paper/regression/README.md)
-- [Golden corpus](https://github.com/brightertiger/pygarble/blob/main/paper/regression/golden.jsonl) of frozen detector outputs for every profile on that sample and hand-written edge inputs, and a [golden scan corpus](https://github.com/brightertiger/pygarble/blob/main/paper/regression/golden_scan.jsonl) for the scanner, both checked in CI
-- [Data provenance and curation](https://github.com/brightertiger/pygarble/blob/main/paper/scripts/data_curation.json)
+- [Engineering regression checks](https://github.com/brightertiger/pygarble/blob/main/conformance/README.md)
+- [Golden corpus](https://github.com/brightertiger/pygarble/blob/main/conformance/golden.jsonl) of frozen detector outputs for every profile on that sample and hand-written edge inputs, and a [golden scan corpus](https://github.com/brightertiger/pygarble/blob/main/conformance/golden_scan.jsonl) for the scanner, both checked in CI
+- [Data provenance and curation](https://github.com/brightertiger/pygarble/blob/main/tools/data_curation.json)
 
 ## Citation
 
@@ -335,11 +335,11 @@ Cite the preprint for the benchmark results and the software entry for the libra
 
 ## Repository layout and compatibility
 
-Library code is in `pygarble/`, unit tests in `tests/`, and the website in
-`docs/`. Research and tooling are grouped under `paper/`: `preprint/` contains
-the preprint, `benchmark/` its protocol and results, `scripts/benchmark/` the
-benchmark code, `regression/` engineering checks, and the other files in
-`scripts/` maintain package data and documentation.
+Library code is in `pygarble/`, tests in `tests/`, and the website in `docs/`.
+`tools/` holds the scripts that maintain package data and documentation,
+`conformance/` the golden vectors that other-language ports must reproduce, and
+`paper/` only the preprint (`preprint/`), its protocol and results
+(`benchmark/`) and the benchmark code (`scripts/benchmark/`).
 
 ```text
 pygarble/

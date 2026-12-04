@@ -15,8 +15,7 @@ from pygarble.profanity.normalize import LEET_MAP, normalize_token
 
 VECTORS = (
     Path(__file__).resolve().parent.parent
-    / "paper"
-    / "regression"
+    / "conformance"
     / "scan_vectors.json"
 )
 PIECES = (

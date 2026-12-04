@@ -7,15 +7,12 @@ import pytest
 from pygarble import Scanner
 
 CORPUS = (
-    Path(__file__).resolve().parent.parent
-    / "paper"
-    / "regression"
-    / "clean_corpus"
+    Path(__file__).resolve().parent.parent / "conformance" / "clean_corpus"
 )
 
 if not CORPUS.is_dir():
     pytest.skip(
-        "paper/regression/clean_corpus not present", allow_module_level=True
+        "conformance/clean_corpus not present", allow_module_level=True
     )
 
 FILES = sorted(CORPUS.glob("*.txt"))

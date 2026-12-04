@@ -6,8 +6,8 @@ import threading
 import pytest
 
 generate_data = pytest.importorskip(
-    "paper.scripts.generate_data",
-    reason="paper/scripts/ is not shipped in sdist",
+    "tools.generate_data",
+    reason="tools/ is not shipped in sdist",
 )
 
 BODY = b"the\t23135851162\nof\t13151942776\n" * 200

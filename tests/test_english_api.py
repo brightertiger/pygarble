@@ -320,12 +320,11 @@ def test_decisions_are_deterministic_across_processes():
 def test_golden_inputs_load_with_both_labels():
     path = (
         Path(__file__).resolve().parents[1]
-        / "paper"
-        / "regression"
+        / "conformance"
         / "golden_inputs.json"
     )
     if not path.is_file():
-        pytest.skip("paper/regression/ is not shipped in sdist")
+        pytest.skip("conformance/ is not shipped in sdist")
     rows = json.loads(path.read_text(encoding="utf-8"))["rows"]
     assert len(rows) == 600
     assert sorted(row["label"] for row in rows) == [0] * 300 + [1] * 300

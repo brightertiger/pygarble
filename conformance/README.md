@@ -1,6 +1,11 @@
-# Engineering regression checks
+# Conformance vectors and regression checks
 
-The research benchmark is [the preprint benchmark](../benchmark/protocol.md).
+This directory is the cross-language contract: a port of pygarble must
+reproduce these vectors (golden detector outputs, scan vectors and the clean
+corpus) to claim compatibility. The same files double as fast regression
+checks for the Python library.
+
+The research benchmark is [the preprint benchmark](../paper/benchmark/protocol.md).
 This directory keeps fast behavior checks for the library; they catch
 regressions and keep ports comparable, and do not measure accuracy.
 
@@ -21,9 +26,9 @@ regressions and keep ports comparable, and do not measure accuracy.
 - `throughput.py`: synthetic scanner throughput, separate from the paper.
 
 ```bash
-python paper/regression/golden.py --check
-python paper/regression/golden_scan.py --check
-python paper/regression/throughput.py --size-mb 2
+python conformance/golden.py --check
+python conformance/golden_scan.py --check
+python conformance/throughput.py --size-mb 2
 ```
 
 Regenerate golden outputs only for intended behavior changes and review the

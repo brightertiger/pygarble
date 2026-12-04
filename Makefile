@@ -28,14 +28,14 @@ test:
 	pytest
 
 lint:
-	black --check pygarble tests paper/scripts paper/regression docs/_ext
-	isort --check-only pygarble tests paper/scripts paper/regression docs/_ext
-	flake8 pygarble tests paper/scripts paper/regression docs/_ext
+	black --check pygarble tests tools conformance paper/scripts docs/_ext
+	isort --check-only pygarble tests tools conformance paper/scripts docs/_ext
+	flake8 pygarble tests tools conformance paper/scripts docs/_ext
 	mypy pygarble
 
 format:
-	isort pygarble tests paper/scripts paper/regression docs/_ext
-	black pygarble tests paper/scripts paper/regression docs/_ext
+	isort pygarble tests tools conformance paper/scripts docs/_ext
+	black pygarble tests tools conformance paper/scripts docs/_ext
 
 clean:
 	rm -rf build/

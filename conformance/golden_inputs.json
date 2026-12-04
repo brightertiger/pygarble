@@ -10,7 +10,7 @@
   },
   "seed": 20261011,
   "sampled": "English rows of train, validation and test loaded as paper/scripts/benchmark/data.py load_b does (row id '<split>:<0-based data-row position>'); duplicate texts dropped keeping the first row id; random.Random(seed).sample of 300 label-1 rows (random strings) then 300 label-0 rows (tweets); output sorted by row id",
-  "script": "paper/regression/sample_golden_inputs.py"
+  "script": "conformance/sample_golden_inputs.py"
  },
  "rows": [
   {

@@ -9,4 +9,5 @@ per-file-ignores =
     pygarble/data/ngram_ranks.py:E501
     pygarble/data/calibration.py:E501
     paper/scripts/*.py:E402
-    paper/regression/*.py:E402
+    tools/*.py:E402
+    conformance/*.py:E402

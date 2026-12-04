@@ -13,7 +13,7 @@ import random
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from paper.scripts.benchmark.data import (  # noqa: E402
     DEFAULT_ROOT,
@@ -54,7 +54,7 @@ def build(root: Path) -> dict:
                 f"of {PER_LABEL} label-1 rows (random strings) then "
                 f"{PER_LABEL} label-0 rows (tweets); output sorted by row id"
             ),
-            "script": "paper/regression/sample_golden_inputs.py",
+            "script": "conformance/sample_golden_inputs.py",
         },
         "rows": [
             {"id": row.id, "text": row.text, "label": row.label}

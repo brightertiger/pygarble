@@ -8,14 +8,14 @@ import pytest
 
 def test_golden_corpus_reproduces():
     golden = pytest.importorskip(
-        "paper.regression.golden",
-        reason="paper/regression/ is not shipped in sdist",
+        "conformance.golden",
+        reason="conformance/ is not shipped in sdist",
     )
     assert golden.render() == golden.OUTPUT.read_text(encoding="utf-8")
 
 
 def test_golden_rows_cover_every_profile_and_edge_input():
-    golden = pytest.importorskip("paper.regression.golden")
+    golden = pytest.importorskip("conformance.golden")
     from pygarble.ensemble import PROFILES
 
     rows = [
@@ -39,7 +39,7 @@ def has_decomposed_latin(text):
 def test_golden_texts_include_decomposed_combining_marks():
     # Devanagari viramas elsewhere are combining too; a Latin base is where
     # code-point and grapheme offsets of a port most often diverge.
-    golden = pytest.importorskip("paper.regression.golden")
+    golden = pytest.importorskip("conformance.golden")
     texts = {
         json.loads(line)["text"]
         for line in golden.OUTPUT.read_text(encoding="utf-8").splitlines()
@@ -50,7 +50,7 @@ def test_golden_texts_include_decomposed_combining_marks():
 def test_golden_pins_spans_across_a_combining_mark():
     # A span ending after e + U+0301 fixes whether a port counts the mark
     # as its own code point.
-    golden = pytest.importorskip("paper.regression.golden")
+    golden = pytest.importorskip("conformance.golden")
     rows = [
         json.loads(line)
         for line in golden.OUTPUT.read_text(encoding="utf-8").splitlines()
