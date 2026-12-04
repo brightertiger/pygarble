@@ -213,6 +213,16 @@ def test_product_codes_are_code_like_but_leetspeak_profanity_is_not():
         assert hits(text) == [(code, 0.4, "code_like")]
     for word in ["sh1t", "a55hole", "5hit", "b1tch"]:
         assert hits(f"you {word}") == [(word, 1.0, "strong")]
+    # A word joined to a number is not a code part.
+    for text, word in [
+        ("sh1t-2", "sh1t"),
+        ("sh1t/2", "sh1t"),
+        ("b1tch-1", "b1tch"),
+        ("a55hole-2", "a55hole"),
+        ("1-b1tch", "b1tch"),
+    ]:
+        assert hits(text) == [(word, 1.0, "strong")]
+    assert hits("C0CK-12") == [("C0CK", 0.7, "mild")]
 
 
 def test_hashtags_mentions_and_markdown_emphasis_are_not_masks():

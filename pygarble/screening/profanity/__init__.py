@@ -156,8 +156,11 @@ def _in_name_context(text: str, tokens: Sequence[Token], index: int) -> bool:
 
 
 def _joined_to_code(text: str, token: Token) -> bool:
-    """The token is one part of a code joined by "-" or "/" to a part that
-    holds a digit ("F4G-200", "P155/80R13")."""
+    """The token is a short code part, at most two letters, joined by "-"
+    or "/" to a part that holds a digit ("F4G-200"). Longer words keep
+    their verdict: "sh1t-2" and "b1tch-1" are still profanity."""
+    if sum(1 for c in token[2] if c.isalpha()) > 2:
+        return False
     start, end = token[0], token[1]
     return (
         _CODE_AFTER.match(text, end) is not None
