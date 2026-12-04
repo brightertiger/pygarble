@@ -16,10 +16,15 @@ def test_dense_nhs_phone_overlap_filter_scales_linearly():
     timings = []
     for count in (1000, 4000):
         text = line * count
-        start = time.perf_counter()
-        report = scanner.scan(text)
-        timings.append(time.perf_counter() - start)
-        assert len(report.findings) == 2 * count
+        # Best of several runs: a shared CI runner can stall any single one.
+        best = float("inf")
+        for _ in range(5):
+            start = time.perf_counter()
+            report = scanner.scan(text)
+            best = min(best, time.perf_counter() - start)
+            assert len(report.findings) == 2 * count
+        timings.append(best)
+    # 4x the input: linear costs about 4x, quadratic would cost 16x.
     assert timings[1] / max(timings[0], 1e-3) < 8
 
 
