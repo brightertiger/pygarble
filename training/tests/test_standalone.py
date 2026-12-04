@@ -23,7 +23,9 @@ def test_tables_and_rows_are_deterministic(tmp_path):
             for t, lang in ROWS
         ),
     )
-    kw = dict(workers=1, top=6, valid=2, caps_min=3, caps_valid_min=1)
+    kw = dict(
+        workers=1, top=6, valid=2, caps_min=3, caps_valid_min=1, min_table=1
+    )
     a = build_tables(str(tmp_path / "store"), str(tmp_path / "a.json"), **kw)
     b = build_tables(str(tmp_path / "store"), str(tmp_path / "b.json"), **kw)
     assert a == b

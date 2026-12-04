@@ -15,7 +15,10 @@ Tables (`build_tables`, once per clean store, deterministic, JSON):
   half the table is the most frequent whole runs of 1 to 8 characters
   (short utterances such as 谢谢, ありがとう, สวัสดี), the other half the
   most frequent character 2- to 4-grams inside runs, never starting on or
-  cut before a combining mark.
+  cut before a combining mark (Thai: nor starting on a following vowel or
+  ending on a leading vowel).
+  A table with fewer than `min_table` tokens is left out (romanised groups
+  with a handful of rows).
 - caps: all-caps tokens of 2 to 6 letters seen at least `caps_min` times in
   the whole store.
 - held out for validation, never drawn in training: tokens ranked top + 1
@@ -99,10 +102,16 @@ def _mark(c):
     return unicodedata.category(c)[0] == "M"
 
 
+THAI_FOLLOWING = "ะาำๅ"
+THAI_LEADING = "เแโใไ"
+
+
 def _ngrams(run, lo=2, hi=4):
     for n in range(lo, hi + 1):
         for i in range(len(run) - n + 1):
             if _mark(run[i]) or (i + n < len(run) and _mark(run[i + n])):
+                continue
+            if run[i] in THAI_FOLLOWING or run[i + n - 1] in THAI_LEADING:
                 continue
             yield run[i : i + n]
 
@@ -167,6 +176,7 @@ def build_tables(
     caps_min=20,
     caps_valid_min=10,
     min_count=2,
+    min_table=100,
     chunk=100_000,
 ):
     """Count the clean store once and write the token tables (JSON)."""
@@ -215,7 +225,7 @@ def build_tables(
             train, held = s_tr + g_tr, s_va + g_va
         else:
             train, held = _split(_spaced_table(ctr, min_count), top, valid)
-        if train:
+        if len(train) + len(held) >= min_table:
             tables[lang] = {"train": train, "valid": held}
     caps_items = [(n, t) for t, n in caps.items()]
     out = {
@@ -226,6 +236,7 @@ def build_tables(
             "caps_min": caps_min,
             "caps_valid_min": caps_valid_min,
             "min_count": min_count,
+            "min_table": min_table,
             "rows": len(store),
         },
         "langs": tables,
