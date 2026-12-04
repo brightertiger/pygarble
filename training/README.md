@@ -314,7 +314,9 @@ PYTHON=/workspace/venv-linear/bin/python bash scripts/run_linear_v3.sh configs/l
 
 The same model (NB-SVM over the contract's features, Platt, int8) on a
 much larger clean side. `corpus.py` builds the corpus of `corpus` in the
-config: Leipzig Corpora Collection sentence files (CC BY), Wikipedia
+config: Leipzig Corpora Collection sentence files (CC BY, read from the
+2024 Wayback copy of its terms page; not verified against the live page,
+which blocks automated fetches), Wikipedia
 20231101 (CC BY-SA 3.0 / GFDL), FineWeb sample-10BT and FineWeb-2
 (ODC-By 1.0), split into sentences, under the benchmark and validation
 exclusion of `build_data` (a source with more than five distinctive
