@@ -55,6 +55,29 @@ EDGE_INPUTS = [
         "Restart the service afterwards and confirm that the new file is "
         "being written. If nothing appears, check the permissions first."
     ),
+    # Everyday chat, tech tokens and Latin letters NFKD leaves whole.
+    "brb",
+    "idk",
+    "lgtm",
+    "yaml",
+    "npm",
+    "jwt",
+    "thx",
+    "tmrw",
+    "fyi",
+    "ok",
+    "lol",
+    "asap",
+    "btw",
+    "thanks, lgtm",
+    "hey can u send me the doc tmrw? thx",
+    "import numpy as np; arr = np.zeros((3,3))",
+    "Hi, I am Bjørn",
+    "Straße",
+    "encyclopædia",
+    "hors d'œuvre",
+    "Łukasz",
+    "Søren",
 ]
 
 
