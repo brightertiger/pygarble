@@ -1,74 +1,10 @@
 Command-line interface
 ======================
 
-The package provides two command-line entry points:
-
-.. list-table::
-   :header-rows: 1
-
-   * - Command
-     - Input and purpose
-   * - ``pygarble-screen`` / ``python -m pygarble.screening``
-     - Whole UTF-8 documents; secrets, PII and profanity
-   * - ``pygarble`` / ``python -m pygarble``
-     - One text per line; gibberish commands and the compatible combined scanner
-
-The document CLI ``pygarble-screen`` is new in 0.11.0. The existing
-line-oriented commands keep their behavior.
-
-Screen or redact a document
----------------------------
-
-.. code-block:: bash
-
-   python -m pygarble.screening scan document.txt
-   python -m pygarble.screening redact document.txt
-   printf 'mail jane@example.com\n' | pygarble-screen redact --mode mask
-
-``scan`` emits one JSON report per file or stdin document, with findings and
-offsets but no source text. ``--include-text`` explicitly adds the original
-document. ``redact`` writes transformed text, preserving line endings and
-handling private-key blocks across lines. When processing multiple files,
-redacted outputs are concatenated without adding separators.
-
-Inputs default to stdin; ``-`` also names stdin. The CLI reads at most
-``--max-input-length`` Python characters (default 1,000,000), and rejects
-oversized documents and invalid UTF-8. A UTF-8 byte order mark at the start
-of a document is dropped. The Python scanner's input limit is
-``None`` by default. Exit code 0 means no flagged document for ``scan``, or
-successful redaction; 1 means ``scan`` flagged at least one document; 2 means
-an input, configuration or backend error. Each failure class prints its own
-fixed message to stderr (unreadable file, invalid UTF-8, invalid option value,
-missing optional dependency, document too long, backend failure) and never
-the document content; ``pygarble-screen --version`` prints the version. On error, no clean result is
-available for the failed document; earlier documents may already have output.
-
-Native categories default to ``secrets,pii,profanity``. Select subsets with
-``--categories``, ``--kinds``, ``--exclude-kinds`` and ``--locales`` (comma
-lists); use ``--min-confidence`` for the flagging/redaction cutoff and
-``--mode placeholder|mask|partial`` for redaction style.
-
-After installing optional dependencies, enable backends explicitly:
-
-.. code-block:: bash
-
-   pygarble-screen scan document.txt --backends phonenumbers,stdnum \
-     --backend-options '{"phonenumbers":{"region":"GB"}}'
-   pygarble-screen scan document.txt --categories secrets \
-     --backends detect-secrets,gitleaks
-
-``--no-builtin`` disables native rules, so at least one selected backend
-must supply a detector for the chosen categories. Backend option keys are
-documented in :doc:`standalone-screening`. The two CLIs have different flags:
-the document CLI has no gibberish ``--profile``, JSON field extraction or
-``--format`` setting. Use ``pygarble-screen --help`` for its complete list.
-
-Gibberish line commands
------------------------
-
-The following ``pygarble`` commands read UTF-8 one text per line; invalid
-UTF-8 is replaced with U+FFFD. A byte order mark at the start of a file,
-stdin or an ``--allowlist`` file is dropped.
+The ``pygarble`` command (also ``python -m pygarble``) has four
+subcommands: ``check``, ``score``, ``analyze`` and ``calibrate``. It reads
+UTF-8, one text per line; invalid UTF-8 is replaced with U+FFFD. A byte order
+mark at the start of a file, stdin or an ``--allowlist`` file is dropped.
 
 Check lines from stdin or files
 -------------------------------
@@ -124,8 +60,7 @@ split like ``str.splitlines()``: a tab or line break inside the text is
 printed as a Python escape (``\t``, ``\n``, ``\r``, ``\x0b``, ``\x0c``,
 ``\x1c``, ``\x1d``, ``\x1e``, ``\x85``, ``\u2028``, ``\u2029``).
 Backslashes are not escaped, so that column cannot be decoded back exactly;
-use ``--format jsonl`` when the text must round-trip. This applies to
-``scan`` rows too.
+use ``--format jsonl`` when the text must round-trip.
 
 Calibrate a threshold
 ---------------------
@@ -153,38 +88,3 @@ Text output starts with the objective in use.
 
 Pass the recommended value back with ``--threshold``. See
 :doc:`calibration` for the Python API.
-
-Compatible combined line scanner
---------------------------------
-
-``pygarble scan`` runs the :class:`~pygarble.Scanner` over each input line
-and prints one row per line. ``pygarble redact`` prints the redacted line.
-All four categories, including gibberish, are enabled by default for scanning.
-These commands do not accept optional backends. Use the document CLI above
-for findings-only scan reports or multiline private keys.
-
-.. code-block:: bash
-
-   printf 'mail a@b.co\nhello\n' | pygarble scan
-   printf 'key AKIAIOSFODNN7EXAMPLE\n' | pygarble redact --mode mask
-   pygarble scan --categories secrets,pii --format jsonl records.jsonl
-   pygarble redact --field message --mode partial events.jsonl
-
-Options shared by both: ``--categories``, ``--kinds``, ``--exclude-kinds``,
-``--locales`` (comma lists), ``--min-confidence``, ``--profile``,
-``--threshold`` and ``--allowlist`` for the gibberish category, and
-``--field NAME`` to read a JSON object per line. ``--categories``,
-``--kinds`` and ``--locales`` need at least one name; ``--exclude-kinds``
-may be empty. ``scan`` adds
-``--format text|tsv|jsonl`` and ``--show-matches``. Text rows are the label,
-the kinds and the line; TSV rows are the decision as ``1`` or ``0``, the
-finding count, the kinds and the line. Both count only findings at
-``--min-confidence`` or above (and any gibberish finding), so a clean row
-names no kind; JSONL rows carry every finding. Without it, matched
-substrings are omitted from the findings, but every row still carries the
-input line; use ``redact`` when output goes to logs. ``redact`` adds ``--mode
-placeholder|mask|partial``, ``--placeholder`` (fields ``{KIND}``, ``{kind}``,
-``{category}``) and ``--mask-char``.
-
-Exit codes: ``scan`` returns 1 when any line was flagged; ``redact`` returns
-0; both return 2 on bad input or options.

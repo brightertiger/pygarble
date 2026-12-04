@@ -1,7 +1,7 @@
 Choosing strategies
 ===================
 
-``EnsembleDetector()`` selects the default English screening profile. It combines three English
+``EnsembleDetector()`` selects the default English profile. It combines three English
 language heuristics with mojibake, keyboard adjacency, and control-character
 checks. Meaningful Hindi may be flagged; this is expected behavior.
 

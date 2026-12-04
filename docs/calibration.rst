@@ -5,9 +5,7 @@ Scores are heuristic, not probabilities, so the right decision threshold
 depends on your data. ``calibrate`` scores labeled samples once and sweeps
 every observed score as a candidate threshold.
 
-This calibrates gibberish scoring under ``pygarble.gibberish``. It does not
-retrain screening rules or calibrate PII, profanity or secret confidence
-tiers; select ``min_confidence`` separately on the screening scanner.
+This calibrates gibberish scoring under ``pygarble.gibberish``.
 
 .. code-block:: python
 

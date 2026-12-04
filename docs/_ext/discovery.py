@@ -11,45 +11,35 @@ from xml.etree import ElementTree as ET
 
 REPOSITORY = "https://github.com/brightertiger/pygarble"
 DESCRIPTION = (
-    "pygarble is a local Python library for PII detection, secret scanning, "
-    "profanity detection, gibberish checks and redaction. No LLM calls."
+    "pygarble is a local Python library that detects garbled text "
+    "(gibberish) with fixed rules and statistics. No LLM calls."
 )
 DESCRIPTIONS = {
     "index": DESCRIPTION,
     "benchmarks": "pygarble's preprint benchmark on survey junk and tweets "
     "against two CPU baselines. Results, intervals, cost and reproduction.",
-    "installation": "Install pygarble and optional local screening backends. "
-    "Understand released versions, source installs and dependencies.",
-    "quickstart": "Screen secrets, PII and profanity with pygarble, "
-    "or check English gibberish independently. Runnable Python examples.",
-    "standalone-screening": "Use pygarble.screening with native rules, "
-    "phonenumbers, stdnum, detect-secrets and Gitleaks. Options and costs.",
-    "pii": "Detect emails, phone numbers, cards and structured identifiers "
-    "with local patterns and checksums. PII coverage and locale packs.",
-    "secrets": "Find API keys, private keys, credentials and generic secrets "
-    "with pygarble. Native rules and optional local secret scanners.",
-    "profanity": "Detect English profanity and obfuscated words locally. "
-    "Configure word lists, severity tiers and allowlists without an LLM.",
-    "cli": "Scan or redact documents with pygarble-screen, or run "
-    "line-based gibberish checks with pygarble. Options and exit codes.",
-    "screening": "Use the compatible combined scanner for secrets, "
-    "PII, profanity and gibberish. Findings, confidence and redaction modes.",
+    "installation": "Install pygarble, with no runtime dependencies. "
+    "Understand released versions, source installs and extras.",
+    "quickstart": "Check text for gibberish with pygarble: detectors, scores, "
+    "explanations and ensembles. Runnable Python examples.",
+    "cli": "Run line-based gibberish checks from the command line with "
+    "pygarble check, score, analyze and calibrate. Options and exit codes.",
     "strategy-guide": "Choose pygarble gibberish detection profiles and "
     "strategies for English text, encoding problems and degenerate output.",
     "strategies": "Reference for pygarble's gibberish strategies, profile "
     "members and accepted configuration settings.",
     "calibration": "Choose a gibberish threshold using labelled examples "
     "and pygarble's precision, recall and false-positive-rate reports.",
-    "api": "Python API reference for pygarble screening, optional backends, "
-    "gibberish detection, calibration and result types.",
-    "examples": "Runnable Python examples for local text screening, "
-    "redaction, batching, English-field validation and explanations.",
-    "migration": "Upgrade pygarble while preserving existing imports. "
-    "Compare standalone screening with the original combined scanner.",
-    "architecture": "Explore pygarble's screening and gibberish modules, "
+    "api": "Python API reference for pygarble gibberish detection, "
+    "calibration and result types.",
+    "examples": "Runnable Python examples for gibberish detection, "
+    "batching, English-field validation and explanations.",
+    "migration": "Upgrade pygarble while preserving existing imports, and "
+    "what changed when screening was removed after 0.11.",
+    "architecture": "Explore pygarble's gibberish modules, "
     "shared data, lazy loading and compatibility pointers.",
     "contributing": "Contribute to pygarble: development setup, validation, "
-    "rule changes, compatibility checks and optional backend tests.",
+    "golden data, compatibility checks and documentation tests.",
     "publishing": "Maintainer guide to pygarble releases, PyPI Trusted "
     "Publishing, Google Search Console and documentation discovery.",
 }
@@ -127,9 +117,8 @@ def build_indexes(app: Any, exception: Optional[Exception]) -> None:
         "",
         "These are current-source docs; consult installation and migration "
         "before assuming an API is in a published PyPI version.",
-        "Use pygarble.screening for PII, secrets and profanity; "
-        "pygarble.gibberish for gibberish. The top-level Scanner keeps "
-        "all four categories. Scores are heuristics, not probabilities.",
+        "pygarble detects gibberish only. Scores are heuristics, not "
+        "probabilities.",
         "",
         "## Documentation",
         "",

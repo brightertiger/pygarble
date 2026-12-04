@@ -1,6 +1,29 @@
 Upgrading
 =========
 
+Screening removed after 0.11
+----------------------------
+
+Screening was removed after pygarble 0.11, and pygarble is a gibberish
+detector only. These were removed: secrets, PII and profanity detection and
+redaction; ``Scanner``, ``scan``, ``redact``, ``Finding``, ``ScanReport`` and
+``Redaction``; ``SecretsDetector``, ``PIIDetector`` and ``ProfanityDetector``;
+the ``pygarble.screening`` package; the ``pygarble scan`` and
+``pygarble redact`` subcommands and the ``pygarble-screen`` command; and the
+``phones``, ``stdnum``, ``secrets`` and ``screening`` extras with their
+optional backends.
+
+To keep using any of them, pin ``pygarble<0.12``. Accessing a removed
+top-level name raises ``AttributeError``:
+
+.. code-block:: text
+
+   pygarble.Scanner was removed: screening (secrets, PII, profanity, redaction) was removed after pygarble 0.11; pin "pygarble<0.12" to keep using it
+
+The gibberish APIs (``GarbleDetector``, ``EnsembleDetector``, ``Strategy``,
+``calibrate``), the ``check``, ``score``, ``analyze`` and ``calibrate``
+commands, and the 0.8.0 import paths are unchanged.
+
 Upgrading from 0.8.0 to 0.11.0
 ------------------------------
 
@@ -56,15 +79,9 @@ strategies include ``MARKOV_CHAIN``, ``LOG_LIKELIHOOD_RATIO``,
 zero-width-joined letters and homoglyph domains can now be flagged. Correctness
 fixes in other strategies, listed in the changelog, change further scores.
 
-If you relied on the gibberish detector to catch credentials, use the secrets
-and PII detectors instead; see :doc:`screening`.
-
-.. code-block:: python
-
-   from pygarble.screening import Scanner
-
-   token = "ghp_" + "a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6q7R8"
-   assert Scanner(categories=["secrets"]).scan(token).flagged
+The gibberish detector does not catch credentials. The secrets detector that
+0.11.0 offered for that was removed after 0.11; pin ``pygarble<0.12`` or use a
+dedicated secret scanner.
 
 ``LOG_LIKELIHOOD_RATIO``, and every ensemble containing it, also differs from
 0.8.0 in the last one or two floating-point digits. Regenerate exact-equality
@@ -259,9 +276,8 @@ Scores and settings
 Module layout
 ~~~~~~~~~~~~~
 
-0.11.0 adds two focused modules: ``pygarble.gibberish`` for gibberish detection
-and ``pygarble.screening`` for secrets, PII and profanity. Top-level imports and
-old module paths point to the same implementations, so classes, enums and
+0.11.0 adds ``pygarble.gibberish`` for gibberish detection. Top-level imports
+and old module paths point to the same implementations, so classes, enums and
 caches are shared and mixing old and new imports is supported. See
 :doc:`architecture` for the complete layout.
 
@@ -269,66 +285,26 @@ caches are shared and mixing old and new imports is supported. See
 
    from pygarble import EnsembleDetector as ExistingDetector
    from pygarble.gibberish import EnsembleDetector
-   from pygarble.pii import PIIDetector as ExistingPII
-   from pygarble.screening import PIIDetector
 
    assert ExistingDetector is EnsembleDetector
-   assert ExistingPII is PIIDetector
 
-Two scanners are available. Choose one deliberately:
+Command line
+~~~~~~~~~~~~
 
-.. code-block:: python
-
-   from pygarble import Scanner as CombinedScanner
-   from pygarble.screening import Scanner
-
-   text = "qxzjkwpv bnmqwer zzxqv"
-   assert CombinedScanner().scan(text).flagged
-   assert not Scanner().scan(text).flagged
-
-``pygarble.Scanner`` runs all four categories by default.
-``pygarble.screening.Scanner`` runs secrets, PII and profanity, and accepts
-optional backends and custom detectors. It does not accept gibberish
-``profile``, ``threshold`` or ``allowlist`` settings; use the gibberish API
-separately, or use the combined scanner. The standalone
-``profanity_allowlist`` setting configures profanity exceptions.
-
-Finding and redaction types are shared. Both scanners support ``scan``,
-``scan_batch``, ``iter_scan`` and ``redact``. The standalone convenience
-functions construct a scanner per call, while the top-level functions keep a
-configuration cache. Reuse a scanner for repeated work, particularly when
-optional backends are enabled.
-
-Command line and optional dependencies
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-0.8.0 had no command line. 0.11.0 adds two:
-
-* ``pygarble`` (also ``python -m pygarble``) reads one text per line:
-  ``check``, ``score``, ``analyze``, ``calibrate``, ``scan`` and ``redact``.
-  ``scan`` output includes the input text. See :doc:`cli`.
-* ``pygarble-screen`` (also ``python -m pygarble.screening``) reads whole
-  documents, omits source text from scan JSON unless ``--include-text`` is set,
-  and redacts multiline private keys. See :doc:`standalone-screening`.
-
-The base install remains dependency-free. Extras provide phonenumberslite,
-python-stdnum and detect-secrets; Gitleaks is installed separately. Installing
-these tools alone does not change results: select ``backends`` explicitly.
-Their findings may extend native coverage or change which overlapping kind
-labels a redaction. The JSON data tables under ``pygarble/data/`` ship in the
+0.8.0 had no command line. 0.11.0 adds ``pygarble`` (also
+``python -m pygarble``), which reads one text per line: ``check``, ``score``,
+``analyze`` and ``calibrate``. See :doc:`cli`. The base install remains
+dependency-free. The JSON data tables under ``pygarble/data/`` ship in the
 repository and source distribution only, not the wheel, and the detector does
 not read them at runtime.
 
 What is new
 ~~~~~~~~~~~
 
-* Screening for secrets, PII and profanity with redaction:
-  :doc:`screening`, :doc:`secrets`, :doc:`pii`, :doc:`profanity` and
-  :doc:`standalone-screening`.
 * Profiles (``english``, ``english_extended``, ``legacy``, ``corruption``,
   ``spoofing``, ``llm_output``, ``english_fusion``), ``analyze()`` with spans,
   allowlists, ``strategy_kwargs`` and ``max_input_length``: :doc:`api` and
   :doc:`strategy-guide`.
 * Fisher voting and four English-reference strategies: :doc:`strategy-guide`.
 * Threshold calibration from labeled samples: :doc:`calibration`.
-* The command lines: :doc:`cli`.
+* The command line: :doc:`cli`.

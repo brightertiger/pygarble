@@ -1,46 +1,9 @@
 Python examples
 ===============
 
-These examples use the 0.11.0 APIs, including the ``pygarble.gibberish`` and
-``pygarble.screening`` modules; see :doc:`installation`. Each example
-includes its own imports and data. Reuse a configured detector across calls.
-
-Redact a batch without gibberish checks
----------------------------------------
-
-.. code-block:: python
-
-   from pygarble.screening import Scanner
-
-   scanner = Scanner(categories=["secrets", "pii"], max_input_length=10_000)
-   texts = ["mail jane@example.com", "key AKIAIOSFODNN7EXAMPLE", "hello"]
-   reports = scanner.scan_batch(texts)
-   assert [report.flagged for report in reports] == [True, True, False]
-   redacted = [scanner.redact(text).text for text in texts]
-   assert redacted == ["mail [EMAIL]", "key [AWS_ACCESS_KEY_ID]", "hello"]
-   assert scanner.scan("qxzjkwpv bnmqwer zzxqv").flagged is False
-
-For a large input stream, ``scanner.iter_scan(iterable)`` yields reports
-one at a time. It does not split a document or materialize the input iterable.
-
-Configure native screening rules
---------------------------------
-
-.. code-block:: python
-
-   from pygarble.screening import Scanner
-
-   scanner = Scanner(
-       categories=["pii", "profanity"],
-       locales=["uk"],
-       profanity_allowlist=["damn"],
-   )
-   assert scanner.scan("NI AB123456C").kinds() == ("nino",)
-   assert scanner.scan("damn").findings == ()
-
-``locales`` selects native PII packs. Optional phone-number backends have
-their own ``region`` option. See :doc:`standalone-screening` for complete
-backend examples and :doc:`pii`, :doc:`profanity` and :doc:`secrets` for rules.
+These examples use the ``pygarble.gibberish`` module; see
+:doc:`installation`. Each example includes its own imports and data. Reuse a
+configured detector across calls.
 
 Validate a required English field
 ---------------------------------

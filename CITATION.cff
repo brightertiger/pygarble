@@ -5,8 +5,8 @@ message: >-
 type: software
 title: pygarble
 abstract: >-
-  Deterministic, zero-dependency text screening for secrets, PII, profanity
-  and gibberish, with redaction.
+  Deterministic, zero-dependency detection of garbled text (gibberish), with
+  scores, explanations and threshold calibration.
 authors:
   - given-names: Ujjwal Singh
     family-names: Rao
@@ -19,11 +19,9 @@ repository-code: 'https://github.com/brightertiger/pygarble'
 url: 'https://brightertiger.github.io/pygarble/'
 keywords:
   - gibberish detection
-  - text screening
-  - secrets
-  - PII
-  - profanity
-  - redaction
+  - garbled text
+  - text quality
+  - data cleaning
 preferred-citation:
   type: report
   title: >-

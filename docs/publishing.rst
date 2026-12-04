@@ -55,7 +55,7 @@ Verify Google Search Console
 5. In **Sitemaps**, submit
    ``https://brightertiger.github.io/pygarble/sitemap.xml``. Use **URL
    Inspection** to request indexing of the homepage and a few key guides,
-   including ``standalone-screening.html`` and ``quickstart.html``.
+   including ``quickstart.html`` and ``api.html``.
 6. Monitor Page indexing and Performance. Requests can take time and do not
    guarantee indexing or ranking. Repeatedly requesting the same URL does
    not accelerate crawling. Use Search Console rather than a ``site:``
@@ -87,8 +87,8 @@ anything to PyPI.
 Community discovery
 ~~~~~~~~~~~~~~~~~~~
 
-Keep the repository description and topics accurate: Python, text screening,
-PII detection, secret detection, profanity detection, gibberish and redaction.
+Keep the repository description and topics accurate: Python, gibberish
+detection, garbled text and text quality.
 Link the GitHub repository, documentation and PyPI project to each other.
 The root contributor guide, security policy and issue templates help users
 report useful problems and contribute fixes.

@@ -1,12 +1,12 @@
 # Contributing to pygarble
 
-pygarble is an MIT-licensed Python project for local text screening and
-gibberish detection. Bug reports, documentation improvements and detection
+pygarble is an MIT-licensed Python project for local gibberish
+detection. Bug reports, documentation improvements and detection
 rules with positive and negative examples are welcome.
 
 Start with the [contributor guide](docs/contributing.rst) and
-[architecture guide](docs/architecture.rst). Native screening belongs in
-`pygarble/screening/`; gibberish checks belong in `pygarble/gibberish/`.
+[architecture guide](docs/architecture.rst). Gibberish checks belong in
+`pygarble/gibberish/`.
 Preserve the compatibility pointers at the old import paths.
 
 ```bash
@@ -20,7 +20,7 @@ python -m pytest -q
 Keep the base package free of runtime dependencies. Optional integrations
 must be explicitly selected and run locally. Add regression cases for
 behavior changes; document coverage limits and false positives. See the
-contributor guide for formatting, typing, golden data and backend checks.
+contributor guide for formatting, typing and golden data.
 
 The [benchmark guide](docs/benchmarks.rst) separates the preprint benchmark
 from fast engineering regression checks. Run `make benchmark-verify` (it needs

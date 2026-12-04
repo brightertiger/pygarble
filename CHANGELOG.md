@@ -5,21 +5,40 @@ All notable changes to pygarble are documented here. The format follows
 
 ## [Unreleased]
 
+### Removed
+
+Breaking change against 0.11.0: pygarble is a gibberish detector only again.
+The screening features added in 0.9 to 0.11 (secrets, PII, profanity and
+redaction) are removed. Users who need them should pin `pygarble<0.12`.
+
+- APIs: `Scanner`, `scan`, `redact`, `Finding`, `ScanReport`, `Redaction`,
+  `SecretsDetector`, `PIIDetector`, `ProfanityDetector`, the
+  `pygarble.screening` package and the old `pygarble.pii`, `pygarble.secrets`
+  and `pygarble.profanity` paths. Accessing a removed top-level name raises
+  `AttributeError` with a message that says how to pin.
+- Commands: `pygarble scan`, `pygarble redact` and the `pygarble-screen`
+  console script. `pygarble` keeps `check`, `score`, `analyze` and
+  `calibrate`.
+- Extras and optional backends: `phones`, `stdnum`, `secrets` and `screening`
+  (phonenumbers, python-stdnum, detect-secrets and Gitleaks). Only `dev` and
+  `docs` remain.
+- Data and conformance: the secrets, PII and profanity rule tables and word
+  lists with their JSON copies, `conformance/golden_scan.*`,
+  `conformance/scan_vectors.json`, the screening clean corpus
+  (`conformance/clean_corpus/`) and the `Scanner` throughput script
+  (`conformance/throughput.py`). The gibberish golden corpus is unchanged.
+- Documentation: the screening, standalone screening, secrets, PII and
+  profanity pages. See the upgrade guide for the migration note.
+
 ### Added
 
-- `pygarble-screen --version` and help text for every option.
-- `pygarble --help` describes all four categories, lists `scan` and `redact`
-  first and ends with three copy-paste examples.
+- `pygarble --help` describes the gibberish commands and ends with three
+  copy-paste examples.
 - The word table gains curated chat abbreviations and common tech tokens
   (for example `lgtm`, `yaml`, `npm`, `jwt`), set through `include_words` in
   `tools/data_curation.json`.
 - `skip_known_words` setting on `log_likelihood_ratio`; the `english` and
   `english_extended` profiles turn it on.
-- `pygarble.Scanner` (and so `pygarble.scan` and `pygarble.redact`) accepts
-  the keyword-only options `backends`, `backend_options`, `detectors`,
-  `builtin` and `profanity_tiers`, with the same defaults and meaning as on
-  `pygarble.screening.Scanner`. `builtin=False` also drops the gibberish
-  ensemble.
 
 ### Changed
 
@@ -27,44 +46,26 @@ All notable changes to pygarble are documented here. The format follows
   `paper/scripts/` to `tools/`, and the golden vectors from `paper/regression/`
   to `conformance/`. `paper/` now holds only the preprint and its benchmark.
 - Tests are grouped by subject under `tests/gibberish/` (one file per
-  strategy in `strategies/`), `tests/screening/`, `tests/cli/` and
+  strategy in `strategies/`), `tests/cli/` and
   `tests/project/`; history-named test files were folded into them.
 - Default-profile gibberish decisions change for texts that contain the newly
   known words and the transliterated letters. Compare old and new decisions
   on your own inputs.
 - `Analysis.model_version` is now `english-v3`.
-- An unknown category, kind, locale or backend passed to `pygarble.Scanner`
-  or `pygarble.screening.Scanner` is now reported in the same words by both,
-  naming the offending value and listing the valid choices (for example
-  `unknown kind: nope; valid: aadhaar, ...`). Other invalid-option messages
-  keep their wording. Exception types are unchanged.
-- `bool(ScanReport)` now equals `flagged`. In 0.11.0 it was always true.
-- `str(Redaction)` returns the redacted text.
 - Unknown profile and strategy names raise an error that lists the valid
   choices. `pygarble --profile` help lists them too.
-- `pygarble-screen` prints a distinct fixed message for each failure class
-  instead of one generic message. No message includes document content.
-- A capitalised profanity word that is ambiguous as a name, such as `Dyke` in
-  `Dick Van Dyke`, is reported at confidence 0.4 with reason `name_context`.
-  That is below the default `min_confidence` of 0.5, so it is not flagged or
-  redacted. A neighbour capitalised only because it starts a sentence does not
-  count, so `Stupid Dyke` is still flagged.
 
 ### Fixed
 
-- Windows: `pygarble` writes its rows (text, TSV, JSONL, redacted lines)
+- Windows: `pygarble` writes its rows (text, TSV, JSONL)
   with "\n" endings instead of "\r\n", so output is byte-identical across
   platforms.
-- Windows: `pygarble-screen redact` keeps the document's own line endings
-  byte for byte instead of doubling CRLF; stdin is read as UTF-8 without
-  newline translation and `scan` rows end in "\n".
-- Windows: both CLIs exit 0 quietly when the reader closes the pipe (for
+- Windows: `pygarble` exits 0 quietly when the reader closes the pipe (for
   example `| head -1`). Windows reports this as `OSError` with errno
   `EINVAL`, which the stdout writer now treats as a closed pipe.
-- Both CLIs report any other output failure (disk full, stdout closed or
+- `pygarble` reports any other output failure (disk full, stdout closed or
   missing) as one `cannot write output` line on stderr with exit code 2,
-  instead of a traceback or, in `pygarble-screen`, a misleading backend
-  error, and never close the caller's `sys.stdout`.
+  instead of a traceback, and never closes the caller's `sys.stdout`.
 - Text made only of known words is no longer flagged by `log_likelihood_ratio`
   on character statistics alone in the `english` and `english_extended`
   profiles (for example `fyi`).
@@ -73,33 +74,15 @@ All notable changes to pygarble are documented here. The format follows
 - The letters ø æ œ ß ẞ ł đ þ ı and their capitals are transliterated before
   English scoring, so `Bjørn` and `Straße` are no longer flagged.
   ð stays unfolded because it leads mojibake emoji.
-- A keyword secret value that contains `&`, such as `password=Tr0ub4dor&3xQ`,
-  is now detected. A `&` stays in the value only when the run after it holds
-  a digit and is neither a query-string pair (`&user=`) nor an HTML entity
-  (`&amp;`), so `&callback` and `&&` still end the value.
 - Keyboard-row runs that were in the word table (`asd`, `sdf`, `dfg`, `wer`,
   `ert`, `iop`, `bnm`) are excluded from it, so `dfg` is flagged again under
   the `english` profile now that known words are skipped.
-- A card number or IBAN followed by more digits or a short uppercase word
-  (`4111 1111 1111 1111 12/25`, `... 1111 123`, `AT61 ... 3201 BIC`) is
-  now reported and redacted; when the whole match fails its checksum,
-  shorter prefixes ending at a separator are retried, and the dropped groups
-  are scanned again so a second number right after the first is also found.
-  The `stdnum` backend does the same for IBANs.
-- Product and model codes, sizes and hex colours that read as profanity only
-  through leetspeak digits (`Galaxy A55`, `P155/80R13`, `#a55`, `F4G-200`)
-  are reported at confidence 0.4 with reason `code_like`, below the default
-  `min_confidence`. The `-`/`/` rule applies only to parts with at most two
-  letters, so `sh1t`, `a55hole`, `5hit` and `b1tch` stay at 1.0, also as
-  `sh1t-2` or `b1tch-1`.
-- A leading `#` or `@` (`#hits`, `@itch`) and Markdown emphasis (`*hi*`,
-  `**hi**`) are no longer read as masked profanity.
 - `keyboard_adjacency` no longer treats digit runs as mashing, so IDs such as
   `IMG20231204`, `INV20240115`, `txn1234567` and `DSC00012345.jpg` are clean
   under the default profile.
-- `pygarble` and `pygarble-screen` drop a UTF-8 byte order mark at the start
-  of a file, stdin or allowlist, so `--field` accepts the first JSON line and
-  the first allowlist word matches.
+- `pygarble` drops a UTF-8 byte order mark at the start of a file, stdin or
+  allowlist, so `--field` accepts the first JSON line and the first allowlist
+  word matches.
 - `repetition` ignores short repeats of units without a letter
   (`Scores: 1, 1, 1, 2`, `| 0 | 0 | 0 |`), MAC addresses, timecodes and
   IPv6-like groups (up to eight), and held letters in English words
@@ -108,8 +91,6 @@ All notable changes to pygarble are documented here. The format follows
   and held letters. The word table gains `mmhmm`, `mmhm` and `mhm`.
 - `vowel_ratio` folds diacritics and scores only ASCII letters, so `déjà vu`
   scores 0.0 and `Привет мир` is not applicable.
-- A custom detector whose `kinds` is a list, tuple or other iterable of names
-  is accepted instead of raising `TypeError`.
 
 ## [0.11.0] - 2026-10-12
 

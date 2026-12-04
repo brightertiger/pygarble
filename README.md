@@ -1,6 +1,6 @@
 # pygarble
 
-**A local first line of defence for text: secrets, PII, profanity and gibberish, with explainable findings and redaction. No LLM calls or model downloads; the base install has no runtime dependencies.**
+**Detect garbled text (gibberish) locally with fixed rules and statistics. No LLM calls or model downloads; the base install has no runtime dependencies.**
 
 [![PyPI](https://img.shields.io/pypi/v/pygarble.svg)](https://pypi.org/project/pygarble/)
 [![Python](https://img.shields.io/pypi/pyversions/pygarble.svg)](https://pypi.org/project/pygarble/)
@@ -16,167 +16,21 @@ pip install pygarble
 ```
 
 ```python
-from pygarble import redact, scan
+from pygarble import EnsembleDetector
 
-report = scan("Contact jane@example.com, key AKIAIOSFODNN7EXAMPLE")
-print(report.flagged)  # True
-print(report.kinds())  # ('aws_access_key_id', 'email')
-
-print(redact("Contact jane@example.com, card 4111 1111 1111 1111"))
-# Contact [EMAIL], card [CREDIT_CARD]
-
-print(scan("asdkjh qwpoeiru zmxncb").kinds())  # ('garbled',)
-print(bool(scan("Thanks, lgtm. See you at 10.")))  # False
+detector = EnsembleDetector()
+print(detector.predict("asdkjh qwpoeiru zmxncb"))  # True
+print(detector.score("asdkjh qwpoeiru zmxncb"))  # 1.0
+print(detector.predict("Thanks, lgtm. See you at 10."))  # False
 ```
 
-Findings carry kind, span, confidence and reason, never the matched text.
-
-## What it catches
-
-| Category | Kinds | How |
-| --- | --- | --- |
-| `secrets` | AWS, GitHub, GitLab, Slack, Stripe, Google, OpenAI, Anthropic, Hugging Face, npm, PyPI and SendGrid keys; JWTs; private key blocks; credentials in URLs; bearer tokens; generic secrets | Unique vendor prefixes; JWTs at 1.0 (0.8 when the header does not decode); PEM/PGP private key blocks; credentials in URLs; `Bearer` prefixes; keyword plus entropy for generic secrets |
-| `pii` | email, phone, credit card, IBAN, IPv4/IPv6; US SSN; UK National Insurance and NHS numbers; Indian Aadhaar and PAN | Structure plus checksums (Luhn, mod-97, mod-11, Verhoeff) and locale packs `us`, `uk`, `in` |
-| `profanity` | profanity (strong and mild tiers) | Attributed English word list with leetspeak, elongation, masking, spacing and phrase handling; token-level, so Scunthorpe stays clean |
-| `gibberish` | garbled | The default English gibberish ensemble, whole text |
-
-Confidence is 1.0 for checksum-verified or vendor-prefixed matches, down to 0.6 for keyword-plus-entropy secrets and ambiguous masking, and 0.5 for standalone high-entropy strings, which are opt-in (`secrets_without_context=True`); see the [screening guide](https://brightertiger.github.io/pygarble/screening.html).
-
-**Coverage limits:** native rules do not detect names, postal addresses,
-free-text dates of birth, hate speech beyond the word list, secrets without a
-recognisable shape, or non-English profanity. A clean result means the selected
-checks found nothing; choose any further review according to your application's
-requirements.
-
-The gibberish check is English-only, so personal names and words from other
-languages can be flagged. Pass `allowlist=` or use `pygarble.screening`.
-Phone numbers must be valid for their numbering plan, so placeholders such
-as `555-123-4567` are not reported.
+The check is English-specific, so personal names and words from other languages can be flagged. Pass `allowlist=` for known terms.
 
 Upgrading from 0.8.0? See [Upgrading and evaluation](#upgrading-and-evaluation) and the [upgrade guide](https://brightertiger.github.io/pygarble/migration.html).
 
-## Why pygarble
-
-- **Local processing.** Native checks use bundled rules, dictionaries and character statistics. Optional integrations run locally and are enabled explicitly.
-- **Deterministic and explainable.** Every finding has a kind, span, confidence and reason. `Finding` and `ScanReport` objects never carry the matched text, so logging a report from Python cannot leak a secret. `pygarble scan` rows include the input line; use `pygarble redact` when output goes to logs.
-- **Separate APIs.** Screen secrets, PII and profanity together, or check gibberish independently. The combined scanner covers all four categories.
-- **Redaction in three modes.** Placeholders such as `[EMAIL]`, length-preserving masks, or partial masks that keep the last four digits of a card or phone number.
-- **A document CLI.** `pygarble-screen scan` emits findings-only JSON per document; `pygarble-screen redact` preserves document structure, including multiline private keys. A line-oriented `pygarble` CLI is also available.
-
-## Choose an API
-
-There are three entry points. Start with the first.
-
-- **`pygarble.scan`, `pygarble.redact` and `pygarble.Scanner`** cover all four categories: secrets, PII, profanity and gibberish, including optional local backends and custom detectors. Start here.
-- **`pygarble.screening`** is the same scanner without the gibberish category, and it never loads the gibberish tables. It has a document-oriented CLI. Use it when the text legitimately contains non-English words, names or codes. Both `Scanner` classes take `backends`, `backend_options`, `detectors`, `builtin` and `profanity_tiers`; only `pygarble.Scanner` takes the gibberish settings `allowlist`, `profile` and `threshold`.
-- **`pygarble.gibberish`** covers gibberish only, with scores, profiles and calibration. See [Gibberish detection](#gibberish-detection).
-
-Screening without the gibberish check:
-
-```python
-from pygarble.screening import Scanner
-
-scanner = Scanner(max_input_length=100_000)
-assert scanner.redact("mail jane@example.com").text == "mail [EMAIL]"
-assert not scanner.scan("qxzjkwpv bnmqwer zzxqv").flagged
-```
-
-The dedicated document CLI keeps source text out of scan reports and handles
-multiline private keys during redaction:
-
-```bash
-python -m pygarble.screening scan document.txt
-python -m pygarble.screening redact document.txt
-```
-
-Optional local backends are explicitly enabled, and do not change the base
-installation. `pip install 'pygarble[screening]'` adds `phonenumberslite`,
-`python-stdnum` and `detect-secrets`. Gitleaks requires a separately installed
-executable. None requires LLM calls or model downloads.
-
-After installing the optional dependencies and Gitleaks:
-
-```text
-from pygarble.screening import Scanner
-
-scanner = Scanner(
-    backends=["phonenumbers", "stdnum", "detect-secrets", "gitleaks"],
-    backend_options={"phonenumbers": {"region": "GB"}},
-    max_input_length=100_000,
-)
-```
-
-See the [standalone screening guide](https://brightertiger.github.io/pygarble/standalone-screening.html)
-for individual extras, backend options, custom detectors and coverage limits.
-Reuse a scanner across documents; Gitleaks starts a subprocess per document.
-
-## Combined API and line CLI
-
-The combined scanner runs all four categories. Its line-oriented CLI echoes input text;
-use the document CLI above for findings-only logs and multiline redaction.
-
-```bash
-python -m pip install pygarble
-printf 'mail jane@example.com\nhello\n' | pygarble scan
-printf 'key AKIAIOSFODNN7EXAMPLE\n' | pygarble redact
-```
-
-```console
-$ printf 'mail jane@example.com\nhello\n' | pygarble scan
-flagged	email	mail jane@example.com
-clean		hello
-$ printf 'key AKIAIOSFODNN7EXAMPLE\n' | pygarble redact
-key [AWS_ACCESS_KEY_ID]
-```
-
-```python
-from pygarble import redact, scan
-
-report = scan("mail jane@example.com, key AKIAIOSFODNN7EXAMPLE, damn")
-assert report.kinds() == ("aws_access_key_id", "email", "profanity")
-assert redact("mail jane@example.com").text == "mail [EMAIL]"
-```
-
-`report.flagged` is true when any finding reaches `min_confidence` (default 0.5) or the gibberish ensemble flags the text. Each `Finding` has `category`, `kind`, `start`, `end`, `confidence` and `reason`; `report.to_dict()` is JSON-ready.
-
-## Redact
-
-```python
-from pygarble.screening import Scanner
-
-scanner = Scanner(categories=["secrets", "pii"])
-text = "card 4111 1111 1111 1111, mail jane@example.com"
-assert scanner.redact(text).text == "card [CREDIT_CARD], mail [EMAIL]"
-assert scanner.redact(text, mode="partial").text == (
-    "card ***************1111, mail ****************"
-)
-```
-
-Overlapping findings merge into one region. `placeholder` templates accept `{KIND}`, `{kind}` and `{category}`; `mask` preserves length; `partial` keeps the last four characters when a region ends with a `credit_card`, `phone`, `iban`, `ssn_us`, `nhs_number` or `aadhaar` finding. Gibberish is never redacted.
-
-## Throughput
-
-Measured on an Apple M2 (macOS arm64, Python 3.12.2) with `python conformance/throughput.py --size-mb 2`, on a synthetic corpus of five ASCII English paragraphs with 5% planted findings. MB is 10^6 UTF-8 bytes of scanned text; your numbers will differ.
-
-| Categories | Short lines (~110 bytes), MB/s | 4 KB documents (`--chunk-bytes 4096`), MB/s |
-| --- | --- | --- |
-| `secrets` | 23.0 | 14.7 |
-| `pii` | 13.3 | 7.7 |
-| `profanity` | 10.7 | 10.7 |
-| `secrets`, `pii`, `profanity` | 4.8 (about 4.5 with a varied vocabulary) | 3.5 |
-| `gibberish` | 0.8 | 1.1 |
-| all four | 0.7 | 0.8 |
-
-These measurements use the native rules through the combined scanner and do
-not include optional backends. `pygarble.screening.Scanner` runs the same three
-rule categories without loading the gibberish ensemble. A single 1 MB line through
-the three rule categories took 0.11 s (repeated sentence) to 0.37 s (random
-dictionary words) in this benchmark. Reuse scanner instances; Gitleaks adds a
-subprocess invocation for each document.
-
 ## Gibberish detection
 
-The `gibberish` category is pygarble's English gibberish detector, also available on its own. It flags keyboard mashing, mojibake, control artifacts and degenerate model output.
+pygarble is an English gibberish detector. It flags keyboard mashing, mojibake, control artifacts and degenerate model output.
 
 ```python
 from pygarble.gibberish import EnsembleDetector
@@ -193,7 +47,7 @@ assert detector.predict(["Hello world", "qxzjkwpv"]) == [False, True]
 
 | Profile | Checks and intended use |
 | --- | --- |
-| `english` (default) | Markov, likelihood ratio, word anomaly, mojibake, keyboard adjacency, and control characters; general English screening, junk in form fields |
+| `english` (default) | Markov, likelihood ratio, word anomaly, mojibake, keyboard adjacency, and control characters; general English text, junk in form fields |
 | `english_extended` | Adds pattern matching, localized anomalies, and repetition; more aggressive, more potential false positives |
 | `legacy` | Former three-member set: Markov, likelihood ratio, and word anomaly |
 | `corruption` | Mojibake and control artifacts, independent of English plausibility; scraped or OCR'd corpora |
@@ -275,6 +129,9 @@ assert corruption.predict("hello\x00world") is True
 
 ### Upgrading and evaluation
 
+Screening (secrets, PII, profanity and redaction) was removed after 0.11; pin
+`pygarble<0.12` to keep using it. Gibberish APIs are unchanged.
+
 This README describes 0.11.0, the first release since 0.8.0. It is a
 breaking release: gibberish scores and the default ensemble's decisions
 change, and no setting restores 0.8.0 output exactly. 0.8.0 imports keep
@@ -294,8 +151,7 @@ and recalls 99.1% of the random strings at a precision of 0.906, from a 1.05 MB
 install. A Markov-chain baseline flags fewer tweets, a language identifier
 captures more survey junk, and the default `english` profile flags 33.2% of
 tweets. See the [benchmark guide](https://brightertiger.github.io/pygarble/benchmarks.html)
-for every result, interval and limitation. PII, secrets and profanity are
-outside that benchmark.
+for every result, interval and limitation.
 
 Run `make benchmark-verify` to recompute every metric from the committed
 per-row predictions; the raw data is never committed. A seeded 600-row sample
@@ -305,7 +161,7 @@ CI checks.
 - [Changelog](https://github.com/brightertiger/pygarble/blob/main/CHANGELOG.md)
 - [Preprint, benchmark and reproduction](https://github.com/brightertiger/pygarble/blob/main/paper/README.md)
 - [Engineering regression checks](https://github.com/brightertiger/pygarble/blob/main/conformance/README.md)
-- [Golden corpus](https://github.com/brightertiger/pygarble/blob/main/conformance/golden.jsonl) of frozen detector outputs for every profile on that sample and hand-written edge inputs, and a [golden scan corpus](https://github.com/brightertiger/pygarble/blob/main/conformance/golden_scan.jsonl) for the scanner, both checked in CI
+- [Golden corpus](https://github.com/brightertiger/pygarble/blob/main/conformance/golden.jsonl) of frozen detector outputs for every profile on that sample and hand-written edge inputs, checked in CI
 - [Data provenance and curation](https://github.com/brightertiger/pygarble/blob/main/tools/data_curation.json)
 
 ## Citation
@@ -324,7 +180,7 @@ Cite the preprint for the benchmark results and the software entry for the libra
 
 @misc{pygarble,
   author       = {Rao, Ujjwal Singh and Singh, Ricky},
-  title        = {pygarble: local screening of text for secrets, {PII}, profanity and gibberish},
+  title        = {pygarble: local detection of garbled text},
   year         = {2026},
   howpublished = {\url{https://github.com/brightertiger/pygarble}},
   version      = {0.11.0},
@@ -343,25 +199,16 @@ Library code is in `pygarble/`, tests in `tests/`, and the website in `docs/`.
 
 ```text
 pygarble/
-  screening/
-    pii/           # detector, patterns, checksums
-    profanity/     # detector, word lists, normalization
-    secrets/       # detector, patterns, entropy
-    backends/      # phonenumbers, stdnum, detect-secrets, Gitleaks
-    _options.py    # option resolution and detector building, both scanners
-    scanner.py     # three-category scanner (no gibberish)
   gibberish/
     strategies/    # individual heuristic strategies
     detector.py    # single-strategy API
     ensemble.py    # profiles and voting
     calibration.py # threshold selection
   data/            # shared tables and portable JSON copies
-  scanner.py       # four-category scanner: the screening scanner plus gibberish
-  cli/             # pygarble command: input, parser, gibberish and scan commands
+  cli/             # pygarble command: input, parser and gibberish commands
 ```
 
-Old paths such as `pygarble.core`, `pygarble.strategies`, `pygarble.pii` and
-`pygarble.profanity` are compatibility pointers; 0.8.0 names that moved emit a
+Old paths such as `pygarble.core`, `pygarble.detector` and `pygarble.strategies` are compatibility pointers; 0.8.0 names that moved emit a
 `DeprecationWarning` naming their new home. Old and new imports share
 classes, enums, rule tables and caches. See the [architecture guide](https://brightertiger.github.io/pygarble/architecture.html)
 for the full layout, import mappings and lazy-loading behavior.
@@ -388,4 +235,4 @@ covers releases, Google Search Console and documentation discovery.
 
 ## License
 
-Library code is MIT licensed. The profanity word list is seeded from the LDNOOBW English list (Shutterstock), CC-BY-4.0, filtered and extended by the pygarble maintainers. Data provenance for the gibberish tables is recorded in the curation manifest linked above.
+Library code is MIT licensed. Data provenance for the gibberish tables is recorded in the curation manifest linked above.
