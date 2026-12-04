@@ -26,15 +26,18 @@ install-dev:
 test:
 	pytest
 
+# training/ arrives with the training pipeline; lint it once present.
+LINT_PATHS = pygarble tests tools conformance paper/scripts docs/_ext $(wildcard training)
+
 lint:
-	black --check pygarble tests tools conformance paper/scripts docs/_ext
-	isort --check-only pygarble tests tools conformance paper/scripts docs/_ext
-	flake8 pygarble tests tools conformance paper/scripts docs/_ext
+	black --check $(LINT_PATHS)
+	isort --check-only $(LINT_PATHS)
+	flake8 $(LINT_PATHS)
 	mypy pygarble
 
 format:
-	isort pygarble tests tools conformance paper/scripts docs/_ext
-	black pygarble tests tools conformance paper/scripts docs/_ext
+	isort $(LINT_PATHS)
+	black $(LINT_PATHS)
 
 clean:
 	rm -rf build/

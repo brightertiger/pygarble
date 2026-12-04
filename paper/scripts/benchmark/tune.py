@@ -53,8 +53,10 @@ Matrix = Tuple[np.ndarray, np.ndarray]  # scores, applicable (rows x 32)
 
 def strategy_names() -> List[str]:
     from pygarble import Strategy
+    from pygarble.gibberish.registry import EXTRAS
 
-    return [strategy.value for strategy in Strategy]
+    # The study covers the built-in strategies, not optional-extra models.
+    return [strategy.value for strategy in Strategy if strategy not in EXTRAS]
 
 
 # --- cached strategy scores -------------------------------------------

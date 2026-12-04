@@ -38,6 +38,15 @@ classifiers = [
 dependencies = []
 
 [project.optional-dependencies]
+# The optional neural strategy; its packages need Python 3.9 or newer, so
+# on 3.8 the extra installs nothing and the strategy says so. numpy 1.21.6
+# is onnxruntime 1.16's own floor.
+neural = [
+    "onnxruntime>=1.16; python_version >= '3.9'",
+    "tokenizers>=0.21.2; python_version >= '3.9'",
+    "huggingface_hub>=0.20; python_version >= '3.9'",
+    "numpy>=1.21.6; python_version >= '3.9'",
+]
 dev = [
     "pytest>=6.0",
     "pytest-cov>=2.0",

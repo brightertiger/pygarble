@@ -6,6 +6,7 @@ import re
 import pytest
 
 from pygarble import GarbleDetector, Strategy
+from pygarble.gibberish.registry import EXTRAS
 from pygarble.preprocessing import ascii_alpha_words
 from pygarble.strategies import rare_trigram
 
@@ -32,7 +33,8 @@ def test_rare_trigram_source_lists_each_entry_once():
     assert not dupes
 
 
-ALL = list(Strategy)
+# Optional-extra strategies have their own tests (test_neural.py).
+ALL = [s for s in Strategy if s not in EXTRAS]
 
 
 @pytest.mark.parametrize("strategy", ALL, ids=lambda s: s.value)

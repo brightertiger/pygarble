@@ -324,9 +324,56 @@ that retries or rejects a response before it reaches a user.
 Tune on your own data
 ---------------------
 
-All 32 strategies remain individually available. Check both valid English inputs
+All 32 built-in strategies remain individually available. Check both valid English inputs
 and expected corruption, including domain terms, identifiers, and short strings.
 Scores are not calibrated probabilities, and no strategy guarantees zero false
 positives. See :doc:`api` for voting and abstention, and :doc:`migration` for changes
 from the previous default. The earlier conditional-trigram experiment is retained in Git history;
 no additional trigram model is shipped by 0.11.0.
+
+Optional neural strategy
+------------------------
+
+``Strategy.NEURAL`` (``"neural"``) scores text with a small transformer
+classifier run by ONNX Runtime. It is in no profile. Use it on its own
+(``GarbleDetector(Strategy.NEURAL)``), as a member of
+``EnsembleDetector(strategies=[...])``, or with ``--strategy neural`` on the
+command line. ``voting="fisher"`` does not accept it, because it has no
+null-score table.
+
+Install it with ``python -m pip install 'pygarble[neural]'``, which adds
+onnxruntime, tokenizers, huggingface_hub and numpy and needs Python 3.9 or
+newer. ``import pygarble`` and the other strategies load none of them. Without
+the extra, constructing the strategy raises ``ImportError`` naming it.
+
+The default model, ``minilm``, is downloaded from the Hugging Face Hub
+repository ``brightertiger/pygarble-minilm`` on the first scoring call and
+kept in the Hugging Face cache (``HF_HOME``, or the ``cache_dir`` setting).
+Later runs read the cache without network access. Settings: ``model`` (a
+registered name or a bundle directory), ``cache_dir`` and ``threads`` (ONNX
+Runtime threads, default 1).
+
+For offline machines and container images, fetch the bundle once with
+``pygarble.gibberish.neural.download(model="minilm", cache_dir=None)``, which
+returns the bundle directory, copy that directory where it is needed, and
+pass it as ``model``:
+
+.. code-block:: console
+
+   $ python -c "from pygarble.gibberish.neural import download; print(download())"
+   $ cp -r <printed directory> /opt/models/pygarble-minilm
+   $ python -c "from pygarble import GarbleDetector, Strategy; d = GarbleDetector(Strategy.NEURAL, model='/opt/models/pygarble-minilm'); print(d.predict('asdkjh qwpoeiru'))"
+   $ pygarble check --strategy neural --neural-model /opt/models/pygarble-minilm -t "asdkjh qwpoeiru"
+
+A populated cache with ``HF_HUB_OFFLINE=1`` also works.
+
+The score is the model's probability of the gibberish class. Text longer
+than one model window (TODO-NUMBER pieces, about TODO-NUMBER characters of
+English) is scored as the mean of three windows at its start, middle and end;
+only the first 20,000 characters are read.
+
+Cost: the model files take about TODO-NUMBER MB on disk and the installed
+extra about TODO-NUMBER MB. Loading the model takes about TODO-NUMBER seconds
+and TODO-NUMBER MB of memory. One short text takes about TODO-NUMBER ms on one
+CPU thread, against about TODO-NUMBER ms for the default ``english`` profile;
+a text that needs three windows takes about three times as long.

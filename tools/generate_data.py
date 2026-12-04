@@ -342,11 +342,13 @@ def compute_score_null_tails(
 ) -> Dict[str, List[float]]:
     """Upper-tail thresholds of each default strategy's null scores."""
     from pygarble.gibberish.preprocessing import TextFeatures
-    from pygarble.gibberish.registry import STRATEGY_MAP, Strategy
+    from pygarble.gibberish.registry import EXTRAS, STRATEGY_MAP, Strategy
 
     features = [TextFeatures(text) for text in texts]
     tails: Dict[str, List[float]] = {}
     for strategy in Strategy:
+        if strategy in EXTRAS:
+            continue  # optional models have no synthetic null table
         instance = STRATEGY_MAP[strategy]()
         scores = sorted(
             evidence.score

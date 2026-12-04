@@ -21,19 +21,25 @@ def make_detector(args: argparse.Namespace) -> Any:
     from .. import EnsembleDetector, GarbleDetector, Strategy
 
     allowlist = load_allowlist(args.allowlist) if args.allowlist else None
+    options = {}
+    if args.neural_model is not None:
+        if args.strategy != Strategy.NEURAL.value:
+            raise CliError("--neural-model needs --strategy neural")
+        options["model"] = args.neural_model
     try:
         if args.strategy:
             return GarbleDetector(
                 Strategy(args.strategy),
                 threshold=args.threshold,
                 allowlist=allowlist,
+                strategy_kwargs=options,
             )
         return EnsembleDetector(
             threshold=args.threshold,
             profile=args.profile or "english",
             allowlist=allowlist,
         )
-    except ValueError as error:
+    except (ValueError, ImportError) as error:
         raise CliError(str(error))
 
 

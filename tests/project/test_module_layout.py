@@ -14,7 +14,7 @@ import pytest
 
 import pygarble
 from pygarble import gibberish
-from pygarble.gibberish.registry import STRATEGY_MAP, Strategy
+from pygarble.gibberish.registry import EXTRAS, STRATEGY_MAP, Strategy
 from pygarble.gibberish.strategies import _EXPORTS
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -92,6 +92,8 @@ def test_public_exports_and_strategy_registry_share_classes():
     assert old_registry.Strategy is Strategy
     assert old_registry.STRATEGY_MAP is STRATEGY_MAP
     for strategy, cls in STRATEGY_MAP.items():
+        if strategy in EXTRAS:
+            continue  # needs an optional extra; see test_neural.py
         detector = gibberish.GarbleDetector(strategy)
         assert type(detector._strategy_instance) is cls
 

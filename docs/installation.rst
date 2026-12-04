@@ -39,6 +39,18 @@ For an editable checkout:
 When evaluating an unmerged change, check out its reviewed branch or commit
 before the install command.
 
+Optional neural strategy
+------------------------
+
+.. code-block:: bash
+
+   python -m pip install 'pygarble[neural]'   # from PyPI
+   python -m pip install -e ".[neural]"       # from a source checkout
+
+The ``neural`` extra (Python 3.9 or newer) adds onnxruntime, tokenizers,
+huggingface_hub and numpy for the optional multilingual neural strategy; see
+:doc:`strategy-guide`. The base package needs none of them.
+
 Verify the installation
 ------------------------------
 

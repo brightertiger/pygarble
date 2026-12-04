@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "name": "fixture",
+  "version": "0",
+  "labels": [
+    "clean",
+    "gibberish"
+  ],
+  "max_length": 128,
+  "cls_id": 0,
+  "sep_id": 2,
+  "pad_id": 1,
+  "temperature": 1.5,
+  "max_chars": 20000,
+  "base_model": "none (randomly initialised test fixture)",
+  "license": "MIT",
+  "git_commit": "",
+  "training": {
+    "script": "tools/make_neural_fixture.py",
+    "seed": 20261204
+  },
+  "metrics": {}
+}
