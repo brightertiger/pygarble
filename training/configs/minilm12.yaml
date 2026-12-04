@@ -133,6 +133,11 @@ train:
   grad_clip: 1.0
   log_every: 200
   p_augment: 0.5
+  # Standalone frequent-token rows (standalone.py): this share of clean
+  # rows is replaced by single frequent tokens, short runs of them, caps
+  # tokens and elongations, from tables counted once from the store
+  # (tokens: path; default DATA/standalone_tokens.json).
+  standalone: {share: 0.1}
   workers: 12
   pool_batches: 16
   real:                          # real positives among the positives seen

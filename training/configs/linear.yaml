@@ -5,6 +5,9 @@
 inherit: minilm12.yaml
 name: linear
 
+train:
+  standalone: {share: 0.0}   # v1 had no standalone rows (linear_v2.yaml)
+
 linear:
   rows: 2000000          # materialised training rows, half positives
   pool_rows: 2048        # rows per half of one generator pool (as train)

@@ -153,12 +153,26 @@ class RealMix:
         return self.store.text(i), "real:" + self.sources[k]
 
 
-def make_rows(rng, store, n_clean, n_gib, p_augment, weights=None, real=None):
-    """(text, label, tag) rows: clean store rows (some augmented), real
+def make_rows(
+    rng,
+    store,
+    n_clean,
+    n_gib,
+    p_augment,
+    weights=None,
+    real=None,
+    standalone=None,
+):
+    """(text, label, tag) rows: clean store rows (some augmented; a share
+    standalone.p replaced by standalone frequent-token rows), real
     positives (RealMix, at its share) and generated gibberish."""
     ctx = store_context(store, rng)
     out = []
     for _ in range(n_clean):
+        if standalone is not None and rng.random() < standalone.p:
+            text, tag, _lang = standalone.draw(rng)
+            out.append((text, 0, tag))
+            continue
         text = store.text(rng.randrange(len(store)))
         tag = "none"
         if rng.random() < p_augment:
@@ -256,13 +270,27 @@ class Encoder:
 
 
 def pool_batches(
-    pool, store, encoder, batch, n_batches, seed, p_augment, real=None
+    pool,
+    store,
+    encoder,
+    batch,
+    n_batches,
+    seed,
+    p_augment,
+    real=None,
+    standalone=None,
 ):
     """The batches of one pool, as dicts of numpy arrays."""
     rng = random.Random(f"{seed}:pool:{pool}")
     half = batch // 2
     rows = make_rows(
-        rng, store, half * n_batches, half * n_batches, p_augment, real=real
+        rng,
+        store,
+        half * n_batches,
+        half * n_batches,
+        p_augment,
+        real=real,
+        standalone=standalone,
     )
     ids = encoder.ids(r[0] for r in rows)
     clean = sorted(range(half * n_batches), key=lambda i: len(ids[i]))
@@ -288,10 +316,13 @@ def batch_stream(
     n_batches,
     p_augment,
     real=None,
+    standalone=None,
 ):
     """An endless torch IterableDataset of training batches. Worker w takes
     pools w, w + W, ...; a resumed run starts at the pool of its step.
     `real`: {"path", "p", "weights"} of the real positives (train.real_mix).
+    `standalone`: {"path", "p"} of the standalone frequent-token rows
+    (standalone.ensure_tables).
     """
     import torch
     from torch.utils.data import IterableDataset, get_worker_info
@@ -303,6 +334,11 @@ def batch_stream(
             store = Store(store_path)
             encoder = Encoder(*encoder_args)
             mix = RealMix(real) if real else None
+            sa = None
+            if standalone:
+                from .standalone import Standalone
+
+                sa = Standalone(standalone["path"], standalone["p"])
             pool = start_step // n_batches + w
             while True:
                 for b in pool_batches(
@@ -314,6 +350,7 @@ def batch_stream(
                     seed,
                     p_augment,
                     mix,
+                    sa,
                 ):
                     yield {k: torch.from_numpy(v) for k, v in b.items()}
                 pool += n_workers

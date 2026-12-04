@@ -12,7 +12,10 @@ edits, pdf-text-quality-bench P/R/FPR, ftfy in-the-wild score distribution);
 expectations.jsonl pass rate (overall and per language) and failing rows;
 ms per text (median over the first evaluate.speed_rows validation rows);
 file sizes; pruning (overall and per language) and int8 agreement; the
-real and generated shares of positives seen.
+real and generated shares of positives seen. When RUN/valid_standalone.jsonl
+exists (held-out standalone frequent-token rows, all clean), their FPR
+overall, per kind and per language, and the original validation set with
+them appended.
 
 A config with a `linear` section evaluates the linear n-gram model of
 RUN/ngram_classifier.{bin,json} instead, through linear.Scorer (pure
@@ -270,6 +273,24 @@ def main():
         },
         "bytes": sizes(cfg),
     }
+    sa_path = run_dir(cfg, "valid_standalone.jsonl")
+    if os.path.exists(sa_path):
+        with open(sa_path, encoding="utf-8") as f:
+            sa = [json.loads(line) for line in f]
+        sa_scores = [scorer.score(r["text"]) for r in sa]
+        flagged = [int(x >= 0.5) for x in sa_scores]
+        both = f1_report(
+            labels + [0] * len(sa),
+            [int(x >= 0.5) for x in scores] + flagged,
+        )
+        both["rows"] = len(rows) + len(sa)
+        report["standalone_valid"] = {
+            "rows": len(sa),
+            "fpr": sum(flagged) / max(1, len(sa)),
+            "by_kind": group_metrics(sa, sa_scores, lambda r: r["tag"]),
+            "by_language": group_metrics(sa, sa_scores, lambda r: r["lang"]),
+            "with_validation": both,
+        }
     with open(os.path.join(ROOT, "expectations.jsonl"), encoding="utf-8") as f:
         exp = [json.loads(line) for line in f if line.strip()]
     fails, exp_scores = [], []
@@ -325,6 +346,14 @@ def main():
     print(table("gibberish by generator (recall)", report["by_generator"]))
     print(table("clean rows by augmentation (fpr)", report["by_augmentation"]))
     print(table("validation by core language", report["by_core_language"]))
+    if "standalone_valid" in report:
+        x = report["standalone_valid"]
+        print(
+            table(
+                "validation + standalone rows", {"all": x["with_validation"]}
+            )
+        )
+        print(table("standalone rows by kind (fpr)", x["by_kind"]))
     for name, m in report["models"].items():
         if isinstance(m, list):  # the linear model's fits
             for g in m:

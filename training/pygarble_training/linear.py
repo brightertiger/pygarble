@@ -7,10 +7,13 @@ Features: the contract's hashed binary character n-grams, computed by
 million rows materialised with a fixed seed exactly like the transformer's
 batch stream (dataset.make_rows: clean store rows, half of them augmented;
 positives from the generators and the real-positive store at the shares
-real_mix computes under the same caps), in `linear.workers` processes.
-Rows are scaled by 1 / sqrt(|S|) as in the contract.
+real_mix computes under the same caps; train.standalone.share of the clean
+rows replaced by standalone frequent-token rows, standalone.py), in
+`linear.workers` processes. Rows are scaled by 1 / sqrt(|S|) as in the
+contract.
 
-Fits (scikit-learn, one `fit` each): plain logistic regression and NB-SVM
+Fits (scikit-learn, one `fit` each; `linear.methods`, default both): plain
+logistic regression and NB-SVM
 (features scaled by the log-count ratio r, ratio folded into the weights
 afterwards) at every `linear.bits`. The method with the better validation
 F1 is kept; of its bit widths the smallest within `linear.f1_tolerance` of
@@ -20,7 +23,9 @@ percentile of `linear.clip_percentiles`) and the run stops unless at least
 `linear.min_agree` of validation decisions match the float model.
 
 Writes RUN/ngram_classifier.bin, RUN/ngram_classifier.json and
-RUN/shares.json; evaluate.py then scores through `Scorer`.
+RUN/shares.json; with standalone rows also RUN/valid_standalone.jsonl
+(`linear.standalone_valid_rows` clean rows from the held-out tokens, own
+seed), scored alongside. evaluate.py then scores through `Scorer`.
 """
 
 import argparse
@@ -114,20 +119,31 @@ def _pool_task(job):
     one seeded generator per pool and its own generator context."""
     from . import dataset
 
-    k, half, seed, store_path, mix, p_augment, enc = job
+    k, half, seed, store_path, mix, p_augment, enc, sa = job
     if _WORKER.get("path") != store_path:
+        from .standalone import Standalone
+
         _WORKER.update(
             path=store_path,
             store=dataset.Store(store_path),
             mix=dataset.RealMix(mix) if mix else None,
+            sa=Standalone(sa["path"], sa["p"]) if sa else None,
         )
     rng = random.Random(f"{seed}:linear:pool:{k}")
     rows = dataset.make_rows(
-        rng, _WORKER["store"], half, half, p_augment, real=_WORKER["mix"]
+        rng,
+        _WORKER["store"],
+        half,
+        half,
+        p_augment,
+        real=_WORKER["mix"],
+        standalone=_WORKER["sa"],
     )
     lens, idx = _encode([r[0] for r in rows], *enc)
     labels = np.array([r[1] for r in rows], np.int8)
-    tags = collections.Counter(r[2] for r in rows if r[1] == 1)
+    tags = collections.Counter(
+        r[2] for r in rows if r[1] == 1 or r[2].startswith("standalone")
+    )
     return lens, idx, labels, tags
 
 
@@ -161,7 +177,7 @@ def _cached(path, build):
     return list(arrays) + [info]
 
 
-def train_features(cfg, mix, enc):
+def train_features(cfg, mix, enc, sa=None):
     import multiprocessing as mp
 
     L = cfg["linear"]
@@ -176,6 +192,7 @@ def train_features(cfg, mix, enc):
             mix,
             cfg["train"]["p_augment"],
             enc,
+            sa,
         )
         for k in range(pools)
     ]
@@ -219,7 +236,9 @@ def valid_features(cfg, rows, enc):
 def cache_dir(cfg):
     L = cfg["linear"]
     d = resolve(L.get("cache_dir", "runs/linear_cache"))
-    return os.path.join(d, f"{cfg['seed']}_{L['rows']}_{max(L['bits'])}")
+    key = f"{cfg['seed']}_{L['rows']}_{max(L['bits'])}"
+    share = (cfg["train"].get("standalone") or {}).get("share")
+    return os.path.join(d, key + (f"_sa{share}" if share else ""))
 
 
 def design(indptr, idx, bits, base_bits):
@@ -319,6 +338,7 @@ def main():
     cfg = load_config(a.config, a.set)
     from .dataset import real_mix
     from .evaluate import read_valid
+    from .standalone import ensure_tables, valid_rows
 
     L = cfg["linear"]
     out = run_dir(cfg)
@@ -333,8 +353,10 @@ def main():
     )
     print("positives:", json.dumps(shares), flush=True)
 
+    sa = ensure_tables(cfg, L.get("workers", 8))
+    print("standalone frequent-token rows:", sa, flush=True)
     t0 = time.time()
-    indptr, idx, y, extra = train_features(cfg, mix, enc)
+    indptr, idx, y, extra = train_features(cfg, mix, enc, sa)
     shares["drawn"] = extra["positive_tags"]
     with open(os.path.join(out, "shares.json"), "w") as f:
         json.dump(shares, f, indent=1)
@@ -347,12 +369,13 @@ def main():
         flush=True,
     )
 
+    methods = L.get("methods", ["logreg", "nbsvm"])
     grid, models = [], {}
     for bits in sorted(bits_list, reverse=True):
         X = design(indptr, idx, bits, base)
         Xv = design(v_indptr, v_idx, bits, base)
         r = nb_ratio(X, y, float(L.get("nb_alpha", 1.0)))
-        for method in ("logreg", "nbsvm"):
+        for method in methods:
             if method == "nbsvm":
                 scale_columns(X, r)
             print(f"fit {method} bits {bits}, nnz {X.nnz}", flush=True)
@@ -368,7 +391,7 @@ def main():
 
     best_f1 = {
         meth: max(g["f1"] for g in grid if g["method"] == meth)
-        for meth in ("logreg", "nbsvm")
+        for meth in methods
     }
     method = max(best_f1, key=lambda k: (best_f1[k], k == "nbsvm"))
     tol = float(L.get("f1_tolerance", 0.003))
@@ -397,6 +420,23 @@ def main():
         "best_f1": best_f1,
     }
     print("int8:", json.dumps({**qrec, "agree": agree}), flush=True)
+    if sa:
+        n_sa = int(L.get("standalone_valid_rows", 1000))
+        sa_rows = valid_rows(sa["path"], n_sa, cfg["seed"])
+        with open(os.path.join(out, "valid_standalone.jsonl"), "w") as f:
+            for r in sa_rows:
+                f.write(json.dumps(r, ensure_ascii=False) + "\n")
+        s_indptr, s_idx = _stack([_encode([r["text"] for r in sa_rows], *enc)])
+        Xs = design(s_indptr, s_idx, bits, base)
+        zs_f = Xs @ w_cal + b_cal
+        zs_q = Xs @ q.astype(np.float64) * s + b_cal
+        metrics["standalone_valid"] = {
+            "rows": n_sa,
+            "fpr_float": float(np.mean(zs_f >= 0)),
+            "fpr_int8": float(np.mean(zs_q >= 0)),
+            "int8_agree": float(np.mean((zs_f >= 0) == (zs_q >= 0))),
+        }
+        print("standalone valid:", json.dumps(metrics["standalone_valid"]))
     data = q.tobytes()
     meta = {
         "format": FORMAT,

@@ -31,6 +31,7 @@ from . import REPO, data_dir, load_config, resolve, run_dir
 from .dataset import Encoder, batch_stream, real_mix
 from .evaluate import read_valid
 from .model import Classifier
+from .standalone import ensure_tables
 from .torchscore import base_tokenizer, encoder_args
 
 
@@ -153,6 +154,8 @@ def main():
         json.dump(shares, f, indent=1)
     print("positives seen:", json.dumps(shares), flush=True)
 
+    standalone = ensure_tables(cfg)
+    print("standalone frequent-token rows:", standalone, flush=True)
     workers = t.get("workers", 8)
     train_dl = DataLoader(
         batch_stream(
@@ -164,6 +167,7 @@ def main():
             t.get("pool_batches", 16),
             t["p_augment"],
             mix,
+            standalone,
         ),
         batch_size=None,
         num_workers=workers,
