@@ -14,6 +14,10 @@ ms per text (median over the first evaluate.speed_rows validation rows);
 file sizes; pruning (overall and per language) and int8 agreement; the
 real and generated shares of positives seen.
 
+A config with a `linear` section evaluates the linear n-gram model of
+RUN/ngram_classifier.{bin,json} instead, through linear.Scorer (pure
+Python); its fits replace the models' numbers and there is no pruning.
+
 --benchmark-dir DIR: also the capture rate on benchmark A and precision,
 recall and FPR on benchmark B overall and per language. The loaders mirror
 paper/scripts/benchmark/data.py (same files and row rules) except that B
@@ -187,6 +191,12 @@ def model_numbers(cfg):
 
 def sizes(cfg):
     out = {}
+    if cfg.get("linear"):
+        from .linear import BIN, META
+
+        for f in (BIN, META):
+            out[f] = os.path.getsize(run_dir(cfg, f))
+        return out
     for d in ("bundle", "onnx"):
         p = run_dir(cfg, d)
         if os.path.isdir(p):
@@ -213,7 +223,12 @@ def main():
     a = ap.parse_args()
     cfg = load_config(a.config)
     e = cfg.get("evaluate", {})
-    scorer = Scorer(run_dir(cfg, "bundle"), threads=1)
+    if cfg.get("linear"):  # the linear n-gram model: pure-Python reference
+        from .linear import Scorer as LinearScorer
+
+        scorer = LinearScorer(run_dir(cfg))
+    else:
+        scorer = Scorer(run_dir(cfg, "bundle"), threads=1)
     scorer.score("warm up")
     rows = read_valid(cfg)
     scores, ms = [], []
@@ -278,17 +293,28 @@ def main():
         },
         "failing": fails,
     }
-    with open(run_dir(cfg, "pruned", "prune.json")) as f:
-        pr = json.load(f)
-    report["prune_agree"] = pr["check"]["agree"]
-    report["prune_agree_by_lang"] = pr["check"].get("agree_by_lang")
-    report["prune_kept_pieces"] = pr["kept"]
+    if cfg.get("linear"):
+        m = scorer.meta
+        report["models"] = {"linear": m["metrics"]["grid"]}
+        report["linear"] = {
+            k: m[k] for k in ("bits", "ngram_min", "ngram_max", "max_chars")
+        }
+        report["linear"].update(
+            {k: v for k, v in m["training"].items() if k != "positives_seen"}
+        )
+        report["int8_agree"] = m["metrics"]["int8_agree"]
+    else:
+        with open(run_dir(cfg, "pruned", "prune.json")) as f:
+            pr = json.load(f)
+        report["prune_agree"] = pr["check"]["agree"]
+        report["prune_agree_by_lang"] = pr["check"].get("agree_by_lang")
+        report["prune_kept_pieces"] = pr["kept"]
+        with open(run_dir(cfg, "bundle_gate.json")) as f:
+            report["int8_agree"] = json.load(f)["agree"]
     shares = run_dir(cfg, "shares.json")
     if os.path.exists(shares):
         with open(shares) as f:
             report["positives_seen"] = json.load(f)
-    with open(run_dir(cfg, "bundle_gate.json")) as f:
-        report["int8_agree"] = json.load(f)["agree"]
     if a.benchmark_dir:
         report["benchmark"] = benchmark_report(a.benchmark_dir, scorer.score)
     with open(run_dir(cfg, "report.json"), "w", encoding="utf-8") as f:
@@ -300,6 +326,10 @@ def main():
     print(table("clean rows by augmentation (fpr)", report["by_augmentation"]))
     print(table("validation by core language", report["by_core_language"]))
     for name, m in report["models"].items():
+        if isinstance(m, list):  # the linear model's fits
+            for g in m:
+                print(f"model {name}: " + json.dumps(g))
+            continue
         print(f"model {name}: " + json.dumps({k: m[k] for k in sorted(m)}))
     for sid, m in report["realcheck"].items():
         print(
@@ -319,10 +349,9 @@ def main():
     )
     for k, v in report["bytes"].items():
         print(f"  {k}: {v / 1e6:.1f} MB")
-    print(
-        f"prune agreement {report['prune_agree']:.4%}, int8 agreement "
-        f"{report['int8_agree']:.4%}"
-    )
+    if "prune_agree" in report:
+        print(f"prune agreement {report['prune_agree']:.4%}")
+    print(f"int8 agreement {report['int8_agree']:.4%}")
     if "benchmark" in report:
         print("benchmark", json.dumps(report["benchmark"]))
 

@@ -265,6 +265,36 @@ adds benchmark A's capture rate and B's precision, recall and FPR overall
 and per language (loaders mirror `paper/scripts/benchmark/data.py`, keeping
 every language of B).
 
+## The linear n-gram model
+
+`pygarble_training/linear.py` trains the linear character n-gram classifier
+of the package's `ngram_classifier` strategy on the CPU, from the same data
+build and validation set:
+
+```
+PYTHON=.venv/bin/python bash scripts/run_linear.sh configs/linear.yaml
+```
+
+It materialises `linear.rows` rows with a fixed seed exactly as the batch
+stream draws them (clean rows, half augmented; generated and real
+positives at the shares and caps of `train.real`), hashes them with
+`linear.buckets` (the pure-Python reference of the scoring definition:
+NFKC, lower case, digits to 0, whitespace collapsed, binary crc32 buckets
+of character 1- to 5-grams, rows scaled by 1 / sqrt(|S|)) in
+`linear.workers` processes, and fits plain logistic regression and NB-SVM
+(features scaled by the log-count ratio, folded into the weights after
+the fit) with scikit-learn at 18, 20 and 22 bits. The method with the
+better validation F1 is kept, and the smallest width within 0.3 F1 points
+of its best is shipped. One Platt fit on the validation logits goes into
+`scale` and `bias`; the weights are quantised to int8 (one scale, the clip
+percentile with the best agreement) and the run fails unless 99.5 % of
+validation decisions match the float model. Outputs in `runs/<name>/`:
+`ngram_classifier.bin` (`2**bits` signed bytes), `ngram_classifier.json`
+(the fits, Platt and quantisation in `training` and `metrics`),
+`shares.json`, `report.json` (evaluate.py through `linear.Scorer`, the same
+tables as the transformer), `run.log` and `DONE` or `FAILED`. Features are
+cached under `linear.cache_dir`.
+
 ## Tests
 
 `python -m pytest tests` (torch-free): generators are deterministic for a

@@ -15,3 +15,7 @@ numpy==2.5.5
 onnx==1.23.2
 onnxruntime==1.32.0
 PyYAML==6.0.4
+
+# Linear n-gram model (linear.py); CPU only
+scikit-learn==1.9.1
+scipy==1.18.1

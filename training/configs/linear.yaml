@@ -1,0 +1,24 @@
+# The linear character n-gram classifier (LINEAR-CONTRACT.md, linear.py):
+# the data, generators, real positives and validation set of the
+# transformer (minilm12.yaml), on the CPU.
+#   bash scripts/run_linear.sh configs/linear.yaml
+inherit: minilm12.yaml
+name: linear
+
+linear:
+  rows: 2000000          # materialised training rows, half positives
+  pool_rows: 2048        # rows per half of one generator pool (as train)
+  workers: 8             # processes for the features
+  bits: [18, 20, 22]     # ship the smallest within f1_tolerance of the best
+  f1_tolerance: 0.003
+  ngram_min: 1
+  ngram_max: 5
+  max_chars: 2000
+  C: 1.0                 # LogisticRegression, lbfgs
+  max_iter: 500
+  tol: 1.0e-4
+  nb_alpha: 1.0          # smoothing of the NB-SVM log-count ratio
+  clip_percentiles: [100, 99.999, 99.99, 99.9]
+  min_agree: 0.995       # int8 vs float validation decisions
+  check_rows: 2000       # pure-Python scorer vs numpy on the files
+  cache_dir: runs/linear_cache
