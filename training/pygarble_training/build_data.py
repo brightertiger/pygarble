@@ -701,6 +701,8 @@ def main():
             "files": [os.path.basename(p) for p in a.exclude_texts],
             "texts": len(excl),
             "max_matches_per_source": MAX_MATCHES,
+            "match_min_chars": d.get("match_min_chars", 25),
+            "match_min_words": d.get("match_min_words", 4),
             "rows_dropped": sum(
                 s.get("benchmark_matches", 0) for s in stats.values()
             ),

@@ -220,8 +220,13 @@ normalised text of at least 25 characters and 4 words;
 counts go to the manifest. Counting every match instead (both settings 0)
 dropped 25 of 56 sources on the first full build, almost all for matches
 like a one-word Wikipedia title, a short answer or a domain name, which
-say nothing about a source containing the benchmark. The texts under `tests/` and `conformance/` of this repository are
-not training data either. `evaluate --benchmark-dir` is for the lead, once,
+say nothing about a source containing the benchmark (the lead accepted the
+distinctive-match rule on 2026-12-04). Full run `minilm6_distil`: 67,435
+benchmark texts excluded, 477 matching rows dropped, no source dropped
+(thresholds 25 characters and 4 words); the held-out real checks added
+3,523 texts to the filter, which dropped 35 more rows. The texts under
+`tests/` and `conformance/` of this repository are not training data
+either. `evaluate --benchmark-dir` is for the lead, once,
 on the final bundle.
 
 ## Training, gates and evaluation
