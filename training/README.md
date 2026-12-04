@@ -339,10 +339,31 @@ vectorised implementation of `linear.buckets`, tested equal); pass 2 fits
 `SGDClassifier` (log loss, averaged) with `partial_fit` over the chunks in
 shuffled order, one process per width, alpha = c / rows with c from a
 short pilot. The smallest width within 0.3 F1 points of the best is
-shipped. On the shared box the fit used a stratified subsample of the
-83M-row corpus (`linear.max_rows_per_lang`: 660k rows per core language,
-4.75M English) and fitted 22 bits first (`linear.fit_bits`), then the
-other widths with `--set "linear.fit_bits=[20, 22, 24]"`. `--compare` scores v1, v2 and v3 on the validation set, the
+shipped.
+
+Rebuilding the corpus: `run_linear_v3.sh` runs `corpus.py` first (or
+`python -m pygarble_training.corpus configs/linear_v3.yaml --exclude-texts
+BENCHMARK_FILES...`); it needs the finished data build (`data/full`:
+validation set, held-out store, real checks) and the benchmark files as
+paths. Leipzig files are downloaded to `corpus.raw_dir` and deleted once
+read; Hub sources are read anonymously by row group. A rerun skips every
+source whose shard has `stats.json`, so an interrupted build resumes;
+chunk files of the fit are kept and reused the same way.
+
+The fitted v3 (2026-12-04, shared box, 6 to 8 processes): corpus 83.2M
+training rows (English 15.8M, every other core language 2.5M to 3.4M;
+Leipzig 34.2M, Wikipedia 16.9M, FineWeb 10.4M, FineWeb-2 21.8M; held-out
+news 6.9M; no source dropped, 115 benchmark-equal rows and 12,623
+validation-equal rows removed), built in about 29 minutes. The fit used a
+stratified subsample (`linear.max_rows_per_lang`: 660k rows per core
+language, 4.75M English: 19.9M corpus rows, 24.9M clean rows with the
+store and standalone rows, 49.8M rows with positives, 499 chunks): pass 1
+1,950 s, pilot 61 s (c = 0.03, alpha 6.0e-10), SGD 1,641 s at 22 bits
+only (`linear.fit_bits: [22]`; the 20 and 24 bit fits were not run).
+Redrawn because they equalled a benchmark text: 82,544 generated
+positives, 6,087 augmentations, 5,822 standalone rows; 32 validation rows
+equal to a benchmark text were left out of the Platt fit. Real positives
+are 2.1 percent of positives (every source at the 20x upsample cap). `--compare` scores v1, v2 and v3 on the validation set, the
 short-token slice and the held-out genre per language (`compare.json`).
 
 ## Tests
