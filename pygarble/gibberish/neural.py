@@ -28,10 +28,9 @@ EXTRA = "neural"
 EXTRA_MODULES = ("onnxruntime", "tokenizers", "huggingface_hub", "numpy")
 
 DEFAULT_MODEL = "minilm"
-# The Hub commit the minilm name is pinned to, so an installed pygarble
-# always runs the same weights. None follows the repository's main branch
-# until the model is uploaded and its commit is recorded here.
-MINILM_REVISION: Optional[str] = None
+# The Hub commit the minilm name is pinned to (model version 1.0.0), so an
+# installed pygarble always runs the same weights.
+MINILM_REVISION: Optional[str] = "c09374446a9385f0b7c6d8f0aa6068c44c6291cb"
 
 # Model name -> (Hugging Face Hub repository, pinned revision).
 MODELS: Dict[str, Tuple[str, Optional[str]]] = {

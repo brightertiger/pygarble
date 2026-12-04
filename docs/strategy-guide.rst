@@ -335,8 +335,12 @@ Optional neural strategy
 ------------------------
 
 ``Strategy.NEURAL`` (``"neural"``) scores text with a small multilingual
-transformer classifier run by ONNX Runtime. Its languages are TODO-LANGUAGES,
-including romanised text such as Hinglish. The statistical strategies and
+transformer classifier run by ONNX Runtime. It was trained with 24 core
+languages (English, Spanish, French, German, Portuguese, Italian, Dutch,
+Russian, Ukrainian, Polish, Turkish, Arabic, Persian, Hebrew, Hindi, Bengali,
+Tamil, Urdu, Chinese, Japanese, Korean, Thai, Vietnamese and Indonesian),
+plus romanised South Asian languages such as Hinglish and pinyin, and a long
+tail of 90 more languages as clean text only. The statistical strategies and
 the profiles remain English. It is in no profile. Use it on its own
 (``GarbleDetector(Strategy.NEURAL)``), as a member of
 ``EnsembleDetector(strategies=[...])``, or with ``--strategy neural`` on the
@@ -348,8 +352,10 @@ onnxruntime, tokenizers, huggingface_hub and numpy and needs Python 3.9 or
 newer. ``import pygarble`` and the other strategies load none of them. Without
 the extra, constructing the strategy raises ``ImportError`` naming it.
 
-The default model, ``minilm``, is downloaded from the Hugging Face Hub
-repository ``brightertiger/pygarble-minilm`` on the first scoring call and
+The default model, ``minilm`` (version 1.0.0, pinned to one Hub revision), is
+downloaded from the Hugging Face Hub repository
+``brightertiger/pygarble-minilm`` on the first scoring call, about 108 MB
+(``model.onnx`` 93.8 MB, ``tokenizer.json`` 14.6 MB), and
 kept in the Hugging Face cache (``HF_HOME``, or the ``cache_dir`` setting).
 Later runs read the cache without network access. Settings: ``model`` (a
 registered name or a bundle directory), ``cache_dir`` and ``threads`` (ONNX
@@ -370,12 +376,53 @@ pass it as ``model``:
 A populated cache with ``HF_HUB_OFFLINE=1`` also works.
 
 The score is the model's probability of the gibberish class. Text longer
-than one model window (TODO-NUMBER pieces, about TODO-NUMBER characters of
-English) is scored as the mean of three windows at its start, middle and end;
-only the first 20,000 characters are read.
+than one model window (126 pieces) is scored as the mean of three windows at
+its start, middle and end; only the first 20,000 characters are read.
 
-Cost: the model files take about TODO-NUMBER MB on disk and the installed
-extra about TODO-NUMBER MB. Loading the model takes about TODO-NUMBER seconds
-and TODO-NUMBER MB of memory. One short text takes about TODO-NUMBER ms on one
-CPU thread, against about TODO-NUMBER ms for the default ``english`` profile;
-a text that needs three windows takes about three times as long.
+Speed: about 1.6 ms per short text on one thread of an Apple M2, and a median
+of 5.9 ms per text on the training validation rows on one thread of a server
+CPU. For scale, the ``english`` profile takes about 0.07 ms per text. A text
+that needs three windows takes about three times as long.
+
+On the two public datasets of :doc:`benchmarks`, with the same default
+decision, measured through the package (neither dataset was used in
+training, model selection, calibration or thresholds; scored once):
+
+.. list-table:: Survey Junk capture rate and Tweets vs. Random Strings (English rows)
+   :header-rows: 1
+
+   * - Method
+     - Survey Junk capture
+     - Precision
+     - Recall
+     - FPR
+   * - ``english``
+     - 0.828
+     - 0.656
+     - 0.947
+     - 0.332
+   * - ``english_fusion``
+     - 0.895
+     - 0.907
+     - 0.991
+     - 0.068
+   * - ``neural``
+     - 0.939
+     - 0.992
+     - 0.991
+     - 0.006
+
+The Tweets vs. Random Strings dataset has six more languages that the
+preprint does not use. There ``neural`` reaches precision / recall / FPR of
+0.996 / 0.994 / 0.003 in German, 0.998 / 0.993 / 0.001 in Spanish, 0.983 /
+0.994 / 0.014 in French, 1.000 / 0.989 / 0.000 in Hindi, 0.990 / 1.000 /
+0.008 in Chinese and 0.973 / 0.992 / 0.021 in Arabic. The English profiles
+are not meant for these languages; ``english`` flags over 90 percent of the
+clean Arabic, Hindi and Chinese rows.
+
+Known limits: very short tokens can go either way (``idk``, ``nope`` and
+``soooo`` score just above 0.5); a lone UUID, hex digest or base64 blob is
+treated as clean; readable text with a few mojibake sequences is clean (the
+``mojibake`` strategy covers that). Scores near the threshold can differ
+slightly across CPU architectures because the model is int8-quantised, so
+the strategy is not part of the golden corpus.

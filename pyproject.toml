@@ -98,6 +98,9 @@ force-exclude = '/pygarble/data/(words|bigrams|trigrams|reference|ngram_ranks|ca
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# training/ has its own tests and dependencies (pip install -e training;
+# pytest training/tests); never collect it from the package's runs.
+norecursedirs = [".*", "build", "dist", "*.egg", "*.egg-info", "venv", "node_modules", "training"]
 python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
