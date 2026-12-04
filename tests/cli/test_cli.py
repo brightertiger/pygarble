@@ -410,15 +410,7 @@ def test_unknown_profile_and_strategy_list_choices(capsys):
 def test_bare_pygarble_prints_full_help_and_exits_two(capsys):
     assert main([]) == 2
     err = capsys.readouterr().err
-    assert "secrets" in err and "profanity" in err and "gibberish" in err
-    assert err.index("scan ") < err.index("check ")
-    assert "pygarble redact" in err
-
-
-def test_profile_help_lists_choices(capsys):
-    with pytest.raises(SystemExit):
-        main(["scan", "--help"])
-    assert "english_extended" in capsys.readouterr().out
+    assert "gibberish" in err
 
 
 def test_cli_text_and_tsv_rows_escape_tabs_and_newlines(capsys):
@@ -429,8 +421,6 @@ def test_cli_text_and_tsv_rows_escape_tabs_and_newlines(capsys):
         (["check", "-t", text], 2),
         (["score", "-t", text], 2),
         (["check", "--format", "tsv", "-t", text], 4),
-        (["scan", "-t", text], 3),
-        (["scan", "--format", "tsv", "-t", text], 4),
     ):
         main(argv)
         out = capsys.readouterr().out
@@ -446,13 +436,9 @@ def test_byte_order_mark_is_dropped_from_files_and_allowlists(tmp_path):
     rows.write_text(bom + '{"t": "hello there"}\n', encoding="utf-8")
     allow = tmp_path / "allow.txt"
     allow.write_text(bom + "bhrgvzlk\n", encoding="utf-8")
-    doc = tmp_path / "doc.txt"
-    # Bytes: pygarble-screen keeps a document's line endings, and text
-    # mode would write "\r\n" on Windows.
-    doc.write_bytes((bom + "mail jane@example.com\n").encode("utf-8"))
     for argv, stdin in [
-        (["scan", "--field", "t", str(rows)], None),
-        (["scan", "--field", "t"], rows.read_bytes()),
+        (["check", "--field", "t", str(rows)], None),
+        (["check", "--field", "t"], rows.read_bytes()),
         (["check", "--allowlist", str(allow), "-t", "bhrgvzlk"], None),
     ]:
         result = subprocess.run(
@@ -461,19 +447,6 @@ def test_byte_order_mark_is_dropped_from_files_and_allowlists(tmp_path):
             capture_output=True,
         )
         assert result.returncode == 0, (argv, result.stderr)
-    screen = subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "pygarble.screening",
-            "scan",
-            "--include-text",
-            str(doc),
-        ],
-        capture_output=True,
-        text=True,
-    )
-    assert json.loads(screen.stdout)["text"] == "mail jane@example.com\n"
 
 
 class _FullDisk(io.RawIOBase):

@@ -5,83 +5,12 @@ Install pygarble using :doc:`installation` before running these
 examples. Detectors operate on Python strings; decode bytes before calling them.
 No training or ``fit()`` step is needed.
 
-Scan and redact
----------------
+Check text for gibberish
+------------------------
 
 .. code-block:: python
 
-   from pygarble import redact, scan
-
-   report = scan("Contact jane@example.com, key AKIAIOSFODNN7EXAMPLE")
-   print(report.flagged)  # True
-   print(report.kinds())  # ('aws_access_key_id', 'email')
-
-   print(redact("Contact jane@example.com, card 4111 1111 1111 1111"))
-   # Contact [EMAIL], card [CREDIT_CARD]
-
-   print(scan("asdkjh qwpoeiru zmxncb").kinds())  # ('garbled',)
-   print(bool(scan("Thanks, lgtm. See you at 10.")))  # False
-
-Findings carry kind, span, confidence and reason, never the matched text.
-
-Choose an API
--------------
-
-* ``pygarble.scan``, ``redact`` and ``Scanner`` cover all four categories,
-  including optional local backends and custom detectors. Start here. See
-  :doc:`screening`.
-* ``pygarble.screening`` is the same scanner without the gibberish
-  category, and it never loads the gibberish tables. It has a
-  document-oriented CLI. Use it when the text legitimately contains
-  non-English words, names or codes. Both ``Scanner`` classes take
-  ``backends``, ``backend_options``, ``detectors``, ``builtin`` and
-  ``profanity_tiers``; only ``pygarble.Scanner`` takes the gibberish
-  settings ``allowlist``, ``profile`` and ``threshold``. See
-  :doc:`standalone-screening`.
-* ``pygarble.gibberish`` covers gibberish only, with scores, profiles and
-  calibration. See :doc:`strategy-guide` and :doc:`calibration`.
-
-Findings use Python character offsets with an exclusive end. Reuse a
-scanner across inputs; ``scan_batch`` accepts a sequence and ``iter_scan``
-processes an iterable lazily.
-
-Screening without the gibberish check
--------------------------------------
-
-.. code-block:: python
-
-   from pygarble.screening import Scanner
-
-   scanner = Scanner(max_input_length=100_000)
-   text = "mail jane@example.com, key AKIAIOSFODNN7EXAMPLE, damn"
-   report = scanner.scan(text)
-   assert report.kinds() == ("aws_access_key_id", "email", "profanity")
-   assert report.flagged
-   assert scanner.redact("mail jane@example.com").text == "mail [EMAIL]"
-   assert not scanner.scan("qxzjkwpv bnmqwer zzxqv").flagged
-
-This scanner runs secrets, PII and profanity checks only.
-
-Native rules need no optional dependencies. See :doc:`standalone-screening`
-to select phone-number, identifier or secret-scanning backends, and
-:doc:`examples` for batches and category configuration.
-
-.. code-block:: bash
-
-   printf 'mail jane@example.com\n' | python -m pygarble.screening scan
-   printf 'mail jane@example.com\n' | python -m pygarble.screening redact
-
-``scan`` emits one JSON report per document without source text and exits 1
-when a document is flagged. ``redact`` prints transformed text and exits 0
-on success. Both exit 2 on an error. See :doc:`cli` for document limits and
-the distinction from the original line-oriented commands.
-
-Check English gibberish separately
-----------------------------------
-
-.. code-block:: python
-
-   from pygarble.gibberish import EnsembleDetector
+   from pygarble import EnsembleDetector
 
    detector = EnsembleDetector()
    assert detector.predict("Hello world") is False
@@ -167,18 +96,3 @@ Inspect a decision
 
 Required fields need a separate empty-input check. For JSON output and spans,
 see :doc:`examples`. For thresholds, voting, limits, and errors, see :doc:`api`.
-
-Keep an existing combined integration
--------------------------------------
-
-.. code-block:: python
-
-   from pygarble import Scanner
-
-   scanner = Scanner()
-   assert scanner.scan("qxzjkwpv bnmqwer zzxqv").flagged
-   assert scanner.scan("mail jane@example.com").flagged
-
-Existing imports retain their behavior. This scanner includes gibberish by
-default. See :doc:`screening` for its configuration and :doc:`migration` for
-adopting the new module paths.

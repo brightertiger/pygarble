@@ -47,7 +47,6 @@ jobs:
       run: |
         pygarble --help
         pygarble check -t "hello world"
-        pygarble-screen --help
 
     - name: Upload coverage to Codecov
       if: matrix.python-version == '3.12'
@@ -91,7 +90,6 @@ jobs:
       run: |
         pygarble --help
         pygarble check -t "hello world"
-        pygarble-screen --help
 
   benchmark:
     runs-on: ubuntu-latest
@@ -105,38 +103,6 @@ jobs:
       run: python -m pip install numpy==2.5.4
     - name: Recompute the preprint metrics from the saved predictions
       run: make benchmark-verify
-
-  screening-backends:
-    # ubuntu-latest moves to 26.04, which has no setup-python 3.8 build.
-    # Return to ubuntu-latest once Python 3.8 is dropped.
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    strategy:
-      matrix:
-        python-version: ['3.8', '3.12', '3.13']
-    steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-    - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
-      with:
-        python-version: ${{ matrix.python-version }}
-        cache: pip
-        cache-dependency-path: pyproject.toml
-    - run: pip install -e ".[screening]" pytest
-    - name: Install pinned Gitleaks executable
-      env:
-        GITLEAKS_VERSION: 8.30.1
-      run: |
-        mkdir -p "$RUNNER_TEMP/pygarble-gitleaks"
-        cd "$RUNNER_TEMP/pygarble-gitleaks"
-        curl -fsSLO "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
-        curl -fsSLO "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_checksums.txt"
-        sha256sum --check --ignore-missing "gitleaks_${GITLEAKS_VERSION}_checksums.txt"
-        tar -xzf "gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" gitleaks
-        echo "$RUNNER_TEMP/pygarble-gitleaks" >> "$GITHUB_PATH"
-    - name: Exercise optional backends without Python network access
-      run: |
-        gitleaks version
-        pytest tests/screening/test_screening.py tests/screening/test_screening_backends.py tests/screening/test_screening_gitleaks.py tests/cli/test_screening_cli.py -v --tb=short
 
   quality:
     runs-on: ubuntu-latest
@@ -184,13 +150,11 @@ jobs:
       run: python tools/generate_data.py --check --source "$WORDLIST"
     - name: Golden corpus reproduces
       run: python conformance/golden.py --check
-    - name: Golden scan corpus
-      run: python conformance/golden_scan.py --check
 
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    needs: [test, test-os, quality, screening-backends, benchmark]
+    needs: [test, test-os, quality, benchmark]
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -217,7 +181,6 @@ jobs:
         /tmp/pygarble-wheel/bin/pip install --no-deps dist/*.whl
         cd /tmp
         /tmp/pygarble-wheel/bin/python -c "from pygarble import EnsembleDetector; d = EnsembleDetector(); assert d.predict('नमस्ते दुनिया'); assert not d.predict('Hello world'); assert d.predict('hello\\x00world')"
-        /tmp/pygarble-wheel/bin/python -c "from pygarble.screening import Scanner; s = Scanner(); assert s.scan('mail a@b.co').flagged; assert not s.scan('qxzjkwpv bnmqwer').flagged"
         /tmp/pygarble-wheel/bin/python - <<'PY'
         from importlib import import_module
         from pygarble import EnsembleDetector
@@ -227,9 +190,5 @@ jobs:
         for name in set(_EXPORTS.values()):
             assert import_module('pygarble.strategies.' + name) is import_module(
                 'pygarble.gibberish.strategies.' + name
-            )
-        for name in ('pii.patterns', 'profanity.wordlist', 'secrets.patterns'):
-            assert import_module('pygarble.' + name) is import_module(
-                'pygarble.screening.' + name
             )
         PY

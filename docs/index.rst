@@ -1,51 +1,28 @@
-pygarble: a first line of defence for text
-==========================================
+pygarble: detect garbled text
+=============================
 
-**Local secrets, PII and profanity screening, plus independent gibberish
-detection. No LLM calls or inference-model downloads.**
+**Local gibberish detection with fixed rules and statistics. No LLM calls or
+inference-model downloads.**
 
-pygarble screens text with fixed rules, checksums, a word list, character
-statistics and encoding checks. The base install has no runtime dependencies;
-optional local backends extend coverage when explicitly selected. Every
-finding has a kind, span, confidence and reason, without the matched text.
-This documentation describes 0.11.0; see :doc:`installation` for installing it
-and :doc:`migration` when upgrading from 0.8.0.
+pygarble scores text with character statistics, a word list and encoding
+checks. The base install has no runtime dependencies. Screening (secrets, PII,
+profanity and redaction) was removed after 0.11; pin ``pygarble<0.12`` to keep
+it. See :doc:`installation` for installing and :doc:`migration` when
+upgrading.
 
 .. code-block:: python
 
-   from pygarble import redact, scan
+   from pygarble import EnsembleDetector
 
-   report = scan("Contact jane@example.com, key AKIAIOSFODNN7EXAMPLE")
-   print(report.flagged)  # True
-   print(report.kinds())  # ('aws_access_key_id', 'email')
+   detector = EnsembleDetector()
+   print(detector.predict("asdkjh qwpoeiru zmxncb"))  # True
+   print(detector.score("asdkjh qwpoeiru zmxncb"))  # 1.0
+   print(detector.predict("Thanks, lgtm. See you at 10."))  # False
 
-   print(redact("Contact jane@example.com, card 4111 1111 1111 1111"))
-   # Contact [EMAIL], card [CREDIT_CARD]
-
-   print(scan("asdkjh qwpoeiru zmxncb").kinds())  # ('garbled',)
-   print(bool(scan("Thanks, lgtm. See you at 10.")))  # False
-
-Findings carry kind, span, confidence and reason, never the matched text.
-
-Choose an API
--------------
-
-* ``pygarble.scan``, ``redact`` and ``Scanner`` cover all four categories.
-  Start here. See :doc:`screening`.
-* ``pygarble.screening`` covers secrets, PII and profanity only, with no
-  gibberish check. It is document-oriented and takes optional local
-  backends. Use it when the text legitimately contains non-English words,
-  names or codes. ``pygarble.screening.scan`` and ``pygarble.scan`` differ
-  only in the gibberish category, and the two ``Scanner`` classes are
-  different classes with that same difference. See :doc:`standalone-screening`.
-* ``pygarble.gibberish`` covers gibberish only, with scores, profiles and
-  calibration. See :doc:`strategy-guide` and :doc:`calibration`.
-
-The gibberish category is English-specific. Meaningful Hindi and other non-English text may be flagged; this is expected
-for English-specific scoring. It is not a language identifier or a semantic
-nonsense detector. Scores are heuristics, not calibrated probabilities.
-
-See :doc:`installation` to install the package.
+The check is English-specific. Meaningful Hindi and other non-English text may
+be flagged; this is expected for English-specific scoring. It is not a
+language identifier or a semantic nonsense detector. Scores are heuristics, not
+calibrated probabilities. See :doc:`strategy-guide` and :doc:`calibration`.
 
 Research and measured results
 -----------------------------
@@ -94,16 +71,11 @@ library. The preprint is archived on Zenodo under DOI
 
 .. toctree::
    :maxdepth: 2
-   :caption: Screening
+   :caption: Use
 
    installation
    quickstart
-   standalone-screening
-   secrets
-   pii
-   profanity
    cli
-   screening
    examples
    migration
 

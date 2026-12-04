@@ -1,21 +1,14 @@
-"""Command-line interface: check, score, analyze, calibrate, scan, redact.
+"""Command-line interface: check, score, analyze and calibrate.
 
 The commands live in private modules by responsibility: _io (input
-reading, escaping, exit codes), _parser (the argument parser), _gibberish
-(check, score, analyze, calibrate) and _scan (scan, redact). Every name
-below stays importable from pygarble.cli.
+reading, escaping, exit codes), _stdout (UTF-8 data output), _parser (the
+argument parser) and _gibberish (the commands). Every name below stays
+importable from pygarble.cli.
 """
 
 import sys
 from typing import Any, List, Optional
 
-from .._stdio import (
-    DataWriter,
-    StdoutError,
-    open_stdout,
-    release_stdout,
-    silence_stdout,
-)
 from ._gibberish import (
     analysis_row,
     format_row,
@@ -37,7 +30,13 @@ from ._io import (
     read_stdin,
 )
 from ._parser import build_parser
-from ._scan import format_scan, make_scanner, run_scan, scan_row
+from ._stdout import (
+    DataWriter,
+    StdoutError,
+    open_stdout,
+    release_stdout,
+    silence_stdout,
+)
 
 __all__ = [
     "EXIT_OK",
@@ -58,10 +57,6 @@ __all__ = [
     "format_row",
     "run_texts",
     "run_calibrate",
-    "make_scanner",
-    "scan_row",
-    "format_scan",
-    "run_scan",
     "main",
 ]
 
@@ -72,17 +67,12 @@ def main(argv: Optional[List[str]] = None) -> int:
         parser.print_help(sys.stderr)
         return EXIT_ERROR
     args = parser.parse_args(argv)
-    # Write UTF-8 regardless of locale and "\n" regardless of platform;
-    # unencodable text such as lone surrogates is backslash-escaped
-    # instead of raising.
     writer: Optional[DataWriter] = None
     try:
-        writer = open_stdout(errors="backslashreplace", line_buffering=True)
+        writer = open_stdout()
         out: Any = sys.stdout if writer is None else writer
         if args.command == "calibrate":
             code = run_calibrate(args, out)
-        elif args.command in ("scan", "redact"):
-            code = run_scan(args, out, sys.stderr)
         else:
             code = run_texts(args, out, sys.stderr)
         out.flush()

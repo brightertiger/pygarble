@@ -1,94 +1,9 @@
 API Reference
 =============
 
-Use ``pygarble.screening`` for secrets, PII and profanity, and
-``pygarble.gibberish`` for gibberish detection. The original ``pygarble``
-exports remain supported. This reference describes 0.11.0; see
-:doc:`migration` when upgrading from 0.8.0.
-
-Standalone screening
---------------------
-
-.. autoclass:: pygarble.screening.Scanner
-   :members: scan, scan_batch, iter_scan, redact
-   :inherited-members:
-
-.. autofunction:: pygarble.screening.scan
-
-.. autofunction:: pygarble.screening.redact
-
-The default categories are ``secrets``, ``pii`` and ``profanity``. Native
-rules are enabled; optional backends run only when explicitly selected.
-There is no gibberish ``profile`` or ``threshold`` setting on this scanner.
-``min_confidence`` controls whether findings flag the input and are redacted;
-findings below it remain in scan reports. Reuse a ``Scanner`` for repeated
-calls: the convenience functions construct an instance per call.
-See :doc:`standalone-screening` for options, filtering and custom detectors.
-
-Optional backends and extension contract
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-.. autoclass:: pygarble.screening.backends.PhoneNumbersDetector
-   :members: detect
-
-.. autoclass:: pygarble.screening.backends.StdnumDetector
-   :members: detect
-
-.. autoclass:: pygarble.screening.backends.DetectSecretsDetector
-   :members: detect
-
-.. autoclass:: pygarble.screening.backends.GitleaksDetector
-   :members: detect
-
-.. autoclass:: pygarble.screening.ScreeningDetector
-
-.. autoexception:: pygarble.screening.BackendError
-
-Backend constructors require their optional package or executable. Importing
-these adapter classes does not load optional dependencies. Scan errors
-propagate; they do not become clean reports. A custom detector declares its
-``category`` and ``kinds``, and returns findings with original-text offsets.
-
-Combined scanner
-----------------
-
-.. autoclass:: pygarble.Scanner
-   :members: scan, scan_batch, iter_scan, redact
-   :inherited-members:
-
-.. autofunction:: pygarble.scan
-
-.. autofunction:: pygarble.redact
-
-This scanner keeps all four categories, including gibberish, enabled by
-default. It accepts every option of ``pygarble.screening.Scanner``
-(``backends``, ``backend_options``, ``detectors``, ``builtin`` and
-``profanity_tiers``) plus the gibberish settings. Its convenience functions
-reuse a cached scanner per configuration; an option value that cannot be
-hashed, such as a ``backend_options`` dict, builds an uncached scanner. See
-:doc:`screening`.
-
-Findings
---------
-
-.. autoclass:: pygarble.findings.Finding
-
-.. autoclass:: pygarble.findings.ScanReport
-   :members: by_category, kinds, to_dict
-
-.. autoclass:: pygarble.findings.Redaction
-
-Native screening detectors
---------------------------
-
-.. autoclass:: pygarble.screening.SecretsDetector
-   :members: detect
-
-.. autoclass:: pygarble.screening.PIIDetector
-   :members: detect
-
-.. autoclass:: pygarble.screening.ProfanityDetector
-   :members: detect
+pygarble detects gibberish. The detectors are importable from ``pygarble``
+and from ``pygarble.gibberish``. This reference describes the current source;
+see :doc:`migration` when upgrading.
 
 Gibberish detection
 -------------------
@@ -210,7 +125,7 @@ Profiles and aggregation
    * - Profile
      - Intended use
    * - ``english``
-     - Default. General English screening: Markov, likelihood ratio, word
+     - Default. General English text: Markov, likelihood ratio, word
        anomaly, mojibake, keyboard adjacency and control characters.
    * - ``english_extended``
      - Adds pattern matching, localized anomalies and repetition; more

@@ -7,12 +7,13 @@ import pickle
 import subprocess
 import sys
 from importlib import import_module
+from importlib.machinery import PathFinder
 from pathlib import Path
 
 import pytest
 
 import pygarble
-from pygarble import gibberish, screening
+from pygarble import gibberish
 from pygarble.gibberish.registry import STRATEGY_MAP, Strategy
 from pygarble.gibberish.strategies import _EXPORTS
 
@@ -28,34 +29,16 @@ _GIBBERISH_MODULES = (
     "registry",
     "scoring",
 )
-_SCREENING_MODULES = (
-    "pii",
-    "pii.checksums",
-    "pii.patterns",
-    "profanity",
-    "profanity.normalize",
-    "profanity.wordlist",
-    "secrets",
-    "secrets.entropy",
-    "secrets.patterns",
-)
-_MODULE_PAIRS = (
-    [
-        ("pygarble." + name, "pygarble.gibberish." + name)
-        for name in _GIBBERISH_MODULES
-    ]
-    + [
-        ("pygarble." + name, "pygarble.screening." + name)
-        for name in _SCREENING_MODULES
-    ]
-    + [
-        (
-            "pygarble.strategies." + name,
-            "pygarble.gibberish.strategies." + name,
-        )
-        for name in sorted(set(_EXPORTS.values()))
-    ]
-)
+_MODULE_PAIRS = [
+    ("pygarble." + name, "pygarble.gibberish." + name)
+    for name in _GIBBERISH_MODULES
+] + [
+    (
+        "pygarble.strategies." + name,
+        "pygarble.gibberish.strategies." + name,
+    )
+    for name in sorted(set(_EXPORTS.values()))
+]
 
 
 def _run_in_checkout(code):
@@ -100,8 +83,6 @@ def test_public_exports_and_strategy_registry_share_classes():
         if name != "STRATEGY_MAP":
             assert getattr(pygarble, name) is getattr(gibberish, name)
         assert name in dir(gibberish)
-    for name in ("PIIDetector", "ProfanityDetector", "SecretsDetector"):
-        assert getattr(pygarble, name) is getattr(screening, name)
     legacy = import_module("pygarble.strategies")
     canonical = import_module("pygarble.gibberish.strategies")
     for name in canonical.__all__:
@@ -113,14 +94,6 @@ def test_public_exports_and_strategy_registry_share_classes():
     for strategy, cls in STRATEGY_MAP.items():
         detector = gibberish.GarbleDetector(strategy)
         assert type(detector._strategy_instance) is cls
-
-
-def test_patching_legacy_module_changes_detector_globals(monkeypatch):
-    old = import_module("pygarble.pii")
-    canonical = import_module("pygarble.screening.pii")
-    assert old._COMPILED is canonical._COMPILED
-    monkeypatch.setattr(old, "_validate", lambda *_: None)
-    assert canonical.PIIDetector().detect("mail jane@example.com") == ()
 
 
 def test_pickles_created_before_the_move_still_work():
@@ -149,15 +122,6 @@ def test_pickles_created_before_the_move_still_work():
         ):
             assert old.predict(text) == current.predict(text)
             assert old.analyze(text) == current.analyze(text)
-    for name, cls in (
-        ("pii", screening.PIIDetector),
-        ("profanity", screening.ProfanityDetector),
-        ("secrets", screening.SecretsDetector),
-    ):
-        old = objects[name]
-        assert type(old) is cls
-        text = "mail jane@example.com; damn; key AKIAIOSFODNN7EXAMPLE"
-        assert old.detect(text) == cls().detect(text)
     for obj in objects.values():
         assert type(pickle.loads(pickle.dumps(obj))) is type(obj)
 
@@ -180,3 +144,27 @@ assert 'pygarble.gibberish.strategies.markov_chain' not in sys.modules
 """
     result = _run_in_checkout(code)
     assert result.returncode == 0, result.stderr
+
+
+_REMOVED_NAMES = (
+    "Finding",
+    "ScanReport",
+    "Redaction",
+    "Scanner",
+    "scan",
+    "redact",
+    "SecretsDetector",
+    "PIIDetector",
+    "ProfanityDetector",
+)
+
+
+def test_removed_screening_names_point_to_the_last_release_with_them():
+    for name in _REMOVED_NAMES:
+        with pytest.raises(AttributeError, match="pygarble<0.12"):
+            getattr(pygarble, name)
+        assert name not in pygarble.__all__
+    # PathFinder, not import: a dev install of another checkout would
+    # otherwise supply the module.
+    for module in ("screening", "scanner", "pii", "secrets", "profanity"):
+        assert PathFinder.find_spec(module, pygarble.__path__) is None

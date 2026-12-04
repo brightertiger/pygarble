@@ -1,9 +1,8 @@
 # Conformance vectors and regression checks
 
 This directory is the cross-language contract: a port of pygarble must
-reproduce these vectors (golden detector outputs, scan vectors and the clean
-corpus) to claim compatibility. The same files double as fast regression
-checks for the Python library.
+reproduce these vectors (golden detector outputs) to claim compatibility.
+The same files double as fast regression checks for the Python library.
 
 The research benchmark is [the preprint benchmark](../paper/benchmark/protocol.md).
 This directory keeps fast behavior checks for the library; they catch
@@ -19,16 +18,9 @@ regressions and keep ports comparable, and do not measure accuracy.
 - `golden.py`, `golden.jsonl` and checksum: expected gibberish API outputs
   (garbled, score, status and spans) under every profile, for the golden
   inputs followed by the hand-written edge inputs in `golden.py`.
-- `golden_scan.py`, `golden_scan.jsonl` and checksum: expected scanner outputs
-  over the scan vectors, the clean corpus and the same gibberish inputs.
-- `scan_vectors.json` and `clean_corpus/`: screening rules and meaningful text
-  that should not trigger high-confidence findings.
-- `throughput.py`: synthetic scanner throughput, separate from the paper.
 
 ```bash
 python conformance/golden.py --check
-python conformance/golden_scan.py --check
-python conformance/throughput.py --size-mb 2
 ```
 
 Regenerate golden outputs only for intended behavior changes and review the

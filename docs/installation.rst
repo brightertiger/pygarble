@@ -3,13 +3,12 @@ Installation
 
 pygarble requires Python 3.8 or later. The base install has no runtime
 dependencies; its bundled character statistics and dictionary require no
-inference-time downloads. Optional screening backends have separate extras.
+inference-time downloads.
 
-This documentation describes 0.11.0, including ``pygarble.screening``,
-``pygarble.gibberish``, optional backends and both command lines. They are
-listed under 0.11.0 in the repository changelog. ``pip install pygarble``
-installs 0.11.0; 0.8.0 was the previous PyPI release and has none of these
-APIs. See :doc:`migration` for the version boundary.
+This documentation describes the current source. ``pip install pygarble``
+installs the latest release. Screening (secrets, PII, profanity and redaction)
+was removed after 0.11; pin ``pygarble<0.12`` to keep using it. See
+:doc:`migration` for the version boundary.
 
 Install a release
 -----------------
@@ -40,30 +39,6 @@ For an editable checkout:
 When evaluating an unmerged change, check out its reviewed branch or commit
 before the install command.
 
-Optional screening backends
----------------------------
-
-From a source checkout:
-
-.. code-block:: bash
-
-   python -m pip install -e ".[phones]"     # phonenumberslite
-   python -m pip install -e ".[stdnum]"     # python-stdnum
-   python -m pip install -e ".[secrets]"    # detect-secrets
-   python -m pip install -e ".[screening]"  # all three Python extras
-
-From PyPI, the corresponding form is
-``python -m pip install 'pygarble[screening]'``. Installing an extra
-does not enable it; pass backend names to the standalone ``Scanner``.
-Native profanity detection uses the bundled English word list and needs no
-extra package.
-
-Gitleaks is a separately installed executable, not a Python extra. The
-adapter supports Gitleaks >=8.19,<9; CI exercises 8.30.1. Put the executable
-on PATH or configure its path through ``backend_options``. The adapter
-does not install it. See :doc:`standalone-screening` for supported options
-and coverage, and :doc:`cli` for command-line selection.
-
 Verify the installation
 ------------------------------
 
@@ -71,13 +46,11 @@ Verify the installation
 
    import pygarble
    from pygarble.gibberish import EnsembleDetector
-   from pygarble.screening import Scanner
 
    print(pygarble.__version__)
    detector = EnsembleDetector()
    assert detector.predict("Hello world") is False
    assert detector.predict("asdfghjkl") is True
-   assert Scanner().redact("mail jane@example.com").text == "mail [EMAIL]"
 
 Development tools
 -----------------

@@ -47,7 +47,6 @@ than real junk. 26.4 percent of the tweets carry mojibake from emoji decoded
 with the wrong encoding, and the dataset labels them clean.
 
 Both datasets are English and short text. Long documents are not measured.
-PII, secret and profanity detection are not part of this benchmark.
 
 Methods
 -------
@@ -341,10 +340,7 @@ Engineering checks have a different purpose
 
 ``conformance/`` keeps a golden corpus of frozen expected outputs, whose
 inputs are a 600-row sample of the preprint benchmark's open dataset plus
-hand-written edge cases, and structured-text negatives and screening vectors. They catch
+hand-written edge cases and structured-text negatives. They catch
 behaviour and compatibility regressions quickly. They are not research
-benchmarks. CI runs them alongside ``make benchmark-verify``.
-
-The scanner throughput tool uses a synthetic corpus with planted findings.
-It stays separate because the preprint measures gibberish, not scanner
-accuracy or throughput. See :doc:`contributing` for the maintenance workflow.
+benchmarks. CI runs them alongside ``make benchmark-verify``. See
+:doc:`contributing` for the maintenance workflow.

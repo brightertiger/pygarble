@@ -16,7 +16,7 @@ class NamesError(TypeError, ValueError):
     """
 
 
-def reject_string(label: str, value: object, what: str = "names") -> None:
+def reject_string(label: str, value: object, what: str) -> None:
     if isinstance(value, str):
         raise NamesError(
             f"{label} must be an iterable of {what}, not a string; "

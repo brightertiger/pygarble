@@ -1,10 +1,8 @@
 """Input reading, output escaping and exit codes shared by the commands."""
 
-import argparse
 import io
-import json
 import sys
-from typing import Any, Iterable, Iterator, List, Optional, Tuple
+from typing import Any, Iterable, Iterator, List, Optional
 
 EXIT_OK = 0
 EXIT_GARBLED = 1
@@ -88,19 +86,6 @@ def iter_lines(inputs: List[str]) -> Iterator[str]:
                 raise CliError(f"cannot read {source}: {error}")
 
 
-def split_names(
-    value: Optional[str], option: str, allow_empty: bool = False
-) -> Optional[List[str]]:
-    """Comma list of names; None when the option was not given. An
-    option given with no names is a usage error unless allow_empty."""
-    if value is None:
-        return None
-    names = [item.strip() for item in value.split(",") if item.strip()]
-    if not names and not allow_empty:
-        raise CliError(f"{option} needs at least one name")
-    return names
-
-
 def field_problem(obj: Any, field: str) -> Optional[str]:
     if not isinstance(obj, dict):
         return "not a JSON object"
@@ -109,22 +94,6 @@ def field_problem(obj: Any, field: str) -> Optional[str]:
     if not isinstance(obj[field], str):
         return f"field '{field}' is not a string"
     return None
-
-
-def numbered_inputs(args: argparse.Namespace) -> Iterable[Tuple[int, str]]:
-    """The -t texts, or else the lines of the inputs, numbered from 1."""
-    if args.text is not None:
-        return enumerate(args.text, 1)
-    return enumerate(iter_lines(args.inputs), 1)
-
-
-def parse_field_line(line: str, field: str) -> Tuple[Any, Optional[str]]:
-    """A --field input line as a JSON object, or the problem with it."""
-    try:
-        obj = json.loads(line)
-    except ValueError as error:
-        return None, f"invalid JSON: {error}"
-    return obj, field_problem(obj, field)
 
 
 # Tab plus every character str.splitlines() breaks on, as Python escapes.

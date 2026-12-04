@@ -46,7 +46,7 @@ language = 'en'
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
 
 html_baseurl = 'https://brightertiger.github.io/pygarble/'
-html_title = 'pygarble — local PII, secrets, profanity and gibberish detection'
+html_title = 'pygarble — local gibberish detection'
 html_theme = 'sphinx_immaterial'
 html_static_path = []
 

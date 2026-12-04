@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "pygarble"
 dynamic = ["version"]
-description = "Deterministic, zero-dependency text screening: secrets, PII, profanity and gibberish, with redaction"
+description = "Deterministic, zero-dependency detection of garbled text (gibberish) with explainable scores"
 readme = "README.md"
 requires-python = ">=3.8"
 # PEP 639 (license = "MIT" plus license-files) needs setuptools>=77, which
@@ -15,7 +15,7 @@ authors = [
     {name = "Ujjwal Singh Rao", email = "ujjwalsrao@gmail.com"},
     {name = "Ricky Singh", email = "rickragv@gmail.com"},
 ]
-keywords = ["garble", "text", "detection", "nlp", "english", "gibberish", "text-validation", "pii", "secrets", "profanity", "redaction", "guardrails", "llm"]
+keywords = ["garble", "text", "detection", "nlp", "english", "gibberish", "text-validation", "guardrails", "llm"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
@@ -32,26 +32,12 @@ classifiers = [
     "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: 3.15",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
-    "Topic :: Security",
     "Topic :: Text Processing :: Linguistic",
     "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 dependencies = []
 
 [project.optional-dependencies]
-phones = ["phonenumberslite>=8.13,<10"]
-# python-stdnum imports pkg_resources, which Python 3.8 venvs may lack.
-stdnum = [
-    "python-stdnum>=1.20,<3",
-    "setuptools; python_version < '3.9'",
-]
-secrets = ["detect-secrets>=1.5,<2"]
-screening = [
-    "phonenumberslite>=8.13,<10",
-    "python-stdnum>=1.20,<3",
-    "setuptools; python_version < '3.9'",
-    "detect-secrets>=1.5,<2",
-]
 dev = [
     "pytest>=6.0",
     "pytest-cov>=2.0",
@@ -82,7 +68,6 @@ Security = "https://github.com/brightertiger/pygarble/blob/main/SECURITY.md"
 
 [project.scripts]
 pygarble = "pygarble.cli:main"
-pygarble-screen = "pygarble.screening.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["pygarble*"]
@@ -92,7 +77,7 @@ pygarble = ["data/manifest.json", "py.typed"]
 
 # JSON table copies are for ports; the sdist carries them, wheels do not.
 [tool.setuptools.exclude-package-data]
-"pygarble.data" = ["words.json", "bigrams.json", "trigrams.json", "secrets.json", "pii.json", "profanity.json", "reference.json", "ngram_ranks.json", "calibration.json"]
+"pygarble.data" = ["words.json", "bigrams.json", "trigrams.json", "reference.json", "ngram_ranks.json", "calibration.json"]
 
 [tool.setuptools.dynamic]
 version = {attr = "pygarble.__version__"}
