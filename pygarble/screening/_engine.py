@@ -1,11 +1,17 @@
 """Shared execution and redaction for screening and the legacy scanner."""
 
+import re
 from typing import Iterable, Iterator, List, Optional, Sequence, Tuple
 
 from ..findings import CATEGORIES, Finding, Redaction, ScanReport, sort_key
 from ..redaction import render
 from ..validation import reject_string
 from .base import Detector
+from .secrets.patterns import KNOWN_PATTERNS
+
+_URL_CREDENTIALS = re.compile(
+    next(p for p in KNOWN_PATTERNS if p["kind"] == "url_credentials")["regex"]
+)
 
 
 def _names(label: str, value: Iterable[str]) -> Iterable[str]:
@@ -34,7 +40,7 @@ class ScanEngine:
         findings: List[Finding] = []
         for detector in detectors:
             findings.extend(detector.detect(text))
-        return _drop_url_emails(tuple(sorted(findings, key=sort_key)))
+        return _drop_url_emails(text, tuple(sorted(findings, key=sort_key)))
 
     def _scan_one(self, text: str) -> ScanReport:
         self._check(text)
@@ -98,18 +104,26 @@ class ScanEngine:
         return render(text, chosen, mode, placeholder, mask_char)
 
 
-def _drop_url_emails(ordered: Tuple[Finding, ...]) -> Tuple[Finding, ...]:
-    """Drop email findings overlapping a url_credentials span: in
+def _drop_url_emails(
+    text: str, ordered: Tuple[Finding, ...]
+) -> Tuple[Finding, ...]:
+    """Drop email findings overlapping URL credentials: in
     "https://user:pass@host.tld" the "pass@host.tld" part is a password
-    and a host, not an address. ordered is sorted by start; one sweep."""
+    and a host, not an address. The credentials are found in the text
+    itself, so the result does not depend on whether the secrets category
+    or the url_credentials kind is selected; url_credentials findings
+    from other detectors count too. One sweep over sorted spans."""
+    if not any(f.kind == "email" for f in ordered):
+        return ordered
+    spans = [(f.start, f.end) for f in ordered if f.kind == "url_credentials"]
+    if "://" in text:
+        spans.extend(m.span("v") for m in _URL_CREDENTIALS.finditer(text))
     urls: List[List[int]] = []
-    for f in ordered:
-        if f.kind != "url_credentials":
-            continue
-        if urls and f.start <= urls[-1][1]:
-            urls[-1][1] = max(urls[-1][1], f.end)
+    for start, end in sorted(spans):
+        if urls and start <= urls[-1][1]:
+            urls[-1][1] = max(urls[-1][1], end)
         else:
-            urls.append([f.start, f.end])
+            urls.append([start, end])
     if not urls:
         return ordered
     kept: List[Finding] = []

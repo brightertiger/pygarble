@@ -33,12 +33,20 @@ _BUILTIN_KINDS = {
 
 class _Selected:
     def __init__(
-        self, detector: Detector, kinds: FrozenSet[str], external: bool
+        self,
+        detector: Detector,
+        kinds: FrozenSet[str],
+        external: bool,
+        declared: Optional[FrozenSet[str]] = None,
     ) -> None:
         self.category = detector.category
         self.detector = detector
         self.kinds = kinds
-        self.declared_kinds = frozenset(getattr(detector, "kinds", kinds))
+        self.declared_kinds = (
+            frozenset(getattr(detector, "kinds", kinds))
+            if declared is None
+            else declared
+        )
         self.external = external
 
     def detect(self, text: str) -> Tuple[Finding, ...]:
@@ -115,20 +123,29 @@ class Scanner(ScanEngine):
         options = dict(backend_options or {})
         if set(options) - set(selected_backends):
             raise ValueError("backend_options must name selected backends")
-        custom = tuple(detectors)
-        for detector in custom:
-            if detector.category not in CATEGORIES or not detector.kinds:
-                raise ValueError("custom detector needs a category and kinds")
-            if isinstance(detector.kinds, str) or any(
-                not isinstance(kind, str) or not kind
-                for kind in detector.kinds
-            ):
+        custom: List[Tuple[ScreeningDetector, FrozenSet[str]]] = []
+        for detector in detectors:
+            # kinds may be any iterable of names (a set, list, tuple or
+            # generator); it is read once here.
+            declared = detector.kinds
+            if isinstance(declared, str):
                 raise ValueError("custom detector kinds must be names")
+            try:
+                names = tuple(declared) if declared else ()
+            except TypeError:
+                raise ValueError(
+                    "custom detector kinds must be names"
+                ) from None
+            if detector.category not in CATEGORIES or not names:
+                raise ValueError("custom detector needs a category and kinds")
+            if any(not isinstance(kind, str) or not kind for kind in names):
+                raise ValueError("custom detector kinds must be names")
+            custom.append((detector, frozenset(names)))
         known = frozenset().union(*_BUILTIN_KINDS.values())
         for name in selected_backends:
             known |= BACKENDS[name].kinds
-        for detector in custom:
-            known |= frozenset(detector.kinds)
+        for _, declared_kinds in custom:
+            known |= declared_kinds
         wanted = known if kinds is None else frozenset(_names("kinds", kinds))
         excluded = frozenset(_names("exclude_kinds", exclude_kinds))
         if (wanted | excluded) - known:
@@ -174,12 +191,14 @@ class Scanner(ScanEngine):
                 live = selected & backend.kinds
                 if live:
                     self._detectors.append(_Selected(backend, live, True))
-        for detector in custom:
+        for detector, declared_kinds in custom:
             if detector.category not in self.categories:
                 raise ValueError("custom detector category is not selected")
-            live = selected & detector.kinds
+            live = selected & declared_kinds
             if live:
-                self._detectors.append(_Selected(detector, live, True))
+                self._detectors.append(
+                    _Selected(detector, live, True, declared_kinds)
+                )
         if not self._detectors:
             raise ValueError("nothing to scan for")
 
@@ -201,7 +220,9 @@ class Scanner(ScanEngine):
                     current.reason,
                 ):
                     best[key] = finding
-        return _drop_url_emails(tuple(sorted(best.values(), key=sort_key)))
+        return _drop_url_emails(
+            text, tuple(sorted(best.values(), key=sort_key))
+        )
 
 
 def scan(text: str, **kwargs: Any) -> ScanReport:
