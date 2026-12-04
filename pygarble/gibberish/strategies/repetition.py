@@ -12,14 +12,21 @@ from ...validation import parameter_value
 from .base import BaseStrategy
 from .pattern_matching import without_expressive
 
-# Structured tokens whose repeated groups are format, not garble: MAC
-# addresses, timecodes, clock times and IPv6 addresses are hex groups
-# joined by ":" ("ff:ff:ff:ff:ff:ff", "00:00:00:00"), or a MAC joined by
-# "-". They are blanked before the repetition checks.
+# Structured tokens whose repeated groups are format, not garble: a MAC
+# address is six groups of two hex digits joined by ":" or "-"; clock
+# times, timecodes and IPv6 addresses are three to eight groups of one to
+# four hex digits joined by ":" ("00:00:00:00"). They are blanked before
+# the repetition checks; a longer chain ("ab:ab:ab:..." x 14) is not.
 _STRUCTURED = re.compile(
-    r"(?<![\w:\-])(?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4}){2,}"
+    r"(?<![\w:\-])(?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4}){2,7}"
     r"|[0-9a-f]{2}(?:-[0-9a-f]{2}){5})(?![\w:\-])"
 )
+# Short digit repetition is ordinary ("Scores: 1, 1, 1, 2", "| 0 | 0 |"),
+# but a long loop of a digit-only unit is degenerate output: ten or more
+# repeats of a unit with a separator ("0 0 0 ...", "1, 1, 1, ..."), or
+# twenty or more without one ("1111..."), so that IDs and round amounts
+# up to nineteen digits stay clean.
+_DIGIT_LOOP = re.compile(r"(\d{1,3}[^\w\n]{1,2})\1{9,}|(\d{1,3})\2{19,}")
 
 
 class RepetitionStrategy(BaseStrategy):
@@ -126,6 +133,11 @@ class RepetitionStrategy(BaseStrategy):
         if trigram_matches:
             max_len = max(len(m.group(0)) for m in trigram_matches)
             score = max(score, min(1.0, max_len / 15.0))
+
+        # Digit-only units count again once the loop is long
+        loops = [len(m.group(0)) for m in _DIGIT_LOOP.finditer(text_lower)]
+        if loops:
+            score = max(score, min(1.0, max(loops) / 15.0))
 
         return score
 

@@ -120,5 +120,12 @@ def test_numbers_tables_and_structured_tokens_are_not_llm_loops():
         "the the the the the the the the",
         "abcabcabcabcabcabc",
         "The cat sat on the mat. " * 5,
+        # Long digit loops are degenerate output again.
+        "The answer is " + "1, " * 300,
+        "0 " * 500,
+        "42 " * 200,
+        "0." * 200,
+        "1" * 25,
+        "12 " * 11,
     ]:
         assert detector.predict(text) is True, text

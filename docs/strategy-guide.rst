@@ -278,10 +278,12 @@ Keyboard adjacency supports QWERTY, AZERTY, and QWERTZ with digit-row neighbors.
 It checks straight rows and substantially covered adjacent-key paths. A walk
 from one digit to another does not count, so IDs such as ``IMG20231204`` stay
 clean. It does not detect every possible keyboard walk. Repetition detects
-character, word, and bounded phrase repetition of units that contain a letter;
-digit tables, MAC addresses and timecodes are not repetition, and neither is a
-held letter in an English word (``sooooo``). Other intentional repetition can
-still be flagged.
+character, word, and bounded phrase repetition of units that contain a letter.
+Short digit repeats (``Scores: 1, 1, 1, 2``), MAC addresses, timecodes and
+IPv6-like groups are not repetition, and neither is a held letter in an
+English word (``sooooo``). A digit-only unit counts again from ten repeats
+with a separator (``0 0 0 ...``) or twenty without (``1111...``). Other
+intentional repetition can still be flagged.
 
 .. code-block:: python
 
