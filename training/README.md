@@ -1,62 +1,72 @@
 # Training the neural gibberish model
 
-This directory builds the optional neural detector of pygarble: a 6-layer
-MiniLM classifier (`microsoft/Multilingual-MiniLM-L12-H384`, MIT, first 6
-layers, the XLM-R SentencePiece tokenizer with its vocabulary pruned),
-exported to ONNX and quantised to int8. The output is a bundle directory as
-defined in the shared contract (`model.onnx`, `tokenizer.json`,
+This directory builds the optional neural detector of pygarble: a
+multilingual 6-layer MiniLM classifier (`microsoft/Multilingual-MiniLM-L12-H384`,
+MIT; the XLM-R SentencePiece tokenizer with its vocabulary pruned), exported
+to ONNX and quantised to int8. The output is a bundle directory as defined
+in the shared contract (`model.onnx`, `tokenizer.json`,
 `pygarble_neural.json`), which is also the layout of the Hugging Face repo
 `brightertiger/pygarble-minilm`.
 
-Nothing here is part of the pygarble package. Plain PyTorch and
-transformers; the pins are in `requirements.txt`.
+Nothing here is part of the pygarble package and nothing in `pygarble/`
+imports it: `training/pyproject.toml` is marked `Private :: Do Not Upload`.
+Training follows repostal's recipe: the Lightning Trainer driven by a YAML
+config, bf16-mixed, ModelCheckpoint on the validation F1, two stages.
+
+## The two stages
+
+1. `configs/minilm12.yaml`: the full 12-layer MiniLM on the training data.
+2. `configs/minilm6_distil.yaml`: its first 6 layers, initialised from stage
+   1's `hf_best`, distilled from stage 1's `hf_best` (frozen teacher on the
+   same input ids; loss `0.5 * KL(T=2) * T^2 + 0.5 * cross-entropy`). This is
+   the model that is pruned, exported and bundled.
+
+`configs/smoke12.yaml` and `configs/smoke6_distil.yaml` are the same two
+stages on tiny data (`data.cap_scale`, a few hundred steps): every stage and
+gate runs, quality does not matter, and the log gives steps per second.
 
 ## Running
 
-Smoke run on a laptop (CPU or Apple MPS, tiny data caps, 2 layers, 300
-steps; every stage and gate runs, quality does not matter):
-
-```
-cd training
-PYTHON=python3 bash scripts/run_all.sh configs/smoke.yaml
-```
-
-The smoke config points `benchmark_dir` at `tests/fixtures/benchmark`, a
-three-row fake with the layout of the real benchmark directory, so it never
-touches the real test sets.
-
-Full run on a rented single-GPU Ubuntu box with CUDA (RTX 3090 or 4090),
-over ssh, no credentials needed:
+On a single-GPU Ubuntu box with CUDA (an RTX 3090 here), over ssh, no
+credentials needed:
 
 ```
 git clone -b feature/neural-training https://github.com/brightertiger/pygarble.git
 bash pygarble/training/scripts/bootstrap.sh
 # copy the benchmark files to pygarble/training/data/benchmark/ (see below)
-cd pygarble/training && tmux new -d -s train 'bash scripts/run_all.sh configs/minilm6.yaml'
-tail -f runs/minilm6/run.log
+cd pygarble/training
+tmux new -d -s train 'bash scripts/run_all.sh configs/minilm6_distil.yaml'
+tail -f runs/minilm6_distil/run.log
 ```
 
-`bootstrap.sh` installs python3-venv, tmux and git if missing, creates
-`training/.venv` from `requirements.txt`, runs the tests and prints the GPU.
-`run_all.sh` runs, in order: build data, train, calibrate, prune, export,
-bundle, evaluate. It logs to `runs/<name>/run.log` and writes
-`runs/<name>/DONE` or `runs/<name>/FAILED` as its last act. Rerunning it
-skips finished stages, does not stream a finished data source again and
-resumes training from `runs/<name>/state.pt` (saved at every evaluation).
-Downloads are anonymous (`HF_HUB_DISABLE_IMPLICIT_TOKEN=1`, any `HF_TOKEN`
-unset) and every cache lives under the clone (`training/.hf`,
-`training/data`, `training/runs`; all ignored by git).
+`bootstrap.sh` reuses `/workspace/venv` when the box has one (else it
+creates `training/.venv` from the pinned `requirements.txt`), runs the tests
+and prints the GPU. `run_all.sh CONFIG` takes the stage 2 config (its
+`stage1` key names stage 1) and runs, in order: build data, train stage 1,
+train stage 2, calibrate, prune, export, bundle, evaluate. It logs to
+`runs/<name>/run.log` and writes `runs/<name>/DONE` or `runs/<name>/FAILED`
+as its last act. Rerunning it skips finished stages, does not stream a
+finished data source again and resumes training from
+`runs/<stage>/ckpt/last.ckpt`. Downloads are anonymous
+(`HF_HUB_DISABLE_IMPLICIT_TOKEN=1`, any `HF_TOKEN` unset). The smoke run is
+the same command with `configs/smoke6_distil.yaml`; it reads the fake
+benchmark directory `tests/fixtures/benchmark`, never the real sets.
 
-Outputs in `runs/<name>/`: `best/` (best checkpoint by validation F1, with
-`temperature.json`), `pruned/` (with `prune.json`), `onnx/` (`model.onnx`
-f32 and `model.int8.onnx`), `bundle/` (the deliverable), `bundle_gate.json`,
-`report.json`, `train_log.jsonl`.
+Outputs of a stage in `runs/<name>/`: `ckpt/` (`last.ckpt` and the best on
+`val_f1`), `logs/` (CSV metrics), `hf/` (final model), `hf_best/` (best
+model, `tokenizer.json`, `val.json` with its validation numbers),
+`shares.json` (real and generated shares of the positives seen),
+`train.done`. The pipeline run adds `hf_best/temperature.json`, `pruned/`
+(with `prune.json`), `onnx/` (`model.onnx` f32, `model.int8.onnx`),
+`bundle/` (the deliverable), `bundle_gate.json` and `report.json`.
 
-Single stages: `python -m pygarble_training.<stage> CONFIG` with stage one
-of `build_data` (needs `--exclude-texts FILE...`), `train` (`--resume`,
-`--calibrate`), `prune`, `export`, `bundle`, `evaluate`
-(`--benchmark-dir DIR`). `python -m pygarble_training.reference BUNDLE TEXT`
-scores texts with the reference scorer of the contract.
+Single stages: `python -m pygarble_training.<module> CONFIG` with module
+`build_data` (needs `--exclude-texts FILE...`), `train` (`--resume last`,
+`--init-from HF_DIR`, `--set key=value`), `calibrate`, `prune`, `export`,
+`bundle`, `evaluate` (`--benchmark-dir DIR`).
+`python -m pygarble_training.reference BUNDLE TEXT` scores texts with the
+reference scorer of the contract. Configs may `inherit:` another config and
+override parts of it.
 
 ## Label policy
 
@@ -98,70 +108,99 @@ and URL alphabets).
 
 ## Data
 
-Clean text comes from public corpora streamed on the box (never committed);
-positives are generated on the fly from a seed. Every source, its licence,
-role and row counts go to `data/<dir>/manifest.json`, with the final mix by
-role, the English share and the languages. Each source was checked by
-streaming a sample on 2026-12-04.
+Clean text comes from public corpora streamed on the box (never committed).
+Positives are real gibberish from public corpora (below) mixed with
+generated gibberish (on the fly, from a seed). Every source, its licence,
+roles, languages and row counts go to `data/<dir>/manifest.json`, with the
+mix by role, the share of each core language and the long tail. Each source
+streams under a wall-clock limit (`data.source_limit_s`); at the limit its
+rows so far are kept and it is marked `timed_out`. A source that fails is
+left out and listed under `failed`.
 
-| source | licence | role | rows (full config cap) |
+Core languages (first-class in training and evaluation): en es fr de pt it
+nl ru uk pl tr ar fa he hi bn ta ur zh ja ko th vi id. The caps in
+`configs/minilm12.yaml` aim at English about 35 percent of clean rows, the
+other core languages about 55 percent and a long tail about 10 percent.
+Romanised text of non-Latin languages (Hinglish, Roman Urdu, Banglish,
+Tanglish, Arabizi, pinyin, transliterated Russian) is clean, tagged
+`<lang>-Latn` and reported as its own group.
+
+### Clean sources
+
+| source | licence | languages | roles |
 |---|---|---|---|
-| google/civil_comments | CC0-1.0 | informal | 1,750,000 |
-| fancyzhx/amazon_polarity (titles and reviews) | Apache-2.0 | informal | 1,300,000 |
-| google-research-datasets/go_emotions (Reddit) | Apache-2.0 | informal | 60,000 (about 58k exist) |
-| ucberkeley-dlab/measuring-hate-speech | CC-BY-4.0 | informal | 50,000 (about 40k unique) |
-| Hate-speech-CNERG/hatexplain (parquet conversion) | CC-BY-4.0 | informal | 20,000 (about 20k) |
-| TimKoornstra/financial-tweets-sentiment | MIT | informal | 40,000 |
-| ucsbnlp/tweet_qa (tweets; questions, answers) | CC-BY-SA-4.0 | informal, short | 15,000 + 30,000 |
-| HuggingFaceFW/fineweb-edu sample-10BT (paragraphs) | ODC-By-1.0 | prose | 1,300,000 |
-| wikimedia/wikipedia 20231101.en (paragraphs; titles) | CC-BY-SA-3.0 / GFDL | prose, hardneg | 500,000 + 100,000 |
-| sentence-transformers/gooaq (questions) | Apache-2.0 (upstream allenai/gooaq) | short | 900,000 |
-| rajpurkar/squad (questions, answers) | CC-BY-SA-4.0 | short | 200,000 (about 175k) |
-| sentence-transformers/natural-questions (queries) | CC-BY-SA-3.0 (upstream) | short | 100,000 |
-| clinc/clinc_oos plus | CC-BY-3.0 | short | 25,000 |
-| PolyAI/banking77 | CC-BY-4.0 | short | 15,000 |
-| databricks/databricks-dolly-15k | CC-BY-SA-3.0 | short | 30,000 |
-| OpenAssistant/oasst1 | Apache-2.0 | short, prose, multilingual | 30,000 + 20,000 + 40,000 |
-| mteb/amazon_massive_intent (MASSIVE, 51 locales) | CC-BY-4.0 (upstream) | multilingual, short | 320,000 + 17,000, at most 6,500 per locale |
-| wikimedia/wikipedia 20231101, 28 languages (paragraphs; titles) | CC-BY-SA-3.0 / GFDL | multilingual, hardneg | 35,000 + 8,000 each |
-| GeoNames cities500 (names, ASCII and alternate names) | CC-BY-4.0 | hardneg | 300,000 |
-| sahil2801/CodeAlpaca-20k (code lines) | CC-BY-4.0 | hardneg | 60,000 |
-| bigcode/self-oss-instruct-sc2-exec-filter-50k (code lines) | ODC-By-1.0 | hardneg | 150,000 |
-| generated hard negatives (`generators.hard_negative`) | this repository | hardneg | 500,000 |
+| google/civil_comments | CC0-1.0 | en | informal |
+| fancyzhx/amazon_polarity | Apache-2.0 | en | informal |
+| go_emotions, measuring-hate-speech, hatexplain, financial tweets | Apache-2.0 / CC-BY-4.0 / MIT | en | informal |
+| ucsbnlp/tweet_qa | CC-BY-SA-4.0 | en | informal, short |
+| HuggingFaceFW/fineweb-edu | ODC-By-1.0 | en | prose |
+| gooaq, squad, natural-questions, clinc_oos, banking77, dolly | Apache-2.0 / CC-BY(-SA) | en | short |
+| OpenAssistant/oasst1 | Apache-2.0 | many | short, prose, multilingual |
+| MASSIVE (mteb/amazon_massive_intent) | CC-BY-4.0 | 51 locales | multilingual, short |
+| wikimedia/wikipedia 20231101 (paragraphs; titles) | CC-BY-SA-3.0 / GFDL | en + 28 | prose / multilingual, hardneg |
+| CohereForAI aya (`aya`) | Apache-2.0 | 65 | multilingual, short, prose |
+| MKQA (`mkqa`) | CC-BY-3.0 | 26 | multilingual, short |
+| multilingual tweets (`tweets_ml`) | CC-BY-3.0 | 8 | informal, multilingual |
+| Tatoeba (`tatoeba`, `tatoeba_pinyin`, `translit_ru`) | CC-BY-2.0-FR | 31; zh-Latn; ru-Latn (rule romanisation) | short, multilingual |
+| Hinglish (`hinglish_dog`), Tanglish (`tanglish`) | CC-BY-SA-3.0 / CC-BY-4.0 | hi-Latn, ta-Latn | multilingual, informal |
+| Dakshina (`dakshina_*`, 12 languages) | CC-BY-SA-4.0 | native and romanised | multilingual |
+| FineWeb-2 romanised (`fineweb2_*_latn`) | ODC-By-1.0 | hi ur bn ar ta te mr -Latn | multilingual |
+| GeoNames cities500 | CC-BY-4.0 | many | hardneg |
+| CodeAlpaca-20k, self-oss-instruct (code lines) | CC-BY-4.0 / ODC-By-1.0 | code | hardneg |
+| generated hard negatives (`generators.hard_negative`) | this repository | en | hardneg |
 
-Wikipedia languages besides English: ar bn de el es fa fi fr he hi hu id it
-ja ko nl pl pt ru sv sw ta th tr uk ur vi zh (Arabic, Bengali, Greek, Hebrew,
-Hindi, Japanese, Korean, Persian, Russian, Tamil, Thai, Ukrainian, Urdu and
-Chinese are non-Latin scripts).
+The FineWeb-2 romanised sets are real web text and include some adult
+content; for a gibberish label it is clean text like any other. The ids,
+caps and measured sizes of the multilingual and romanised sources are in
+`sources.py`. Skipped on licence grounds: tweet_eval, sentiment140,
+dair-ai/emotion, tweetner7, trivia_qa, daily_dialog, MS MARCO, and the
+non-commercial or unlicensed Arabizi, Banglish and Hinglish sets.
 
-Planned mix, by share of about 9 million unique clean rows: informal English
-33 %, English prose 20 %, short answers, queries and utterances 15 %, other
-languages 15 %, hard negatives 16 %; English is about three quarters. Tweets
-with a clear licence are scarce (tweet_eval, sentiment140 and the tweet NER
-sets have no or a non-commercial licence and are not used), so tweet form
-comes from the tweet sets above plus the tweet-dressing augmentation applied
-to informal text. The manifest records the real mix after deduplication.
+### Real gibberish (`real_sources.py`)
 
-Skipped on licence grounds: cardiffnlp/tweet_eval and super_tweeteval
-(unknown), stanfordnlp/sentiment140 (none), dair-ai/emotion (other),
-tner/tweetner7 (other), mandarjoshi/trivia_qa (unknown), daily_dialog
-(non-commercial), MS MARCO (non-commercial). webis/tldr-17 (Reddit,
-CC-BY-4.0) is a loading script without a parquet conversion and is not used.
+| id | licence | languages | use |
+|---|---|---|---|
+| `icdar2019` ICDAR 2019 post-OCR, CC BY / CC BY-SA / CC0 subcorpora | as listed | de fr la nl pl | train: pairs |
+| `pleias_ocr` PleIAs/Post-OCR-Correction | CC0-1.0 | en fr de it | train: pairs |
+| `dga` harpomaxx/dga-detection (random-character families; benign domains as clean) | CC-BY-2.0 | - | train: positives, clean |
+| `pan_wvc11` PAN-WVC-11 vandalism (typed junk only; regular edits as clean) | CC-BY-4.0 | en de es | train: positives, clean |
+| `pan_wvc10` PAN-WVC-10, processed like WVC-11 | CC-BY-4.0 | en | held out |
+| `pdfbench` tssandor/pdf-text-quality-bench | MIT / per row | 12 | held out |
+| `ftfy_wild` ftfy in-the-wild mojibake | Apache-2.0 | - | held out (scores only) |
+
+Aligned OCR pairs are labelled by character error rate against the
+reference: under 10 percent clean, over 40 percent gibberish, in between
+never used. PAN-WVC insertions are positives only when no token of three or
+more letters is in that language's vocabulary (every word seen twice in
+the clean en, de and es Wikipedia rows of the build) and they are not a URL,
+markup or a number. Held-out sources go to `data/<dir>/realcheck/` and their
+texts join the exclusion filter of every training row, so no WVC-10 text
+enters training through WVC-11. PAN-WVC-10 is the held-out source closest to
+user-typed junk.
+
+Real positives go to their own store (`data/<dir>/positives`, 10 percent
+held out for validation) and are mixed into the positive half of the
+batches. The target is 30 percent of positives seen, with no source
+upsampled more than 20 times and DGA at most 5 percent of positives seen
+(`train.real`). The real sources are far smaller than that: the true shares,
+computed from `max_steps` and the batch size at the start of training, are
+written to `runs/<name>/shares.json` and into the bundle metadata. The real
+share is never padded by more upsampling.
+
+### Clean augmentations and generated positives
 
 Clean augmentations (label stays 0, applied to half the clean rows): light
-typos, case changes, dropped punctuation, tweet dressing (RT, mentions,
-hashtags, links, emoji), elongation and laughter, a few words run together,
-an embedded identifier or link (only when it stays under 20 percent of the
-tokens), word-span crops of 1 to 30 words, light mojibake of mostly-ASCII
-text, emoji.
+typos, case changes, dropped punctuation, tweet dressing, elongation and
+laughter, a few words run together, an embedded identifier or link (under
+20 percent of the tokens), word-span crops, light mojibake, emoji.
 
-Positive generators (`generators.GIBBERISH`): random letters, random letters
-of other scripts, keyboard mashing, random alphanumerics and symbols,
-heavily scrambled words of clean rows, character noise past readability,
-mojibake of non-Latin clean rows, junk repetition (never laughter or other
-runs people type on purpose), mixed rows with 60 to 95 percent junk tokens,
-and pseudo-words from a character Markov model of clean rows (real words of
-the sample are rejected). Lengths 1 to 60 tokens; casing and spacing vary.
+Generated positives (`generators.GIBBERISH`), per script and language:
+keyboard mashing on native layouts, random characters with each language's
+own frequencies, random CJK characters, random letters, random
+alphanumerics and symbols, scrambled words, character noise, character
+Markov text, mojibake of each script, junk repetition (never laughter) and
+mixed rows with at least 60 percent junk tokens. Text typed on the wrong
+keyboard layout is "neither" and never emitted.
 
 ### Benchmark hygiene
 
@@ -173,45 +212,63 @@ requires them under `benchmark_dir` (`data/benchmark/` in the real config,
 laid out as `paper/scripts/benchmark/data.py` expects:
 `kaggle-gibberish/Gibberish.xls`, `hf-sowmya15/{train,validation,test}.csv`)
 and stops if the directory is missing or empty. Every file there is passed to
-`build_data --exclude-texts`: a clean row whose normalised text (NFKC,
-casefold, whitespace collapsed) equals a benchmark text is dropped, a source
-with more than 5 such rows is dropped whole, and the counts go to the
-manifest. The texts under `tests/` and `conformance/` of this repository are
+`build_data --exclude-texts`: a row (clean or real, of any source) whose
+normalised text (NFKC, casefold, whitespace collapsed) equals a benchmark
+text is dropped, and a source with more than 5 distinctive matches (a
+normalised text of at least 25 characters and 4 words;
+`data.match_min_chars`, `data.match_min_words`) is dropped whole; the
+counts go to the manifest. Counting every match instead (both settings 0)
+dropped 25 of 56 sources on the first full build, almost all for matches
+like a one-word Wikipedia title, a short answer or a domain name, which
+say nothing about a source containing the benchmark. The texts under `tests/` and `conformance/` of this repository are
 not training data either. `evaluate --benchmark-dir` is for the lead, once,
 on the final bundle.
 
 ## Training, gates and evaluation
 
-Batches of 256 are half clean, half gibberish, padded to the longest row and
-bucketed by length; texts are cropped to the first 126 pieces. AdamW, lr
-1e-4, 1,000 warmup steps, linear decay, 40,000 steps, bf16 autocast, gradient
-clip 1.0, evaluation every 2,000 steps on a fixed validation set (20,000
-rows: held-out clean rows with at least 60 per language where available, and
-gibberish generated from held-out rows with a fixed seed); the checkpoint
-with the best validation F1 is kept. One temperature is then fitted on the
-validation logits (NLL).
+Batches of 256 are half clean, half positives, padded to the longest row
+and bucketed by length; texts are cropped to the first 126 pieces. The
+batch stream is an IterableDataset that yields whole batches (DataLoader
+`batch_size=None`) and resumes from the step. AdamW (no decay on biases and
+norms), lr 1e-4, linear warm-up and decay, bf16-mixed, gradient clip 1.0,
+validation every 2,000 steps on a fixed set of 20,000 rows: held-out clean
+rows with at least 120 per core language and romanised group, held-out real
+positives and positives generated from held-out rows with a fixed seed.
+ModelCheckpoint keeps the best `val_f1` (val loss, precision, recall and
+FPR are logged too). Step counts come from the smoke run's measured speed
+on an RTX 3090 (about 4.8 steps per second for both stages): stage 1 14,000
+steps (about 50 minutes), stage 2 8,500 steps (about 30 minutes). After
+stage 2 one temperature is fitted on the validation logits (NLL).
 
 Gates (each stops the run with `FAILED`):
 
 - prune: the pruned model makes the same decision as the unpruned one on at
-  least 99.9 % of the validation rows. Kept pieces: every piece seen in 2M
-  training rows and 500k rows of the training stream, the 20,000 most likely
-  pieces, every single-character piece, byte-fallback pieces and specials.
+  least 99.9 % of the validation rows and on at least 99.5 % of the rows of
+  every core language; otherwise the next, larger `prune.tops` is tried
+  (20k, 40k, 80k, then the whole vocabulary). Kept pieces: every piece seen
+  in 2M training rows, 500k rows of the training stream and every real
+  positive, the `top` most likely pieces, single characters, byte fallback
+  and specials.
 - bundle: `reference.py` on the int8 bundle and the pruned PyTorch model
-  agree on at least 99 % of 5,000 validation decisions; otherwise no bundle
-  is written and both ONNX files stay in `runs/<name>/onnx/`.
+  agree on at least 99 % of 5,000 validation decisions.
 
 `evaluate` scores through `reference.py`, one thread, one text per call, and
 writes `runs/<name>/report.json`: validation precision, recall, FPR and F1
-overall, per role, per generator and per augmentation, FPR per language,
-the `expectations.jsonl` pass rate with the failing rows, ms per text, file
-sizes, and the pruning and int8 agreement. `expectations.jsonl` holds
-hand-written behaviour rows for every bullet of the label policy; it is never
-training data.
+overall, per core language and romanised group, per role, per generator and
+real source, per augmentation; both models' validation numbers; the
+held-out real checks (PAN-WVC-10 recall on junk and FPR on regular edits,
+pdf-text-quality-bench precision, recall and FPR, the ftfy score
+distribution); the `expectations.jsonl` pass rate (overall and per
+language) with the failing rows; ms per text; file sizes; pruning and int8
+agreement; the shares of real positives. `evaluate --benchmark-dir DIR`
+adds benchmark A's capture rate and B's precision, recall and FPR overall
+and per language (loaders mirror `paper/scripts/benchmark/data.py`, keeping
+every language of B).
 
 ## Tests
 
 `python -m pytest tests` (torch-free): generators are deterministic for a
-seed and respect the policy shapes; the window and scoring logic of
-`reference.py`; benchmark exclusion and the `--benchmark-dir` report on the
-fake directory.
+seed and respect the policy; the window and scoring logic of
+`reference.py`; the CER rule of the real sources; the real-positive share
+caps; benchmark exclusion and the `--benchmark-dir` report on the fake
+directory.

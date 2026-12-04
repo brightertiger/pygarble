@@ -11,7 +11,7 @@ data:
   holdout_rows: 60000            # clean rows held out for validation
   holdout_min_per_lang: 300      # per (role, language)
   valid_rows: 20000              # half clean, half positives
-  valid_min_per_lang: 200        # clean rows per core language
+  valid_min_per_lang: 120        # clean rows per core language and romanised group
   valid_real_rows: 1500          # held-out real positives in valid
   real_valid_share: 0.1          # of each real source's positives
   real_raw_dir: data/raw_real    # real-gibberish downloads (cached)
