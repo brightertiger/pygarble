@@ -55,20 +55,20 @@ screening = [
 dev = [
     "pytest>=6.0",
     "pytest-cov>=2.0",
-    "black==24.8.0",
+    "black==26.10.1",
     # Majors match CI lint (3.12); isort 9 needs Python 3.10+.
     "flake8>=7,<8",
     "isort>=9,<10; python_version >= '3.10'",
     "isort>=5.13,<6; python_version < '3.10'",
     "pre-commit>=2.0",
-    "mypy==1.11.2",
+    "mypy==2.4.1",
     "build>=1.0",
     "twine>=4.0",
 ]
 docs = [
     "sphinx>=4.0",
     # The docs are built on 3.12 (docs.yml); the theme needs Python 3.10+.
-    "sphinx-immaterial==0.13.9; python_version >= '3.10'",
+    "sphinx-immaterial==0.13.12; python_version >= '3.10'",
 ]
 
 [project.urls]
