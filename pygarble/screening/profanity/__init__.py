@@ -17,7 +17,13 @@ from typing import (
 from ...findings import Finding, sort_key
 from ...validation import reject_string
 from .normalize import TOKEN_RE, collapse_runs, has_long_run, normalize_token
-from .wordlist import EMBEDDED, PHRASES, PROFANITY_MILD, PROFANITY_STRONG
+from .wordlist import (
+    EMBEDDED,
+    NAME_AMBIGUOUS,
+    PHRASES,
+    PROFANITY_MILD,
+    PROFANITY_STRONG,
+)
 
 CATEGORY = "profanity"
 KIND = "profanity"
@@ -30,6 +36,10 @@ _WILD_TOKEN = re.compile(r"^[\w*#@$!]+$")
 _GAP = re.compile(r"^[ .\-]{1,3}$")
 _POSSESSIVE = re.compile(r"['’][sS]$")
 _SPACED_FILLERS = frozenset({"a", "i"})  # one-letter words before a run
+_NAME_AMBIGUOUS = frozenset(NAME_AMBIGUOUS)
+_NAME_CONFIDENCE = 0.4  # below the scanner's default min_confidence
+_NAME_GAP = re.compile(r"^\s+$")
+_INITIAL_GAP = re.compile(r"^\.\s+$")  # "Philip K. Dick"
 _PHRASE_MAX = max(len(p) for p in PHRASES)
 _PHRASE_SET = frozenset(PHRASES)
 # First words of the phrases of each length: a window can be a phrase only
@@ -83,6 +93,27 @@ def _masked_candidates(masked: str) -> Tuple[Tuple[str, ...], bool]:
         return ((), False)
     clean = any(_fits(masked, word) for word in _clean_words(len(masked)))
     return (strong, clean)
+
+
+def _in_name_context(text: str, tokens: Sequence[Token], index: int) -> bool:
+    """A Capitalised token right next to another Capitalised token."""
+    raw = tokens[index][2]
+    if not (raw[:1].isupper() and raw[1:].islower()):
+        return False
+    if index > 0:
+        before = tokens[index - 1]
+        gap = text[before[1] : tokens[index][0]]
+        if before[2][:1].isupper() and (
+            _NAME_GAP.match(gap)
+            or (len(before[2]) == 1 and _INITIAL_GAP.match(gap))
+        ):
+            return True
+    if index + 1 < len(tokens):
+        after = tokens[index + 1]
+        gap = text[tokens[index][1] : after[0]]
+        if after[2][:1].isupper() and _NAME_GAP.match(gap):
+            return True
+    return False
 
 
 def _forms(group: str) -> Tuple[int, str, str]:
@@ -319,6 +350,13 @@ class ProfanityDetector:
                 verdict = cache[token[2]]
             else:
                 verdict = cache[token[2]] = self._single(token)
+            if (
+                verdict is not None
+                and token[3] in _NAME_AMBIGUOUS
+                and verdict[1] in TIERS
+                and _in_name_context(text, tokens, index)
+            ):
+                verdict = (min(verdict[0], _NAME_CONFIDENCE), "name_context")
             if verdict is not None:
                 out.append(
                     Finding(
