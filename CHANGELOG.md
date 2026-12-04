@@ -44,12 +44,13 @@ redaction) are removed. Users who need them should pin `pygarble<0.12`.
   It is in no profile; the statistical strategies and profiles remain
   English. The base package still imports no third-party module.
 - `ngram_classifier` strategy (`Strategy.NGRAM_CLASSIFIER`): a multilingual
-  (TODO-LANGUAGES) linear classifier over hashed character 1- to 5-grams,
-  pure standard library, with its weight table shipped in `pygarble/data/`
-  and listed by hash under `external` in the data manifest. `model` (or
-  `--model` on the CLI) loads another table from a directory. It is in no
-  profile. Until the trained table is added, the default `model` raises an
-  error saying the table is not bundled yet.
+  (the neural strategy's 24 core languages) linear classifier over hashed
+  character 1- to 5-grams, pure standard library, about 0.1 ms per text.
+  Its 4.2 MB weight table (linear v3) ships in `pygarble/data/` and is listed
+  by hash under `external` in the data manifest; the wheel grows by about
+  2.4 MB. `model` (or `--model` on the CLI) loads another table from a
+  directory. It is in no profile. Survey Junk capture 0.929; English Tweets
+  vs. Random Strings precision 0.983, recall 0.978, FPR 0.011.
 - `pygarble --help` describes the gibberish commands and ends with three
   copy-paste examples.
 - The word table gains curated chat abbreviations and common tech tokens

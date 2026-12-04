@@ -336,9 +336,10 @@ N-gram classifier strategy
 
 ``Strategy.NGRAM_CLASSIFIER`` (``"ngram_classifier"``) is a linear
 classifier over hashed character 1- to 5-grams, trained in the NB-SVM style.
-It is multilingual (TODO-LANGUAGES) and needs no dependencies: scoring is
-pure standard library, and its weight table ships inside the package. It is
-in no profile; use it on its own, as a member of
+It is multilingual, trained on the same 24 core languages as the neural
+strategy below, and needs no dependencies: scoring is pure standard library,
+and its weight table ships inside the package. It is in no profile and not
+in the golden corpus; use it on its own, as a member of
 ``EnsembleDetector(strategies=[...])``, or with
 ``--strategy ngram_classifier`` on the command line. ``voting="fisher"`` does
 not accept it, because it has no null-score table.
@@ -350,9 +351,41 @@ classifier's calibrated probability of gibberish. The ``model`` setting (or
 ``ngram_classifier.bin`` and ``ngram_classifier.json``; the table is read
 once per process, on first use.
 
-Cost: the table takes about TODO-NUMBER MB in the package and in memory. One
-short text takes about TODO-NUMBER ms, against about TODO-NUMBER ms for
-``markov_chain`` and TODO-NUMBER ms for the default ``english`` profile.
+The shipped table (linear v3) has 4,194,304 buckets of one signed byte each:
+4.2 MB on disk and in memory, about 2.4 MB compressed in the wheel. It was
+fitted on 19.9 million clean rows (Leipzig Corpora news and Wikipedia,
+Wikipedia, FineWeb and FineWeb-2, and the neural strategy's clean text) and
+24.9 million gibberish rows (generated per script and language, plus real
+OCR, malware-domain and vandalism sources). The training code is under
+``training/`` in the repository.
+
+Cost: about 0.1 ms per text in pure Python on one thread (median on the
+validation rows), the same range as ``markov_chain``.
+
+Validation (the 20,000-row set shared with the neural strategy): precision
+0.975, recall 0.962, F1 0.969, false-positive rate 0.024 (neural: F1 0.986,
+FPR 0.013). On held-out news text, the false-positive rate is at most 0.034
+in any core language (Chinese; Japanese 0.013, Thai 0.005) and 0.0023 on
+average.
+
+On the two public datasets of :doc:`benchmarks` (table under the neural
+strategy below; same decision rule, scored once), it captures 0.929 of
+Survey Junk and reaches precision 0.983, recall 0.978 and FPR 0.011 on the
+English Tweets vs. Random Strings rows. Generated, augmented and standalone
+training rows equal to a benchmark text were redrawn, so no training row
+equals a row of either dataset. On that dataset's other languages,
+precision / recall / FPR are 0.996 / 0.962 / 0.003 in German, 0.993 / 0.947
+/ 0.004 in Spanish, 0.957 / 0.968 / 0.035 in French, 0.999 / 0.808 / 0.001
+in Hindi, 0.921 / 0.927 / 0.058 in Chinese and 0.903 / 0.923 / 0.076 in
+Arabic.
+
+Known limits: it lowercases, so a run of all-capital acronyms can be flagged
+(``NASA ESA JAXA ISRO CNSA`` scores 0.56); it is weaker than the neural
+strategy on Chinese and Arabic (FPR 6 and 8 percent above) and on Hindi
+recall (0.81); short single tokens are its weakest clean input (13 percent
+of frequent standalone tokens are flagged); on real garbled PDF and OCR text
+held out of training, precision is 0.98 and recall 0.62; a lone UUID or hash
+is treated as clean.
 
 Optional neural strategy
 ------------------------
@@ -434,6 +467,11 @@ rows and 0.942 without them.
      - 0.907
      - 0.991
      - 0.068
+   * - ``ngram_classifier``
+     - 0.929
+     - 0.983
+     - 0.978
+     - 0.011
    * - ``neural``
      - 0.939
      - 0.992

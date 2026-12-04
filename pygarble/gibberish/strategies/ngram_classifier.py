@@ -34,11 +34,6 @@ _DATA_PACKAGE = "pygarble.data"
 # Text repeats words heavily, so most lookups skip hashing altogether.
 _CACHE = 1 << 16
 
-_NOT_BUNDLED = (
-    "the ngram_classifier table is not bundled with this pygarble yet; "
-    f"pass model= a directory holding {WEIGHTS} and {META}"
-)
-
 
 class _DigitsToZero(Dict[int, int]):
     """str.translate table mapping every character with isdigit() to "0",
@@ -59,16 +54,6 @@ def _resource(name: str) -> Any:
 
         return files(_DATA_PACKAGE).joinpath(name)
     return None
-
-
-def _bundled_present() -> bool:
-    if sys.version_info >= (3, 9):
-        return bool(_resource(WEIGHTS).is_file() and _resource(META).is_file())
-    from importlib.resources import is_resource
-
-    return is_resource(_DATA_PACKAGE, WEIGHTS) and is_resource(
-        _DATA_PACKAGE, META
-    )
 
 
 def _read_bundled(name: str) -> bytes:
@@ -171,8 +156,6 @@ class Table:
 
     @classmethod
     def bundled(cls) -> "Table":
-        if not _bundled_present():
-            raise FileNotFoundError(_NOT_BUNDLED)
         try:
             meta = json.loads(_read_bundled(META).decode("utf-8"))
             return cls(_read_bundled(WEIGHTS), meta)
@@ -247,8 +230,6 @@ def _check_model(model: Any) -> str:
     if not isinstance(model, str) or not model:
         raise ValueError("model must be 'bundled' or a directory path")
     if model == DEFAULT_MODEL:
-        if not _bundled_present():
-            raise FileNotFoundError(_NOT_BUNDLED)
         return model
     path = os.path.abspath(os.path.expanduser(model))
     if not all(

@@ -96,6 +96,24 @@ def test_pickle_round_trip():
     assert clone.predict_proba(texts) == detector.predict_proba(texts)
 
 
-def test_default_table_is_not_bundled_yet():
-    with pytest.raises(FileNotFoundError, match="not bundled"):
-        GarbleDetector(Strategy.NGRAM_CLASSIFIER)
+SHIPPED = [  # (clean, gibberish) per script
+    ("The meeting has been moved to Thursday afternoon.", MASH),
+    (
+        "Встреча перенесена на четверг после обеда.",
+        "фывапр йцукен ячсмить олдж",
+    ),
+    ("कल सुबह हम बाजार जाएंगे।", "कखगघ ङचछज झञटठ डढणत"),
+    ("سنلتقي غدا في المكتب بعد الظهر.", "ضصثق فغعه خحجد شسيب"),
+    ("我们明天下午在办公室见面。", "丂丄丅丆丏丐丑丒丕丗丘丙"),
+    ("내일 오후에 사무실에서 만나요.", "ㅁㄴㅇㄹ ㅎㅗㅓㅏ ㅂㅈㄷㄱ ㅋㅌㅊㅍ"),
+]
+
+
+def test_shipped_table_separates_six_scripts(capsys):
+    detector = GarbleDetector(Strategy.NGRAM_CLASSIFIER)
+    for clean, gibberish in SHIPPED:
+        assert detector.predict([clean, gibberish]) == [False, True]
+        check = ["check", "--strategy", "ngram_classifier", "-t"]
+        assert main(check + [clean]) == 0
+        assert main(check + [gibberish]) == 1
+    capsys.readouterr()

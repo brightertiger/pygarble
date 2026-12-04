@@ -9,6 +9,10 @@
     "words": 49534
   },
   "curation_sha256": "b87297135733caa7189a8994cf7a2870094b00c6e465e46d5692477a8d7c4b43",
+  "external": {
+    "ngram_classifier.bin": "983aec02b3428da627f434c6cf343376859d399bbd3ea11b0323d44165c81a68",
+    "ngram_classifier.json": "723f00a27ced52ff0d80a234e5a68c2dc99ac05bc6726009b3249f8d057ac3c9"
+  },
   "files": {
     "bigrams.json": "b32223d650d57c9a25498f3c44de7ba2a0f892c3c6024abe5dcdb1679db981f9",
     "bigrams.py": "b5cc30a7cac58fdcb78a12b6b59582c455f6b734767e7c5c8c582cae5c8a6f29",
