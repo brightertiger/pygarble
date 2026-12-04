@@ -375,7 +375,7 @@ python -m pip install -e ".[dev]"
 python -m pytest -q
 ```
 
-See the [contributing guide](https://brightertiger.github.io/pygarble/contributing.html) for quality checks, documentation builds, and data regeneration. Please include your Python version, package version, selected profile, and a minimal input when reporting a problem.
+See the [contributing guide](https://brightertiger.github.io/pygarble/contributing.html) for quality checks, documentation builds, and data regeneration. Please include your Python version, package version, selected profile, and a minimal input when reporting a problem. Participation is governed by the [Code of Conduct](https://github.com/brightertiger/pygarble/blob/main/CODE_OF_CONDUCT.md).
 
 ## Open source and publishing
 
