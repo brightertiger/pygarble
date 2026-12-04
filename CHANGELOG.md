@@ -15,6 +15,11 @@ All notable changes to pygarble are documented here. The format follows
   `tools/data_curation.json`.
 - `skip_known_words` setting on `log_likelihood_ratio`; the `english` and
   `english_extended` profiles turn it on.
+- `pygarble.Scanner` (and so `pygarble.scan` and `pygarble.redact`) accepts
+  the keyword-only options `backends`, `backend_options`, `detectors`,
+  `builtin` and `profanity_tiers`, with the same defaults and meaning as on
+  `pygarble.screening.Scanner`. `builtin=False` also drops the gibberish
+  ensemble.
 
 ### Changed
 
@@ -28,6 +33,12 @@ All notable changes to pygarble are documented here. The format follows
   known words and the transliterated letters. Compare old and new decisions
   on your own inputs.
 - `Analysis.model_version` is now `english-v3`.
+- Invalid scanner options now name the offending value and list the valid
+  choices, in the same words for `pygarble.Scanner` and
+  `pygarble.screening.Scanner` (for example
+  `unknown kind: nope; valid: aadhaar, ...` and
+  `unknown backend: nope; valid: phonenumbers, ...`). Exception types are
+  unchanged.
 - `bool(ScanReport)` now equals `flagged`. In 0.11.0 it was always true.
 - `str(Redaction)` returns the redacted text.
 - Unknown profile and strategy names raise an error that lists the valid

@@ -1,9 +1,10 @@
 Standalone screening and optional backends
 ==========================================
 
-``pygarble.screening`` screens secrets, PII and profanity. It does not run
-the gibberish ensemble. It shares the existing finding and redaction types,
-so applications can use either API without translating results.
+``pygarble.screening`` screens secrets, PII and profanity. It is
+``pygarble.Scanner`` without the gibberish category: it never loads the
+gibberish tables. It shares the finding and redaction types, so applications
+can use either API without translating results.
 
 .. code-block:: python
 
@@ -13,11 +14,15 @@ so applications can use either API without translating results.
    assert not scanner.scan("qxzjkwpv bnmqwer zzxqv").flagged
    assert scanner.redact("mail jane@example.com").text == "mail [EMAIL]"
 
-The existing ``from pygarble import Scanner`` and ``pygarble scan`` retain
-their four-category defaults for compatibility. Existing imports of
-``PIIDetector``, ``SecretsDetector`` and ``ProfanityDetector`` remain valid;
-they are also exported from ``pygarble.screening``. Detector implementations
-and collection/redaction logic are shared between the two APIs.
+``from pygarble import Scanner`` and ``pygarble scan`` keep their
+four-category defaults. ``pygarble.Scanner`` accepts every option on this
+page (``backends``, ``backend_options``, ``detectors``, ``builtin`` and
+``profanity_tiers``) with the same defaults, plus the gibberish settings
+``allowlist``, ``profile`` and ``threshold``; ``builtin=False`` also drops
+its gibberish ensemble. Existing imports of ``PIIDetector``,
+``SecretsDetector`` and ``ProfanityDetector`` remain valid; they are also
+exported from ``pygarble.screening``. Option validation, detector
+construction, collection and redaction are shared between the two APIs.
 
 See :doc:`architecture` for source layout and compatibility pointers, and
 :doc:`api` for the scanner, detector and backend signatures. These APIs are

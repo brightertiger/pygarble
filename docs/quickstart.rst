@@ -27,17 +27,17 @@ Findings carry kind, span, confidence and reason, never the matched text.
 Choose an API
 -------------
 
-* ``pygarble.scan``, ``redact`` and ``Scanner`` cover all four categories.
-  Start here. See :doc:`screening`.
-* ``pygarble.screening`` covers secrets, PII and profanity only, with no
-  gibberish check. It is document-oriented and takes optional local
-  backends. Use it when the text legitimately contains non-English words,
-  names or codes. ``pygarble.screening.scan`` and ``pygarble.scan`` differ
-  in the gibberish category. The two ``Scanner`` classes also take
-  different options: ``pygarble.Scanner`` takes ``allowlist``, ``profile``
-  and ``threshold``, and ``pygarble.screening.Scanner`` takes ``backends``,
-  ``backend_options``, ``detectors``, ``builtin`` and ``profanity_tiers``.
-  See :doc:`standalone-screening`.
+* ``pygarble.scan``, ``redact`` and ``Scanner`` cover all four categories,
+  including optional local backends and custom detectors. Start here. See
+  :doc:`screening`.
+* ``pygarble.screening`` is the same scanner without the gibberish
+  category, and it never loads the gibberish tables. It has a
+  document-oriented CLI. Use it when the text legitimately contains
+  non-English words, names or codes. Both ``Scanner`` classes take
+  ``backends``, ``backend_options``, ``detectors``, ``builtin`` and
+  ``profanity_tiers``; only ``pygarble.Scanner`` takes the gibberish
+  settings ``allowlist``, ``profile`` and ``threshold``. See
+  :doc:`standalone-screening`.
 * ``pygarble.gibberish`` covers gibberish only, with scores, profiles and
   calibration. See :doc:`strategy-guide` and :doc:`calibration`.
 

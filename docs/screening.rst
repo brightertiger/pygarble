@@ -1,10 +1,12 @@
 Combined screening and redaction
 ================================
 
-For an API dedicated to secrets, PII and profanity, use
-``pygarble.screening.Scanner``. It supports optional local backends and a
-document CLI; see :doc:`standalone-screening`. The combined API below retains
-its original four-category behavior for compatibility.
+:class:`pygarble.Scanner` does everything: secrets, PII, profanity and
+gibberish, with optional local backends (``backends``, ``backend_options``),
+custom detectors (``detectors``), ``builtin=False`` and ``profanity_tiers``
+exactly as described in :doc:`standalone-screening`. For the same scanner
+without the gibberish category, which never loads the gibberish tables, use
+``pygarble.screening.Scanner``.
 
 :class:`pygarble.Scanner` runs every enabled category over a text and
 returns a :class:`pygarble.findings.ScanReport`. Findings say what was found and
