@@ -1,0 +1,296 @@
+# Large clean corpus (BIGCORPUS-PLAN.md, bigcorpus.py), on the box:
+#   cd /workspace/pygarble-linear/training
+#   /workspace/venv-linear/bin/python -m pygarble_training.bigcorpus \
+#       configs/bigcorpus.yaml
+# Training: Leipzig news (incl. newscrawl) plus Wikipedia per core
+# language; held out: the web genre (FineWeb-2, FineWeb for English; Thai,
+# trained on FineWeb-2 for volume, holds out Wikipedia). Leipzig web and
+# mixed corpora are not used, so the web genre stays unseen.
+out: /workspace/bigcorpus
+exclude_keys: /workspace/pygarble/training/data/full/exclude_keys.json
+realcheck_dir: /workspace/pygarble/training/data/full/realcheck
+wired_stores:   # counted per language, read directly by the models
+  store: /workspace/pygarble/training/data/full/store
+  store_valid: /workspace/pygarble/training/data/full/store_valid
+workers:        # source processes; more once the transformer run ends
+  before: 5
+  after: 9
+  gate:
+    - /workspace/pygarble/training/runs/minilm6_distil/DONE
+    - /workspace/pygarble/training/runs/minilm6_distil/FAILED
+max_chars: 1000
+match_min_chars: 25   # distinctive benchmark match (as build_data)
+match_min_words: 4
+max_matches: 5        # more distinctive matches: the source is dropped
+source_seconds: 1500  # time limit per source; rows so far are kept
+leipzig_url: https://downloads.wortschatz-leipzig.de/corpora/{name}.tar.gz
+licences:   # each checked 2026-12-04 on the page named
+  leipzig:
+    licence: CC-BY-4.0
+    page: >-
+      https://wortschatz.uni-leipzig.de/en/usage ("All corpora provided
+      for download are licensed under CC BY", linking CC BY 4.0; read via
+      the 2024 Wayback copy, the live page is behind a bot check). Notice:
+      (c) Universitaet Leipzig / Saechsische Akademie der Wissenschaften /
+      InfAI
+    url: https://downloads.wortschatz-leipzig.de/corpora/
+  HuggingFaceFW/fineweb:
+    licence: ODC-By-1.0
+    page: https://huggingface.co/datasets/HuggingFaceFW/fineweb (card)
+    url: https://huggingface.co/datasets/HuggingFaceFW/fineweb
+  HuggingFaceFW/fineweb-2:
+    licence: ODC-By-1.0
+    page: https://huggingface.co/datasets/HuggingFaceFW/fineweb-2 (card)
+    url: https://huggingface.co/datasets/HuggingFaceFW/fineweb-2
+  wikimedia/wikipedia:
+    licence: CC-BY-SA-3.0 AND GFDL
+    page: https://huggingface.co/datasets/wikimedia/wikipedia (card)
+    url: https://huggingface.co/datasets/wikimedia/wikipedia
+core: [en, es, fr, de, pt, it, nl, ru, uk, pl, tr, ar, fa, he, hi, bn, ta,
+  ur, zh, ja, ko, th, vi, id]
+floors: {default: 2000000, en: 15000000, heldout: 20000}
+
+languages:
+  en:
+    - id: leipzig_news
+      genre: news
+      leipzig: [eng_news_2024_1M, eng_news_2023_1M, eng_news_2020_1M, eng_news_2019_1M, eng_news_2018_1M, eng_news_2017_1M, eng_news_2016_1M, eng_news_2015_1M, eng_news_2014_1M, eng_news_2013_1M, eng_news_2010_1M, eng_news_2009_1M]
+    - {id: leipzig_newscrawl, genre: news,
+       leipzig: [eng_newscrawl_2015_1M, eng_newscrawl_2018_1M]}
+    - id: leipzig_wikipedia
+      genre: wikipedia
+      leipzig: [eng_wikipedia_2007_1M, eng_wikipedia_2010_1M,
+        eng_wikipedia_2012_1M, eng_wikipedia_2016_1M]
+    - {id: fineweb, genre: web, heldout: true, rows: 200000, seconds: 900,
+       hub: HuggingFaceFW/fineweb, files: [sample/10BT/000_00000.parquet]}
+  es:
+    - {id: leipzig_news, genre: news,
+       leipzig: [spa_news_2023_1M, spa_news_2024_1M]}
+    - {id: leipzig_wikipedia, genre: wikipedia,
+       leipzig: [spa_wikipedia_2021_1M]}
+    - {id: fineweb2, genre: web, heldout: true, rows: 200000, seconds: 900,
+       hub: HuggingFaceFW/fineweb-2, files: [data/spa_Latn/train/000_00000.parquet]}
+  fr:
+    - {id: leipzig_news, genre: news,
+       leipzig: [fra_news_2023_1M, fra_news_2024_1M]}
+    - {id: leipzig_wikipedia, genre: wikipedia,
+       leipzig: [fra_wikipedia_2021_1M]}
+    - {id: fineweb2, genre: web, heldout: true, rows: 200000, seconds: 900,
+       hub: HuggingFaceFW/fineweb-2, files: [data/fra_Latn/train/000_00000.parquet]}
+  de:
+    - {id: leipzig_news, genre: news,
+       leipzig: [deu_news_2023_1M, deu_news_2024_1M]}
+    - {id: leipzig_wikipedia, genre: wikipedia,
+       leipzig: [deu_wikipedia_2021_1M]}
+    - {id: fineweb2, genre: web, heldout: true, rows: 200000, seconds: 900,
+       hub: HuggingFaceFW/fineweb-2, files: [data/deu_Latn/train/000_00000.parquet]}
+  pt:
+    - {id: leipzig_news, genre: news,
+       leipzig: [por_news_2023_1M, por_news_2024_1M]}
+    - {id: leipzig_wikipedia, genre: wikipedia,
+       leipzig: [por_wikipedia_2021_1M]}
+    - {id: fineweb2, genre: web, heldout: true, rows: 200000, seconds: 900,
+       hub: HuggingFaceFW/fineweb-2, files: [data/por_Latn/train/000_00000.parquet]}
+  it:
+    - {id: leipzig_news, genre: news,
+       leipzig: [ita_news_2023_1M, ita_news_2024_1M]}
+    - {id: leipzig_wikipedia, genre: wikipedia,
+       leipzig: [ita_wikipedia_2021_1M]}
+    - {id: fineweb2, genre: web, heldout: true, rows: 200000, seconds: 900,
+       hub: HuggingFaceFW/fineweb-2, files: [data/ita_Latn/train/000_00000.parquet]}
+  nl:
+    - {id: leipzig_news, genre: news,
+       leipzig: [nld_news_2023_1M, nld_news_2024_1M]}
+    - {id: leipzig_wikipedia, genre: wikipedia,
+       leipzig: [nld_wikipedia_2021_1M]}
+    - {id: fineweb2, genre: web, heldout: true, rows: 200000, seconds: 900,
+       hub: HuggingFaceFW/fineweb-2, files: [data/nld_Latn/train/000_00000.parquet]}
+  ru:
+    - {id: leipzig_news, genre: news,
+       leipzig: [rus_news_2023_1M, rus_news_2024_1M]}
+    - {id: leipzig_wikipedia, genre: wikipedia,
+       leipzig: [rus_wikipedia_2021_1M]}
+    - {id: fineweb2, genre: web, heldout: true, rows: 200000, seconds: 900,
+       hub: HuggingFaceFW/fineweb-2, files: [data/rus_Cyrl/train/000_00000.parquet]}
+  uk:
+    - {id: leipzig_news, genre: news,
+       leipzig: [ukr_news_2023_1M, ukr_news_2024_1M]}
+    - {id: leipzig_wikipedia, genre: wikipedia,
+       leipzig: [ukr_wikipedia_2021_1M]}
+    - {id: fineweb2, genre: web, heldout: true, rows: 200000, seconds: 900,
+       hub: HuggingFaceFW/fineweb-2, files: [data/ukr_Cyrl/train/000_00000.parquet]}
+  pl:
+    - {id: leipzig_news, genre: news,
+       leipzig: [pol_news_2023_1M, pol_news_2024_1M]}
+    - {id: leipzig_wikipedia, genre: wikipedia,
+       leipzig: [pol_wikipedia_2021_1M]}
+    - {id: fineweb2, genre: web, heldout: true, rows: 200000, seconds: 900,
+       hub: HuggingFaceFW/fineweb-2, files: [data/pol_Latn/train/000_00000.parquet]}
+  tr:
+    - {id: leipzig_news, genre: news,
+       leipzig: [tur_news_2023_1M, tur_news_2024_1M]}
+    - {id: leipzig_wikipedia, genre: wikipedia,
+       leipzig: [tur_wikipedia_2021_1M]}
+    - {id: fineweb2, genre: web, heldout: true, rows: 200000, seconds: 900,
+       hub: HuggingFaceFW/fineweb-2, files: [data/tur_Latn/train/000_00000.parquet]}
+  ar:
+    - {id: leipzig_news, genre: news,
+       leipzig: [ara_news_2020_1M, ara_news_2022_1M]}
+    - {id: leipzig_wikipedia, genre: wikipedia,
+       leipzig: [ara_wikipedia_2021_1M]}
+    - {id: fineweb2, genre: web, heldout: true, rows: 200000, seconds: 900,
+       hub: HuggingFaceFW/fineweb-2, files: [data/arb_Arab/train/000_00000.parquet]}
+  fa:
+    - {id: leipzig_news, genre: news,
+       leipzig: [fas_news_2023_1M, fas_news_2024_1M]}
+    - {id: leipzig_wikipedia, genre: wikipedia,
+       leipzig: [pes_wikipedia_2021_1M]}
+    - {id: fineweb2, genre: web, heldout: true, rows: 200000, seconds: 900,
+       hub: HuggingFaceFW/fineweb-2, files: [data/fas_Arab/train/000_00000.parquet]}
+  he:
+    - {id: leipzig_news, genre: news,
+       leipzig: [heb_news_2020_1M, heb_newscrawl_2011_1M]}
+    - {id: leipzig_wikipedia, genre: wikipedia,
+       leipzig: [heb_wikipedia_2021_1M]}
+    - {id: fineweb2, genre: web, heldout: true, rows: 200000, seconds: 900,
+       hub: HuggingFaceFW/fineweb-2, files: [data/heb_Hebr/train/000_00000.parquet]}
+  hi:
+    - {id: leipzig_news, genre: news,
+       leipzig: [hin_news_2020_1M, hin_news_2022_1M]}
+    - {id: leipzig_wikipedia, genre: wikipedia,
+       leipzig: [hin_wikipedia_2021_1M]}
+    - {id: fineweb2, genre: web, heldout: true, rows: 200000, seconds: 900,
+       hub: HuggingFaceFW/fineweb-2, files: [data/hin_Deva/train/000_00000.parquet]}
+  bn:
+    - {id: leipzig_news, genre: news,
+       leipzig: [ben_newscrawl_2015_1M, ben_newscrawl_2017_1M]}
+    - {id: leipzig_wikipedia, genre: wikipedia,
+       leipzig: [ben_wikipedia_2021_1M]}
+    - {id: fineweb2, genre: web, heldout: true, rows: 200000, seconds: 900,
+       hub: HuggingFaceFW/fineweb-2, files: [data/ben_Beng/train/000_00000.parquet]}
+  ta:
+    - {id: leipzig_news, genre: news,
+       leipzig: [tam_newscrawl_2011_1M]}
+    - {id: leipzig_wikipedia, genre: wikipedia,
+       leipzig: [tam_wikipedia_2021_1M]}
+    - {id: wikipedia, genre: wikipedia, hub: wikimedia/wikipedia,
+       files: [20231101.ta/train-00000-of-00002.parquet, 20231101.ta/train-00001-of-00002.parquet]}
+    - {id: fineweb2, genre: web, heldout: true, rows: 200000, seconds: 900,
+       hub: HuggingFaceFW/fineweb-2, files: [data/tam_Taml/train/000_00000.parquet]}
+  ur:
+    - {id: leipzig_news, genre: news,
+       leipzig: [urd_newscrawl_2014_1M, urd_newscrawl_2016_1M]}
+    - {id: wikipedia, genre: wikipedia, hub: wikimedia/wikipedia,
+       files: [20231101.ur/train-00000-of-00001.parquet]}
+    - {id: fineweb2, genre: web, heldout: true, rows: 200000, seconds: 900,
+       hub: HuggingFaceFW/fineweb-2, files: [data/urd_Arab/train/000_00000.parquet]}
+  zh:
+    - {id: leipzig_news, genre: news,
+       leipzig: [zho_news_2020_300K]}
+    - {id: leipzig_wikipedia, genre: wikipedia,
+       leipzig: [zho_wikipedia_2014_1M, zho_wikipedia_2018_1M, cmn_wikipedia_2021_1M]}
+    - {id: fineweb2, genre: web, heldout: true, rows: 200000, seconds: 900,
+       hub: HuggingFaceFW/fineweb-2, files: [data/cmn_Hani/train/000_00000.parquet]}
+  ja:
+    - {id: leipzig_news, genre: news,
+       leipzig: [jpn_news_2011_1M, jpn_newscrawl_2019_1M]}
+    - {id: leipzig_wikipedia, genre: wikipedia,
+       leipzig: [jpn_wikipedia_2021_1M]}
+    - {id: fineweb2, genre: web, heldout: true, rows: 200000, seconds: 900,
+       hub: HuggingFaceFW/fineweb-2, files: [data/jpn_Jpan/train/000_00000.parquet]}
+  ko:
+    - {id: leipzig_news, genre: news,
+       leipzig: [kor_news_2020_1M, kor_news_2022_1M]}
+    - {id: leipzig_wikipedia, genre: wikipedia,
+       leipzig: [kor_wikipedia_2021_1M]}
+    - {id: fineweb2, genre: web, heldout: true, rows: 200000, seconds: 900,
+       hub: HuggingFaceFW/fineweb-2, files: [data/kor_Hang/train/000_00000.parquet]}
+  vi:
+    - {id: leipzig_news, genre: news,
+       leipzig: [vie_news_2020_1M, vie_news_2022_1M]}
+    - {id: leipzig_wikipedia, genre: wikipedia,
+       leipzig: [vie_wikipedia_2021_1M]}
+    - {id: fineweb2, genre: web, heldout: true, rows: 200000, seconds: 900,
+       hub: HuggingFaceFW/fineweb-2, files: [data/vie_Latn/train/000_00000.parquet]}
+  id:
+    - {id: leipzig_news, genre: news,
+       leipzig: [ind_news_2023_1M, ind_news_2024_1M]}
+    - {id: leipzig_wikipedia, genre: wikipedia,
+       leipzig: [ind_wikipedia_2021_1M]}
+    - {id: fineweb2, genre: web, heldout: true, rows: 200000, seconds: 900,
+       hub: HuggingFaceFW/fineweb-2, files: [data/ind_Latn/train/000_00000.parquet]}
+  th:
+    - {id: fineweb2, genre: web, rows: 3000000,
+       hub: HuggingFaceFW/fineweb-2, files: [data/tha_Thai/train/000_00000.parquet]}
+    - {id: wikipedia, genre: wikipedia, heldout: true, rows: 200000, seconds: 900,
+       hub: wikimedia/wikipedia, files: [20231101.th/train-00000-of-00003.parquet]}
+
+tail:   # long tail: FineWeb-2 web text, first parquet file per language
+  rows: 250000
+  seconds: 900
+  langs:
+    el: ell_Grek
+    fi: fin_Latn
+    hu: hun_Latn
+    sv: swe_Latn
+    cs: ces_Latn
+    ro: ron_Latn
+    da: dan_Latn
+    nb: nob_Latn
+    bg: bul_Cyrl
+    ca: cat_Latn
+    sk: slk_Latn
+    hr: hrv_Latn
+    sr: srp_Cyrl
+    lt: lit_Latn
+    lv: lvs_Latn
+    et: ekk_Latn
+    sl: slv_Latn
+    ms: zsm_Latn
+    sw: swh_Latn
+    tl: fil_Latn
+    af: afr_Latn
+    sq: als_Latn
+    hy: hye_Armn
+    ka: kat_Geor
+    az: azj_Latn
+    kk: kaz_Cyrl
+    uz: uzn_Latn
+    mr: mar_Deva
+    te: tel_Telu
+    kn: kan_Knda
+    ml: mal_Mlym
+    gu: guj_Gujr
+    pa: pan_Guru
+    ne: npi_Deva
+    si: sin_Sinh
+    my: mya_Mymr
+    km: khm_Khmr
+    am: amh_Ethi
+    eu: eus_Latn
+    gl: glg_Latn
+    is: isl_Latn
+    cy: cym_Latn
+    ga: gle_Latn
+    mn: khk_Cyrl
+    ps: pbt_Arab
+    so: som_Latn
+    ha: hau_Latn
+    yo: yor_Latn
+    zu: zul_Latn
+    xh: xho_Latn
+    jv: jav_Latn
+    ceb: ceb_Latn
+    la: lat_Latn
+    be: bel_Cyrl
+    mk: mkd_Cyrl
+    bs: bos_Latn
+    lo: lao_Laoo
+    ky: kir_Cyrl
+    tg: tgk_Cyrl
+    su: sun_Latn
+    ig: ibo_Latn
+    sd: snd_Arab
+    ckb: ckb_Arab
+    or: ory_Orya
+    as: asm_Beng
