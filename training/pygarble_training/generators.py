@@ -2,20 +2,25 @@
 `random.Random` passed in).
 
 - `gibberish(rng, ctx)`: a positive (label 1) for one bullet of the label
-  policy, as (text, generator name).
+  policy, as (text, generator name, lang). Generators work per language and
+  script: mashing on native keyboard layouts, random letters with each
+  language's own frequencies, random CJK characters, scrambled words and
+  character Markov text per language, character noise, mojibake of each
+  script, junk repetition, random alphanumerics and mixed text. Text typed
+  on the wrong keyboard layout is "neither" and never emitted.
 - `augment(rng, text)`: a clean augmentation (label stays 0), as (text,
-  augmentation name).
+  augmentation name); script-aware.
 - `hard_negative(rng)`: a synthetic clean hard negative (label 0), as (text,
   kind).
 
-`ctx` gives the generators that start from real text a clean row:
-`ctx.clean(rng)` (any row) and `ctx.nonlatin(rng)` (a row that is mostly
-non-Latin script), and `ctx.markov`, a character model built from clean rows
-(`markov_model`).
+`ctx` (`build_context(rng, rows)` over clean (text, lang) rows) gives the
+generators clean rows, per language, with each language's letter
+frequencies and character model.
 """
 
 import base64
 import hashlib
+import re
 import string
 import unicodedata
 import uuid
@@ -100,6 +105,17 @@ LAUGHTER = (
     "mdr",
     "ㅋㅋㅋ",
     "www",
+    "ㅋㅋㅋㅋ",
+    "ㅎㅎㅎ",
+    "хахаха",
+    "ахаха",
+    "ههههه",
+    "חחחח",
+    "哈哈哈",
+    "笑",
+    "χαχαχα",
+    "kkkkkk",
+    "rsrsrs",
 )
 SHORT_ANSWERS = (
     "ok",
@@ -624,14 +640,208 @@ def is_latin(text):
     if not letters:
         return True
     latin = sum(
-        1
-        for c in letters
-        if c.isascii() or "LATIN" in unicodedata.name(c, "")
+        1 for c in letters if c.isascii() or "LATIN" in unicodedata.name(c, "")
     )
     return latin >= 0.5 * len(letters)
 
 
+# --- scripts, layouts and languages ----------------------------------------
+
+CORE_LANGS = (
+    "en es fr de pt it nl ru uk pl tr ar fa he hi bn ta ur zh ja ko th vi id"
+).split()
+# the native script of each language that is not written in Latin letters
+LANG_SCRIPT = {
+    "ru": "cyrillic",
+    "uk": "cyrillic",
+    "bg": "cyrillic",
+    "sr": "cyrillic",
+    "kk": "cyrillic",
+    "el": "greek",
+    "ar": "arabic",
+    "fa": "arabic",
+    "ur": "arabic",
+    "he": "hebrew",
+    "hi": "devanagari",
+    "mr": "devanagari",
+    "ne": "devanagari",
+    "bn": "bengali",
+    "ta": "tamil",
+    "th": "thai",
+    "ko": "hangul",
+    "ja": "japanese",
+    "zh": "han",
+}
+SCRIPT_LANG = {
+    "latin": "en",
+    "cyrillic": "ru",
+    "greek": "el",
+    "arabic": "ar",
+    "hebrew": "he",
+    "devanagari": "hi",
+    "bengali": "bn",
+    "tamil": "ta",
+    "thai": "th",
+    "hangul": "ko",
+    "japanese": "ja",
+    "han": "zh",
+}
+UNSPACED_SCRIPTS = ("han", "japanese", "thai")
+CASED_SCRIPTS = ("latin", "cyrillic", "greek")
+NOT_LANGS = ("", "und", "mul", "code", "-", "zxx")
+# Unicode blocks of each script (first, last code point)
+SCRIPT_RANGES = (
+    ("cyrillic", 0x0400, 0x052F),
+    ("greek", 0x0370, 0x03FF),
+    ("hebrew", 0x0590, 0x05FF),
+    ("arabic", 0x0600, 0x06FF),
+    ("arabic", 0x0750, 0x077F),
+    ("devanagari", 0x0900, 0x097F),
+    ("bengali", 0x0980, 0x09FF),
+    ("tamil", 0x0B80, 0x0BFF),
+    ("thai", 0x0E00, 0x0E7F),
+    ("hangul", 0x1100, 0x11FF),
+    ("latin", 0x1E00, 0x1EFF),
+    ("kana", 0x3040, 0x30FF),
+    ("hangul", 0x3130, 0x318F),
+    ("han", 0x3400, 0x4DBF),
+    ("han", 0x4E00, 0x9FFF),
+    ("hangul", 0xAC00, 0xD7AF),
+    ("arabic", 0xFB50, 0xFDFF),
+    ("arabic", 0xFE70, 0xFEFF),
+)
+# Native keyboard layouts, three letter rows each. QWERTY, AZERTY and
+# QWERTZ stand for the Latin keyboards (tagged en, fr, de); Hindi and
+# Bengali are InScript, Tamil is Tamil99, Thai is Kedmanee, Korean is
+# dubeolsik (jamo, composed the way an IME would), Japanese is JIS kana.
+LAYOUTS = {
+    "en": ("qwertyuiop", "asdfghjkl", "zxcvbnm"),
+    "fr": ("azertyuiop", "qsdfghjklm", "wxcvbn"),
+    "de": ("qwertzuiopü", "asdfghjklöä", "yxcvbnm"),
+    "ru": ("йцукенгшщзхъ", "фывапролджэ", "ячсмитьбю"),
+    "uk": ("йцукенгшщзхї", "фівапролджє", "ячсмитьбю"),
+    "el": ("ςερτυθιοπ", "ασδφγηξκλ", "ζχψωβνμ"),
+    "ar": ("ضصثقفغعهخحجد", "شسيبلاتنمكط", "ئءؤرىةوزظ"),
+    "fa": ("ضصثقفغعهخحجچ", "شسیبلاتنمکگ", "ظطزرذدپو"),
+    "ur": ("قوعرتےءیہپ", "اسدفگحجکل", "زشچطبنم"),
+    "he": ("קראטוןםפ", "שדגכעיחלךף", "זסבהנמצתץ"),
+    "hi": ("ौैाीूबहगदजड", "ोेिुपरकतचट", "ंमनवलसय"),
+    "bn": ("ৌৈাীূবহগদজড", "োেিুপরকতচট", "ংমনবলসয"),
+    "ta": ("ஆஈஊஐஏளறனடணசஞ", "அஇஉஎகபமதநய", "ஔஓஒவஙலர"),
+    "th": ("ๆไำพะัีรนยบลฃ", "ฟหกดเ้่าสวง", "ผปแอิืทมใฝ"),
+    "ko": ("ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔ", "ㅁㄴㅇㄹㅎㅗㅓㅏㅣ", "ㅋㅌㅊㅍㅠㅜㅡ"),
+    "ja": (
+        "たていすかんなにらせ",
+        "ちとしはきくまのりれけ",
+        "つさそひこみもねるめ",
+    ),
+}
+# letters of each script when no clean row of the language is at hand
+FALLBACK_ALPHABET = {
+    "han": "的一是不了人我在有他这中大来上国个到说们为子和你地出道也时年",
+    "japanese": "のにはをたがでてとしれさあいうかきくけこすせそなまもる日本人年大",
+    "hangul": "이다는에의가을하고지기리한서사도로자어수시나요",
+}
+CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"
+JUNG = "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ"
+JONG = " ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ"
+# laughter and other runs people type on purpose, per script: never
+# emitted as gibberish
+LAUGHTER_RE = re.compile(
+    r"^(?:h[aeiou]|[aeiou]h|j[aeiou]|k|wk|w|ｗ|5|lol|xd|rs|ه|خ|ح|х[аеи]|"
+    r"[аеи]х|ㅋ|ㅎ|ㅠ|ㅜ|哈|呵|笑|嘿|χα|ฮ|ก)+$",
+    re.IGNORECASE,
+)
+
+
+def norm_lang(lang):
+    """`pt-BR`, `zh_TW` -> `pt`, `zh`."""
+    lang = (lang or "").strip().lower().replace("_", "-")
+    return lang.split("-")[0] if lang not in NOT_LANGS else lang
+
+
+def char_script(c):
+    o = ord(c)
+    if o < 0x250:
+        return "latin" if c.isalpha() else None
+    for name, lo, hi in SCRIPT_RANGES:
+        if lo <= o <= hi:
+            return name
+    return None
+
+
+def script_of(text):
+    """The main script of the first 300 characters (latin when there are
+    no letters); Japanese is han with any kana."""
+    counts = {}
+    for c in text[:300]:
+        s = char_script(c)
+        if s:
+            counts[s] = counts.get(s, 0) + 1
+    if not counts:
+        return "latin"
+    kana = counts.pop("kana", 0)
+    if kana:
+        counts["japanese"] = kana + counts.pop("han", 0)
+    return max(sorted(counts), key=counts.get)
+
+
+def lang_script(lang):
+    return LANG_SCRIPT.get(lang, "latin")
+
+
+def _in_script(c, script):
+    s = char_script(c)
+    if script == "japanese":
+        return s in ("kana", "han")
+    return s == script
+
+
+def _lang_weight(lang):
+    """English about a third, the other core languages evenly, the long
+    tail a little."""
+    if lang == "en":
+        return 0.26
+    if lang in CORE_LANGS:
+        return 0.6 / (len(CORE_LANGS) - 1)
+    return 0.003
+
+
+def _pick_lang(rng, langs):
+    langs = sorted(set(langs))
+    return rng.choices(langs, weights=[_lang_weight(x) for x in langs])[0]
+
+
+def compose_hangul(jamo):
+    """What a Korean IME shows for a run of keystrokes: a consonant then a
+    vowel form a syllable (with a final consonant unless a vowel follows);
+    anything else stays a bare jamo."""
+    out, i, n = [], 0, len(jamo)
+    while i < n:
+        c = jamo[i]
+        if c in CHO and i + 1 < n and jamo[i + 1] in JUNG:
+            lead, vow, tail, i = (
+                CHO.index(c),
+                JUNG.index(jamo[i + 1]),
+                0,
+                i + 2,
+            )
+            if (
+                i < n
+                and jamo[i] in JONG[1:]
+                and not (i + 1 < n and jamo[i + 1] in JUNG)
+            ):
+                tail, i = JONG.index(jamo[i]), i + 1
+            out.append(chr(0xAC00 + (lead * 21 + vow) * 28 + tail))
+        else:
+            out.append(c)
+            i += 1
+    return "".join(out)
+
+
 # --- gibberish (label 1) ---------------------------------------------------
+# Every generator takes (rng, ctx, lang=None) and returns (text, lang);
+# `lang` forces the language (tests), else one is drawn.
 
 
 def _letter_token(rng, lo=1, hi=12, alphabet=None):
@@ -641,26 +851,89 @@ def _letter_token(rng, lo=1, hi=12, alphabet=None):
     return "".join(rng.choice(alphabet) for _ in range(n))
 
 
-def random_letters(rng, ctx):
+def _alphabet(lang):
+    """Static letters of a language: its layout, else a fallback."""
+    script = lang_script(lang)
+    if script in FALLBACK_ALPHABET:
+        return FALLBACK_ALPHABET[script]
+    if lang in LAYOUTS and script != "latin":
+        return "".join(LAYOUTS[lang])
+    key = SCRIPT_LANG.get(script, "en")
+    if script != "latin" and key in LAYOUTS:
+        return "".join(LAYOUTS[key])
+    return FREQ
+
+
+def _draw(rng, ctx, lang, k):
+    """k letters of `lang` drawn with its own frequencies (counted from the
+    context rows of that language), else from its static alphabet."""
+    table = ctx.freq(lang) if ctx is not None else None
+    if table:
+        return "".join(rng.choices(table[0], cum_weights=table[1], k=k))
+    alphabet = _alphabet(lang)
+    return "".join(rng.choice(alphabet) for _ in range(k))
+
+
+def _script_token(rng, ctx, lang, lo=2, hi=10):
+    return _draw(rng, ctx, lang, rng.randint(lo, hi))
+
+
+def _ctx_langs(ctx, kind="rows"):
+    langs = ctx.langs(kind) if ctx is not None else []
+    return langs or ["en"]
+
+
+def random_letters(rng, ctx, lang=None):
+    """English letter soup (the classic shape)."""
     n = _n_tokens(rng)
     lo = 5 if n == 1 else 1  # one short all-letter token may be an acronym
     tokens = [_letter_token(rng, lo, 12) for _ in range(n)]
-    return _case(rng, _join(rng, tokens))
+    return _case(rng, _join(rng, tokens)), "en"
 
 
-def random_script(rng, ctx):
-    name = rng.choice(sorted(SCRIPTS))
-    alphabet = SCRIPTS[name]
+def random_chars(rng, ctx, lang=None):
+    """Random letters of one language, drawn with its own frequencies."""
+    lang = lang or _pick_lang(rng, set(_ctx_langs(ctx, "freq")) | set(LAYOUTS))
+    script = lang_script(lang)
+    if script in UNSPACED_SCRIPTS:
+        text = _draw(rng, ctx, lang, rng.randint(4, 60))
+        if rng.random() < 0.3:  # a few spaces
+            chunks, i = [], 0
+            while i < len(text):
+                k = rng.randint(2, 12)
+                chunks.append(text[i : i + k])
+                i += k
+            text = " ".join(chunks)
+        return text, lang
     n = _n_tokens(rng, 1, 40)
-    tokens = [_letter_token(rng, 4 if n == 1 else 2, 9, alphabet)]
-    tokens += [_letter_token(rng, 2, 9, alphabet) for _ in range(n - 1)]
-    if name in ("hiragana", "katakana", "thai"):
-        return "".join(tokens) if rng.random() < 0.7 else " ".join(tokens)
-    return " ".join(tokens)
+    lo = 5 if n == 1 else 1
+    tokens = [_script_token(rng, ctx, lang, lo, 11) for _ in range(n)]
+    text = _join(rng, tokens)
+    if script in CASED_SCRIPTS:
+        text = _case(rng, text)
+    return text, lang
 
 
-def _mash_token(rng):
-    rows = rng.choice(KEYBOARDS[:3] if rng.random() < 0.9 else KEYBOARDS)
+def random_cjk(rng, ctx, lang=None):
+    """Random Chinese characters: rare ones uniformly from the CJK block,
+    or common ones with their frequencies in random order."""
+    if rng.random() < 0.5:
+        n = rng.randint(3, 40)
+        text = "".join(chr(rng.randint(0x4E00, 0x9FFF)) for _ in range(n))
+    else:
+        text = _draw(rng, ctx, "zh", rng.randint(4, 40))
+    if len(text) > 8 and rng.random() < 0.2:
+        i = rng.randint(2, len(text) - 2)
+        text = text[:i] + rng.choice("，。、 ") + text[i:]
+    return text, "zh"
+
+
+def _mash_token(rng, rows=None):
+    rows = rows or rng.choice(
+        (LAYOUTS["en"], LAYOUTS["fr"], LAYOUTS["de"])
+        if rng.random() < 0.9
+        else (LAYOUTS["ru"],)
+    )
     r = rng.random()
     if r < 0.4:  # a walk along one row: asdfgh, poiuy
         row = rng.choice(rows)
@@ -682,9 +955,21 @@ def _mash_token(rng):
     return tok
 
 
-def keyboard_mash(rng, ctx):
-    n = _n_tokens(rng, 1, 30)
-    return _case(rng, _join(rng, [_mash_token(rng) for _ in range(n)]))
+def keyboard_mash(rng, ctx, lang=None):
+    """Mashing on the native layout of a language."""
+    lang = lang or _pick_lang(rng, LAYOUTS)
+    key = lang if lang in LAYOUTS else "en"
+    rows = LAYOUTS[key]
+    tokens = [_mash_token(rng, rows) for _ in range(_n_tokens(rng, 1, 30))]
+    if key == "ko" and rng.random() < 0.7:
+        tokens = [compose_hangul(t) for t in tokens]
+    if lang_script(key) in UNSPACED_SCRIPTS and rng.random() < 0.6:
+        text = "".join(tokens)
+    else:
+        text = _join(rng, tokens)
+    if lang_script(key) in CASED_SCRIPTS:
+        text = _case(rng, text)
+    return text, key
 
 
 def _alnum_token(rng, hi=12):
@@ -695,7 +980,7 @@ def _alnum_token(rng, hi=12):
     return tok
 
 
-def random_alnum(rng, ctx):
+def random_alnum(rng, ctx, lang=None):
     n = _n_tokens(rng, 1, 40)
     tokens = [_alnum_token(rng) for _ in range(n)]
     text = _join(rng, tokens)
@@ -706,7 +991,7 @@ def random_alnum(rng, ctx):
         text = text[:cut] + mid + text[cut:]
     if len(text) < 3:
         text += "".join(rng.choice(SYMBOLS + DIGITS) for _ in range(3))
-    return text
+    return text, "und"
 
 
 def _words(text):
@@ -721,6 +1006,14 @@ def _crop_words(rng, words, lo=1, hi=60):
     return words[s : s + k]
 
 
+def _crop_chars(rng, text, lo=4, hi=40):
+    if len(text) <= lo:
+        return text
+    k = rng.randint(lo, min(hi, len(text)))
+    s = rng.randint(0, len(text) - k)
+    return text[s : s + k]
+
+
 def _scramble_word(rng, w):
     letters = list(w)
     if len(set(letters)) < 2:
@@ -732,85 +1025,176 @@ def _scramble_word(rng, w):
     return "".join(letters)
 
 
-def scrambled_words(rng, ctx):
-    words = _crop_words(rng, _words(ctx.clean(rng)), 2, 40)
+def _row(rng, ctx, lang=None, kinds=("rows",)):
+    """(text, lang): a clean row of `lang` when the context has one, else a
+    row of a language drawn from those it has, else a fallback."""
+    if ctx is not None:
+        if lang is None:
+            langs = [x for k in kinds for x in ctx.langs(k)]
+            lang = _pick_lang(rng, langs) if langs else None
+        if lang is not None:
+            text = ctx.row(rng, lang)
+            if text:
+                return text, lang
+        text, got = ctx.clean(rng)
+        if text:
+            return text, got
+    return rng.choice(FALLBACK_TEXT)
+
+
+def scrambled_words(rng, ctx, lang=None):
+    text, lang = _row(rng, ctx, lang)
+    script = script_of(text)
+    if script in UNSPACED_SCRIPTS:
+        chars = "".join(text.split())
+        crop = _crop_chars(rng, chars, 4, 40)
+        if len(set(crop)) < 3:
+            crop = _draw(rng, ctx, lang, rng.randint(5, 20))
+        return _scramble_word(rng, crop), lang
+    words = _crop_words(rng, _words(text), 2, 40)
     if not any(len(w) >= 4 for w in words):
-        words = [_letter_token(rng, 4, 9) for _ in range(rng.randint(2, 8))]
-    out = [_scramble_word(rng, w) if len(w) >= 3 else w for w in words]
-    long = [i for i, w in enumerate(words) if len(w) >= 3]
+        words = [
+            _script_token(rng, ctx, lang, 4, 9)
+            for _ in range(rng.randint(2, 8))
+        ]
+    k = 2 if script == "hangul" else 3  # Korean words are a few syllables
+    out = [_scramble_word(rng, w) if len(w) >= k else w for w in words]
     # short words survive scrambling; keep most of the text junk
-    shorts = [i for i, w in enumerate(words) if len(w) < 3]
+    shorts = [i for i, w in enumerate(words) if len(w) < k]
     while shorts and len(shorts) > 0.3 * len(words):
         i = shorts.pop(rng.randrange(len(shorts)))
-        out[i] = _letter_token(rng, 3, 6)
-    if not long and len(out) == 1:
-        out = [_letter_token(rng, 5, 9)]
-    return " ".join(out)
+        out[i] = _script_token(rng, ctx, lang, 3, 6)
+    if len(out) == 1 and len(words[0]) < 3:
+        out = [_script_token(rng, ctx, lang, 5, 9)]
+    return " ".join(out), lang
 
 
-def char_noise(rng, ctx):
-    words = _crop_words(rng, _words(ctx.clean(rng)), 2, 40)
-    text = " ".join(words) or _letter_token(rng, 5, 12)
+def char_noise(rng, ctx, lang=None):
+    """Character noise past readability, in the row's own script."""
+    text, lang = _row(rng, ctx, lang)
+    if script_of(text) in UNSPACED_SCRIPTS:
+        text = _crop_chars(rng, text, 4, 60)
+    else:
+        text = " ".join(_crop_words(rng, _words(text), 2, 40))
+    text = text or _script_token(rng, ctx, lang, 5, 12)
     p = rng.uniform(0.45, 0.8)
-    noise = LOWER + DIGITS + "!@#$%^&*~"
+    ascii_noise = LOWER + DIGITS + "!@#$%^&*~"
+    native = rng.random() < 0.6
+
+    def noise():
+        if native and rng.random() < 0.7:
+            return _draw(rng, ctx, lang, 1)
+        return rng.choice(ascii_noise)
+
     out = []
     for c in text:
         r = rng.random()
         if c == " " and r < 0.7:
             out.append(c)
         elif r < p * 0.6:
-            out.append(rng.choice(noise))
+            out.append(noise())
         elif r < p * 0.8:
-            out.append(c + rng.choice(noise))
+            out.append(c + noise())
         elif r < p:
             continue
         else:
             out.append(c)
     text = "".join(out).strip()
-    return text or _letter_token(rng, 5, 12)
+    return text or _script_token(rng, ctx, lang, 5, 12), lang
+
+
+_CP1252 = []
+for _b in range(256):
+    try:
+        _CP1252.append(bytes([_b]).decode("cp1252"))
+    except UnicodeDecodeError:
+        _CP1252.append(chr(_b))
+_CP1252 = "".join(_CP1252)
+
+# (encoding the text was written in, encoding it was read with), per script
+MOJIBAKE_PATHS = {
+    "cyrillic": (
+        ("utf-8", "cp1252"),
+        ("utf-8", "cp1251"),
+        ("cp1251", "cp1252"),
+        ("koi8-r", "cp1251"),
+    ),
+    "greek": (("utf-8", "cp1252"), ("cp1253", "cp1252")),
+    "arabic": (("utf-8", "cp1252"), ("cp1256", "cp1252")),
+    "hebrew": (("utf-8", "cp1252"), ("cp1255", "cp1252")),
+    "han": (("utf-8", "cp1252"), ("utf-8", "gbk"), ("gbk", "cp1252")),
+    "japanese": (
+        ("utf-8", "cp1252"),
+        ("utf-8", "shift_jis"),
+        ("shift_jis", "cp1252"),
+    ),
+    "hangul": (("utf-8", "cp1252"), ("utf-8", "cp949"), ("cp949", "cp1252")),
+    "thai": (("utf-8", "cp1252"), ("cp874", "cp1252")),
+}
+MOJIBAKE_DEFAULT = (("utf-8", "cp1252"), ("utf-8", "latin-1"))
+
+
+def misdecode(text, written="utf-8", read="cp1252"):
+    """Text written in one encoding and read with another."""
+    data = text.encode(written, errors="replace")
+    if read == "cp1252":
+        return "".join(_CP1252[b] for b in data)
+    return data.decode(read, errors="replace")
 
 
 def to_mojibake(text, rng):
     """UTF-8 bytes read with a single-byte codec (cp1252, else Latin-1)."""
-    codec = "cp1252" if rng.random() < 0.7 else "latin-1"
-    data = text.encode("utf-8")
-    if codec == "latin-1":
-        return data.decode("latin-1")
-    out = []
-    for b in data:
-        try:
-            out.append(bytes([b]).decode("cp1252"))
-        except UnicodeDecodeError:
-            out.append(chr(b))
-    return "".join(out)
+    return misdecode(
+        text, "utf-8", "cp1252" if rng.random() < 0.7 else "latin-1"
+    )
 
 
-FALLBACK_NONLATIN = (
-    "Привет, как дела? Давно не виделись",
-    "Καλημέρα σε όλους, τι κάνετε;",
-    "今日はとても良い天気ですね",
-    "مرحبا كيف حالك اليوم",
-    "नमस्ते आप कैसे हैं",
-    "안녕하세요 반갑습니다",
-    "这是一个很好的例子",
+FALLBACK_TEXT = (
+    ("The weather was lovely so we walked to the old harbour", "en"),
+    ("Привет, как дела? Давно не виделись", "ru"),
+    ("Καλημέρα σε όλους, τι κάνετε;", "el"),
+    ("今日はとても良い天気ですね", "ja"),
+    ("مرحبا كيف حالك اليوم", "ar"),
+    ("नमस्ते आप कैसे हैं", "hi"),
+    ("안녕하세요 반갑습니다", "ko"),
+    ("这是一个很好的例子", "zh"),
+    ("שלום, מה שלומך היום", "he"),
+    ("สวัสดีครับ วันนี้อากาศดีมาก", "th"),
 )
+FALLBACK_NONLATIN = tuple(t for t, _ in FALLBACK_TEXT[1:])
+MOJIBAKE_LATIN = ("vi",)  # Latin languages whose words mostly carry marks
 
 
-def mojibake(rng, ctx):
-    text = ctx.nonlatin(rng) or rng.choice(FALLBACK_NONLATIN)
-    if " " in text:
-        text = " ".join(_crop_words(rng, _words(text), 1, 25))
+def mojibake(rng, ctx, lang=None):
+    """A non-Latin row (or Vietnamese) written in one encoding and read in
+    another: most characters come out as junk."""
+    if lang is None:
+        langs = [
+            x
+            for x in _ctx_langs(ctx, "rows")
+            if lang_script(x) != "latin" or x in MOJIBAKE_LATIN
+        ]
+        lang = _pick_lang(rng, langs) if langs else None
+    for _try in range(4):
+        text, got = _row(rng, ctx, lang)
+        script = script_of(text)
+        if script != "latin" or got in MOJIBAKE_LATIN:
+            break
     else:
-        k = rng.randint(4, min(60, max(4, len(text))))
-        s = rng.randint(0, max(0, len(text) - k))
-        text = text[s : s + k]
-    out = to_mojibake(text, rng)
+        text, got = rng.choice(FALLBACK_TEXT[1:])
+        script = script_of(text)
+    if script in UNSPACED_SCRIPTS:
+        text = _crop_chars(rng, text, 4, 60)
+    else:
+        text = " ".join(_crop_words(rng, _words(text), 1, 25))
+    written, read = rng.choice(MOJIBAKE_PATHS.get(script, MOJIBAKE_DEFAULT))
+    out = misdecode(text, written, read)
     if rng.random() < 0.1:  # mangled twice
         out = to_mojibake(out, rng)
-    return out
+    return out, got
 
 
-def repetition(rng, ctx):
+def repetition(rng, ctx, lang=None):
     r = rng.random()
     if r < 0.4:  # asdasdasd
         while True:
@@ -839,49 +1223,70 @@ def repetition(rng, ctx):
         )
     if rng.random() < 0.3:
         text = text.upper()
-    return text
+    return text, "und"
 
 
-def _junk_token(rng):
-    return rng.choice(
-        (_letter_token(rng, 3, 10), _mash_token(rng), _alnum_token(rng, 10))
+def _junk_token(rng, ctx=None, lang="en"):
+    r = rng.random()
+    if r < 0.4:
+        return _script_token(rng, ctx, lang, 3, 10)
+    if r < 0.75:
+        return _mash_token(rng, LAYOUTS.get(lang, LAYOUTS["en"]))
+    return _alnum_token(rng, 10)
+
+
+def mixed(rng, ctx, lang=None):
+    """Real words with at least 60 percent of the tokens junk (languages
+    written with spaces)."""
+    if lang is None:
+        langs = [
+            x
+            for x in _ctx_langs(ctx, "rows")
+            if lang_script(x) not in UNSPACED_SCRIPTS
+        ]
+        lang = _pick_lang(rng, langs) if langs else "en"
+    text, lang = _row(rng, ctx, lang)
+    words = _crop_words(rng, _words(text), 3, 40)
+    n = max(3, len(words))
+    words = (words + [_junk_token(rng, ctx, lang) for _ in range(n)])[:n]
+    share = rng.uniform(0.6, 0.95)
+    k = max(int(n * share + 0.999), (3 * n + 4) // 5)
+    out = list(words)
+    for i in rng.sample(range(n), min(n, k)):
+        out[i] = _junk_token(rng, ctx, lang)
+    return " ".join(out), lang
+
+
+def _word_chars(word, script):
+    return "".join(
+        c
+        for c in word
+        if _in_script(c, script) or unicodedata.category(c)[0] == "M"
     )
 
 
-def mixed(rng, ctx):
-    """Real words with at least 60 percent of the tokens junk."""
-    words = _crop_words(rng, _words(ctx.clean(rng)), 3, 40)
-    n = max(3, len(words))
-    words = (words + [_junk_token(rng) for _ in range(n)])[:n]
-    share = rng.uniform(0.6, 0.95)
-    k = max(int(n * share + 0.999), (3 * n + 4) // 5)
-    junk = rng.sample(range(n), min(n, k))
-    out = list(words)
-    for i in junk:
-        out[i] = _junk_token(rng)
-    return " ".join(out)
-
-
-def markov_model(texts, order=2):
-    """Character transitions of the lowercase Latin words of `texts`, and
-    the words themselves (markov() never emits one of them)."""
+def markov_model(texts, order=2, script="latin"):
+    """Character transitions of the words of `texts` in `script`, and the
+    words themselves (markov() never emits one of them)."""
     nxt, words = {}, set()
     for text in texts:
         for w in text.lower().split():
-            w = "".join(c for c in w if c in LOWER)
+            w = _word_chars(w, script)[:40]
             if len(w) < 2:
                 continue
             words.add(w)
             w = "^" * order + w + "$"
             for i in range(order, len(w)):
                 nxt.setdefault(w[i - order : i], []).append(w[i])
-    return {"order": order, "next": nxt, "words": words} if nxt else None
+    if not nxt:
+        return None
+    return {"order": order, "next": nxt, "words": words, "script": script}
 
 
-def _markov_word(rng, model):
+def _markov_word(rng, model, hi=14):
     order, nxt = model["order"], model["next"]
     state, w = "^" * order, ""
-    while len(w) < 14:
+    while len(w) < hi:
         c = rng.choice(nxt.get(state, ["$"]))
         if c == "$":
             break
@@ -890,34 +1295,48 @@ def _markov_word(rng, model):
     return w
 
 
-def markov(rng, ctx):
-    """Pronounceable pseudo-words from a character model of clean rows."""
-    model = ctx.markov
+def markov(rng, ctx, lang=None):
+    """Pronounceable pseudo-words from a character model of the clean rows
+    of one language."""
+    model = None
+    if ctx is not None:
+        if lang is None:
+            langs = ctx.langs("markov")
+            lang = _pick_lang(rng, langs) if langs else None
+        model = ctx.markov_of(lang) if lang else None
+        if model is None and ctx.markov and lang in (None, "en"):
+            model, lang = ctx.markov, "en"
     if not model:
-        return random_letters(rng, ctx)
+        return random_chars(rng, ctx, lang)
+    script = model.get("script", "latin")
+    hi = 20 if script == "thai" else 14
     tokens = []
     for _ in range(_n_tokens(rng, 1, 40)):
         for _try in range(6):
-            w = _markov_word(rng, model)
+            w = _markov_word(rng, model, hi)
             if len(w) >= 3 and w not in model["words"]:
                 break
         else:
-            w = _letter_token(rng, 4, 8)
+            w = _script_token(rng, ctx, lang, 4, 8)
         tokens.append(w)
-    return _case(rng, " ".join(tokens))
+    text = " ".join(tokens)
+    if script in CASED_SCRIPTS:
+        text = _case(rng, text)
+    return text, lang
 
 
 GIBBERISH = {
-    "random_letters": (random_letters, 0.14),
-    "random_script": (random_script, 0.06),
-    "keyboard_mash": (keyboard_mash, 0.14),
-    "random_alnum": (random_alnum, 0.12),
+    "keyboard_mash": (keyboard_mash, 0.16),
+    "random_chars": (random_chars, 0.13),
+    "random_cjk": (random_cjk, 0.03),
+    "random_letters": (random_letters, 0.04),
+    "random_alnum": (random_alnum, 0.10),
     "scrambled_words": (scrambled_words, 0.12),
-    "char_noise": (char_noise, 0.10),
-    "mojibake": (mojibake, 0.08),
-    "repetition": (repetition, 0.08),
-    "mixed": (mixed, 0.08),
     "markov": (markov, 0.08),
+    "char_noise": (char_noise, 0.09),
+    "mojibake": (mojibake, 0.08),
+    "repetition": (repetition, 0.07),
+    "mixed": (mixed, 0.10),
 }
 
 
@@ -927,9 +1346,18 @@ def _pick(rng, table, weights=None):
     return rng.choices(names, weights=w)[0]
 
 
+def is_laughter(text):
+    return bool(LAUGHTER_RE.match("".join(text.split())))
+
+
 def gibberish(rng, ctx, weights=None):
-    name = _pick(rng, GIBBERISH, weights)
-    return GIBBERISH[name][0](rng, ctx), name
+    """A positive as (text, generator name, lang)."""
+    for _try in range(8):
+        name = _pick(rng, GIBBERISH, weights)
+        text, lang = GIBBERISH[name][0](rng, ctx)
+        if text.strip() and not is_laughter(text):
+            break
+    return text, name, norm_lang(lang) or "und"
 
 
 # --- clean hard negatives (label 0) ---------------------------------------
@@ -1163,14 +1591,33 @@ def hard_negative(rng):
 
 
 # --- clean augmentations (label stays 0) ----------------------------------
+# Script-aware: typos only where words are spelled letter by letter (Latin,
+# Cyrillic, Greek), character crops for scripts written without spaces.
 
 NEIGHBOURS = {}
-for _row in KEYBOARDS[0]:
-    for _i, _c in enumerate(_row):
-        NEIGHBOURS[_c] = _row[max(0, _i - 1) : _i] + _row[_i + 1 : _i + 2]
+for _key in ("en", "ru", "el"):
+    for _row_keys in LAYOUTS[_key]:
+        for _i, _c in enumerate(_row_keys):
+            NEIGHBOURS[_c] = (
+                _row_keys[max(0, _i - 1) : _i] + _row_keys[_i + 1 : _i + 2]
+            )
+LAUGHTER_BY_SCRIPT = {
+    "cyrillic": ("хаха", "хахаха", "ахахах", "ахаха"),
+    "arabic": ("ههههه", "هههه", "ههههههه"),
+    "hebrew": ("חחחח", "חחחחחח"),
+    "thai": ("555", "5555", "55555"),
+    "hangul": ("ㅋㅋㅋ", "ㅋㅋㅋㅋ", "ㅎㅎ", "ㅎㅎㅎ"),
+    "japanese": ("www", "ｗｗｗ", "笑"),
+    "han": ("哈哈哈", "哈哈", "呵呵"),
+    "greek": ("χαχαχα", "χαχα"),
+}
+LATIN_LAUGHTER = tuple(w for w in LAUGHTER if w.isascii())
+ELONGATE_SCRIPTS = ("latin", "cyrillic", "greek", "arabic", "hebrew")
 
 
 def _typos(rng, text):
+    if script_of(text) not in ("latin", "cyrillic", "greek"):
+        return None
     words = text.split(" ")
     k = max(1, int(len(words) * rng.uniform(0.03, 0.12)))
     for i in rng.sample(range(len(words)), min(k, len(words))):
@@ -1229,17 +1676,24 @@ def _tweet(rng, text):
 
 
 def _elongate(rng, text):
+    script = script_of(text)
     words = text.split(" ")
-    for i in rng.sample(range(len(words)), min(len(words), rng.randint(1, 2))):
-        w = words[i]
-        if w and w[-1].isalpha():
-            words[i] = w + w[-1] * rng.randint(2, 7)
-    if rng.random() < 0.5:
-        words.insert(rng.randint(0, len(words)), rng.choice(LAUGHTER))
+    if script in ELONGATE_SCRIPTS:
+        for i in rng.sample(
+            range(len(words)), min(len(words), rng.randint(1, 2))
+        ):
+            w = words[i]
+            if w and w[-1].isalpha():
+                words[i] = w + w[-1] * rng.randint(2, 7)
+    if rng.random() < 0.5 or script not in ELONGATE_SCRIPTS:
+        laugh = LAUGHTER_BY_SCRIPT.get(script, LATIN_LAUGHTER)
+        words.insert(rng.randint(0, len(words)), rng.choice(laugh))
     return " ".join(words)
 
 
 def _squash(rng, text):
+    if script_of(text) in UNSPACED_SCRIPTS:
+        return None
     words = text.split(" ")
     if len(words) < 3:
         return "".join(words)
@@ -1269,13 +1723,11 @@ def _embed_id(rng, text):
 
 
 def _crop(rng, text):
+    if script_of(text) in UNSPACED_SCRIPTS and len(text) > 8:
+        return _crop_chars(rng, text, 2, 40).strip() or text
     words = text.split()
     if len(words) > 1:
         return " ".join(_crop_words(rng, words, 1, 30))
-    if len(text) > 8 and not is_latin(text):
-        k = rng.randint(2, min(40, len(text)))
-        s = rng.randint(0, len(text) - k)
-        return text[s : s + k]
     return text
 
 
@@ -1341,27 +1793,139 @@ def augment(rng, text, steps=None):
     return text, "+".join(names) or "none"
 
 
-class Context:
-    """Clean rows for the generators that start from real text."""
+# --- context ---------------------------------------------------------------
 
-    def __init__(self, clean, nonlatin, markov=None):
+
+def _freq_table(texts, script):
+    counts = {}
+    for text in texts:
+        for c in text.lower():
+            if _in_script(c, script) or (
+                not c.isascii() and unicodedata.category(c)[0] == "M"
+            ):
+                counts[c] = counts.get(c, 0) + 1
+    if len(counts) < 5:
+        return None
+    chars, cum, total = [], [], 0
+    for c, n in counts.items():
+        chars.append(c)
+        total += n
+        cum.append(total)
+    return chars, cum
+
+
+class Context:
+    """Clean rows for the generators that start from real text.
+
+    `clean(rng)` and `nonlatin(rng)` give (text, lang); `row(rng, lang)` a
+    row of one language; `freq(lang)` that language's letter frequencies;
+    `markov_of(lang)` its character model; `langs(kind)` the languages that
+    have rows, frequencies or a model. The old form Context(clean,
+    nonlatin, markov) over functions returning bare texts still works.
+    """
+
+    def __init__(
+        self,
+        clean,
+        nonlatin,
+        markov=None,
+        by_lang=None,
+        freqs=None,
+        markovs=None,
+    ):
         self._clean, self._nonlatin, self.markov = clean, nonlatin, markov
+        self.by_lang = by_lang or {}
+        self.freqs = freqs or {}
+        self.markovs = markovs or {}
+
+    @staticmethod
+    def _pair(out):
+        if out is None or isinstance(out, tuple):
+            return out
+        return out, SCRIPT_LANG.get(script_of(out), "und")
 
     def clean(self, rng):
-        return self._clean(rng)
+        return self._pair(self._clean(rng)) or ("", "und")
 
     def nonlatin(self, rng):
-        return self._nonlatin(rng)
+        return self._pair(self._nonlatin(rng))
+
+    def row(self, rng, lang):
+        texts = self.by_lang.get(lang)
+        return rng.choice(texts) if texts else None
+
+    def freq(self, lang):
+        return self.freqs.get(lang)
+
+    def markov_of(self, lang):
+        return self.markovs.get(lang)
+
+    def langs(self, kind="rows"):
+        table = {
+            "rows": self.by_lang,
+            "freq": self.freqs,
+            "markov": self.markovs,
+        }[kind]
+        return sorted(table)
 
 
-def list_context(rng, texts, markov_rows=500):
-    """A Context over a list of clean texts (tests, validation, pools)."""
-    texts = [t for t in texts if t.strip()]
-    nonlatin = [t for t in texts if not is_latin(t)]
-    latin = [t for t in texts if is_latin(t)]
-    sample = rng.sample(latin, min(markov_rows, len(latin)))
-    return Context(
-        lambda r: r.choice(texts),
-        lambda r: r.choice(nonlatin) if nonlatin else None,
-        markov_model(sample),
+def build_context(rng, rows, markov_rows=400):
+    """A Context over clean (text, lang) rows. Letter frequencies and
+    character models come from the rows of each language written in its
+    own script (romanised rows count only as rows)."""
+    rows = [
+        (t, norm_lang(lang) or "und") for t, lang in rows if t and t.strip()
+    ]
+    if not rows:
+        return Context(lambda r: None, lambda r: None)
+    by_lang = {}
+    for t, lang in rows:
+        if lang in NOT_LANGS:
+            continue
+        by_lang.setdefault(lang, []).append(t)
+    freqs, markovs = {}, {}
+    for lang in sorted(by_lang):
+        ts = by_lang[lang]
+        script = LANG_SCRIPT.get(lang)
+        if script is None:  # long tail: the script most of its rows use
+            seen = [script_of(t) for t in ts[:50]]
+            script = max(sorted(set(seen)), key=seen.count)
+        native = [
+            t
+            for t in ts
+            if script_of(t) == script
+            or (script == "japanese" and script_of(t) == "han")
+        ]
+        if not native:
+            continue
+        table = _freq_table(native, script)
+        if table:
+            freqs[lang] = table
+        if script not in ("han", "japanese") and len(native) >= 10:
+            sample = rng.sample(native, min(markov_rows, len(native)))
+            model = markov_model(sample, 2, script)
+            if model:
+                markovs[lang] = model
+    nonlatin = [(t, lang) for t, lang in rows if not is_latin(t)]
+    latin = [t for t, lang in rows if is_latin(t)]
+    legacy = markovs.get("en") or markov_model(
+        rng.sample(latin, min(markov_rows, len(latin)))
     )
+    return Context(
+        lambda r: r.choice(rows),
+        lambda r: r.choice(nonlatin) if nonlatin else None,
+        legacy,
+        by_lang,
+        freqs,
+        markovs,
+    )
+
+
+def list_context(rng, texts, markov_rows=400):
+    """A Context over clean texts or (text, lang) rows (tests, validation,
+    pools); a bare text gets the language of its script."""
+    rows = [
+        t if isinstance(t, tuple) else (t, SCRIPT_LANG[script_of(t)])
+        for t in texts
+    ]
+    return build_context(rng, rows, markov_rows)

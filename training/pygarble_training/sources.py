@@ -4,17 +4,22 @@ how rows are cut from its records.
 Roles: informal (informal English, tweets included), prose (English prose),
 short (short answers, queries and utterances), multilingual (other languages
 and scripts), hardneg (names, titles, places, products, code, identifiers).
+The language of each row is its third field (ISO 639-1 where one exists;
+`<lang>-Latn` for romanised text of a non-Latin language).
 
 Every source was checked by streaming a sample on 2026-12-04 (ids and field
 names below are the ones seen then). Downloads are anonymous: build_data sets
 HF_HUB_DISABLE_IMPLICIT_TOKEN=1 and passes token=False.
 """
 
+import bz2
 import csv
 import io
 import os
 import random
 import re
+import tarfile
+import urllib.error
 import urllib.request
 import zipfile
 from dataclasses import dataclass, field
@@ -390,6 +395,474 @@ for _lang in ["en"] + WIKI_LANGS:
             note="paragraphs, and article titles as hard negatives",
         )
     )
+# --- multilingual and romanised sources (added 2026-12-04) -----------------
+# Language tags are ISO 639-1 where one exists; romanised text of a
+# language with another native script is tagged `<lang>-Latn` (hi-Latn,
+# ar-Latn, zh-Latn, ...). Rows not in English keep the role multilingual,
+# as the wiki and MASSIVE rows do; English rows keep their own role.
+
+ISO3 = {
+    "eng": "en",
+    "spa": "es",
+    "fra": "fr",
+    "deu": "de",
+    "por": "pt",
+    "ita": "it",
+    "nld": "nl",
+    "rus": "ru",
+    "ukr": "uk",
+    "pol": "pl",
+    "tur": "tr",
+    "ara": "ar",
+    "arb": "ar",
+    "ary": "ar",
+    "ars": "ar",
+    "acq": "ar",
+    "arz": "ar",
+    "apc": "ar",
+    "ajp": "ar",
+    "acm": "ar",
+    "aeb": "ar",
+    "pes": "fa",
+    "fas": "fa",
+    "prs": "fa",
+    "heb": "he",
+    "hin": "hi",
+    "ben": "bn",
+    "tam": "ta",
+    "urd": "ur",
+    "cmn": "zh",
+    "zho": "zh",
+    "yue": "yue",
+    "jpn": "ja",
+    "kor": "ko",
+    "tha": "th",
+    "vie": "vi",
+    "ind": "id",
+    "ell": "el",
+    "swe": "sv",
+    "fin": "fi",
+    "hun": "hu",
+    "ces": "cs",
+    "ron": "ro",
+    "dan": "da",
+    "nor": "no",
+    "nob": "no",
+    "bul": "bg",
+    "srp": "sr",
+    "hrv": "hr",
+    "tel": "te",
+    "mar": "mr",
+    "guj": "gu",
+    "pan": "pa",
+    "kan": "kn",
+    "mal": "ml",
+    "npi": "ne",
+    "nep": "ne",
+    "zsm": "ms",
+    "msa": "ms",
+    "swh": "sw",
+    "swa": "sw",
+    "tgl": "tl",
+    "fil": "tl",
+    "kat": "ka",
+    "hye": "hy",
+    "cat": "ca",
+    "eus": "eu",
+    "glg": "gl",
+    "lit": "lt",
+    "lav": "lv",
+    "est": "et",
+    "slk": "sk",
+    "slv": "sl",
+    "bel": "be",
+    "kaz": "kk",
+    "uzb": "uz",
+    "aze": "az",
+    "amh": "am",
+    "som": "so",
+    "hau": "ha",
+    "yor": "yo",
+    "ibo": "ig",
+    "zul": "zu",
+    "afr": "af",
+    "isl": "is",
+    "gle": "ga",
+    "cym": "cy",
+    "epo": "eo",
+    "sin": "si",
+    "kir": "ky",
+    "sna": "sn",
+    "wol": "wo",
+    "pbt": "ps",
+    "plt": "mg",
+}
+TWEET_LANGS = {
+    "arabic": "ar",
+    "english": "en",
+    "french": "fr",
+    "german": "de",
+    "hindi": "hi",
+    "italian": "it",
+    "portuguese": "pt",
+    "spanish": "es",
+}
+NON_LATIN = set(
+    "ru uk bg sr el ar fa ur he hi mr ne bn ta te gu pa kn ml si sd zh yue "
+    "ja ko th ka hy am kk be".split()
+)
+
+
+def lang2(code):
+    code = (code or "").strip().lower().replace("-", "_")
+    base = code.split("_")[0]
+    return ISO3.get(base, base) or "und"
+
+
+def tag(text, lang):
+    """`lang`, or `lang-Latn` for romanised text of a non-Latin language."""
+    if lang in NON_LATIN and text and generators.is_latin(text):
+        return f"{lang}-Latn"
+    return lang
+
+
+def role_of(lang, english_role):
+    return english_role if lang == "en" else "multilingual"
+
+
+def aya(rec, src):
+    lang = lang2(rec.get("language_code"))
+    text = rec.get("inputs") or ""
+    yield text, role_of(lang, "short"), tag(text, lang)
+    for p in list(paragraphs(rec.get("targets")))[:3]:
+        yield p, role_of(lang, "prose"), tag(p, lang)
+
+
+def mkqa(rec, src):
+    queries = rec.get("queries") or {}
+    for code in sorted(queries):
+        lang = lang2(code)
+        text = queries[code]
+        # non-Latin queries often keep English names: code-switched, so
+        # the language stays as given rather than tagged romanised
+        yield text, role_of(lang, "short"), lang
+
+
+def tweets_ml(rec, src):
+    lang = TWEET_LANGS.get((rec.get("lang") or "").lower(), "und")
+    text = rec.get("text") or ""
+    yield text, role_of(lang, "informal"), tag(text, lang)
+
+
+def dakshina(rec, src):
+    lang = src.lang
+    yield rec.get("native"), None, lang
+    yield rec.get("romanized"), None, f"{lang}-Latn"
+
+
+def hinglish_dog(rec, src):
+    tr = rec.get("translation") or {}
+    yield tr.get("hi_en"), "multilingual", "hi-Latn"
+    yield tr.get("en"), "informal", "en"
+
+
+def tanglish(rec, src):
+    yield rec.get("text"), None, "ta-Latn"
+
+
+def fineweb2(rec, src):
+    base = src.lang.split("-")[0]
+    for p in paragraphs(rec.get("text")):
+        yield p, None, tag(p, base)
+
+
+# Tatoeba: per-language sentence exports (CC BY 2.0 FR), downloaded whole
+# (one bz2 file per language) and read round-robin so a per-language cap
+# fills every language.
+TATOEBA = "https://downloads.tatoeba.org/exports/"
+TATOEBA_LANGS = (
+    "eng spa fra deu por ita nld rus ukr pol tur ara pes heb hin ben tam urd "
+    "cmn jpn kor tha vie ind ell swe fin hun ces ron bul ukr"
+).split()
+TATOEBA_LANGS = tuple(dict.fromkeys(TATOEBA_LANGS))
+
+S += [
+    Source(
+        "aya",
+        "Apache-2.0",
+        "https://huggingface.co/datasets/CohereLabs/aya_dataset",
+        "multilingual",
+        aya,
+        data_files="hf://datasets/CohereLabs/aya_dataset/data/"
+        "train-*.parquet",
+        lang="mul",
+        note="human-written prompts and answers, 65 languages",
+    ),
+    Source(
+        "mkqa",
+        "CC-BY-3.0",
+        "https://huggingface.co/datasets/apple/mkqa",
+        "multilingual",
+        mkqa,
+        data_files="hf://datasets/apple/mkqa@refs%2Fconvert%2Fparquet/"
+        "mkqa/train/0000.parquet",
+        lang="mul",
+        note="10k open-domain questions in 26 languages (the parquet "
+        "conversion; the repo is a loading script)",
+    ),
+    Source(
+        "tweets_ml",
+        "CC-BY-3.0 (as tagged on the mteb mirror of "
+        "cardiffnlp/tweet_sentiment_multilingual)",
+        "https://huggingface.co/datasets/mteb/tweet_sentiment_multilingual",
+        "multilingual",
+        tweets_ml,
+        data_files="hf://datasets/mteb/tweet_sentiment_multilingual/data/"
+        "*.parquet",
+        lang="mul",
+        note="tweets in ar, de, en, es, fr, hi, it, pt",
+    ),
+    Source(
+        "hinglish_dog",
+        "CC-BY-SA-3.0 / GFDL",
+        "https://huggingface.co/datasets/festvox/cmu_hinglish_dog",
+        "multilingual",
+        hinglish_dog,
+        data_files="hf://datasets/festvox/cmu_hinglish_dog/data/*.parquet",
+        lang="hi-Latn",
+        note="Hinglish (romanised, code-switched) chat turns with their "
+        "English originals",
+    ),
+    Source(
+        "tanglish",
+        "CC-BY-4.0",
+        "https://huggingface.co/datasets/vishnu-n/Tanglish-Corpus-185k",
+        "multilingual",
+        tanglish,
+        data_files="hf://datasets/vishnu-n/Tanglish-Corpus-185k/"
+        "tanglish_corpus.jsonl",
+        lang="ta-Latn",
+        note="romanised, code-switched Tamil Reddit comments",
+        extra={"format": "json"},
+    ),
+    Source(
+        "tatoeba",
+        "CC-BY-2.0-FR",
+        "https://tatoeba.org/en/downloads",
+        "multilingual",
+        None,
+        kind="tatoeba",
+        lang="mul",
+        note="short sentences, round-robin over "
+        f"{len(TATOEBA_LANGS)} languages; English rows are role short",
+    ),
+]
+for _lang in "bn gu hi kn ml mr pa sd si ta te ur".split():
+    S.append(
+        Source(
+            f"dakshina_{_lang}",
+            "CC-BY-SA-4.0 (upstream google-research-datasets/dakshina)",
+            "https://huggingface.co/datasets/Anvesh-Lankala/"
+            "Copy_Dakshina_Google_research_dataset",
+            "multilingual",
+            dakshina,
+            data_files="hf://datasets/Anvesh-Lankala/"
+            f"Copy_Dakshina_Google_research_dataset/data/{_lang}-*.parquet",
+            lang=_lang,
+            note="Wikipedia sentences and their manual romanisation "
+            f"({_lang} and {_lang}-Latn)",
+        )
+    )
+# FineWeb-2 web text (ODC-By-1.0): the romanised configs are real
+# romanised writing (Hinglish, Arabizi, Roman Urdu, ...).
+FINEWEB2 = {
+    "hi-Latn": "hin_Latn",
+    "ur-Latn": "urd_Latn",
+    "bn-Latn": "ben_Latn",
+    "ta-Latn": "tam_Latn",
+    "ar-Latn": "arb_Latn",
+    "te-Latn": "tel_Latn",
+    "mr-Latn": "mar_Latn",
+}
+for _lang, _cfg in FINEWEB2.items():
+    S.append(
+        Source(
+            f"fineweb2_{_cfg.lower()}",
+            "ODC-By-1.0",
+            "https://huggingface.co/datasets/HuggingFaceFW/fineweb-2",
+            "multilingual",
+            fineweb2,
+            data_files="hf://datasets/HuggingFaceFW/fineweb-2/data/"
+            f"{_cfg}/train/*.parquet",
+            lang=_lang,
+            note=f"web paragraphs, config {_cfg}",
+        )
+    )
+
+
+def _fetch(url, raw_dir):
+    os.makedirs(raw_dir, exist_ok=True)
+    path = os.path.join(raw_dir, url.rstrip("/").split("/")[-1])
+    if not os.path.exists(path):
+        urllib.request.urlretrieve(url, path + ".part")
+        os.replace(path + ".part", path)
+    return path
+
+
+def _tatoeba_texts(path):
+    with bz2.open(path, "rt", encoding="utf-8") as f:
+        for line in f:
+            parts = line.rstrip("\n").split("\t")
+            if len(parts) >= 3:
+                yield parts[2]
+
+
+def _tatoeba_file(raw_dir, l3):
+    try:
+        return _fetch(
+            f"{TATOEBA}per_language/{l3}/{l3}_sentences.tsv.bz2",
+            os.path.join(raw_dir, "tatoeba"),
+        )
+    except urllib.error.HTTPError as e:  # no export for this language
+        print(f"[tatoeba] {l3}: {e}", flush=True)
+        return None
+
+
+def tatoeba_rows(src, raw_dir):
+    from concurrent.futures import ThreadPoolExecutor
+
+    with ThreadPoolExecutor(8) as pool:  # one file per language
+        paths = list(
+            pool.map(lambda l3: _tatoeba_file(raw_dir, l3), TATOEBA_LANGS)
+        )
+    its = [
+        (lang2(l3), _tatoeba_texts(path))
+        for l3, path in zip(TATOEBA_LANGS, paths)
+        if path
+    ]
+    while its:
+        for item in list(its):
+            text = next(item[1], None)
+            if text is None:
+                its.remove(item)
+                continue
+            lang = item[0]
+            yield text, role_of(lang, "short"), tag(text, lang)
+
+
+TONE = re.compile("(?<=[a-z\u00fc])[1-6\u00b9\u00b2\u00b3\u2074-\u2076]")
+
+
+def pinyin_rows(src, raw_dir):
+    """Tatoeba's pinyin (cmn) and jyutping (yue) transcriptions; tone
+    numbers dropped from most rows, the way people type pinyin."""
+    path = _fetch(
+        TATOEBA + "transcriptions.tar.bz2", os.path.join(raw_dir, "tatoeba")
+    )
+    with tarfile.open(path) as tar:
+        member = [m for m in tar.getmembers() if m.name.endswith(".csv")][0]
+        data = io.TextIOWrapper(tar.extractfile(member), encoding="utf-8")
+        for line in data:
+            parts = line.rstrip("\n").split("\t")
+            if len(parts) < 5 or parts[2] != "Latn":
+                continue
+            if parts[1] not in ("cmn", "yue"):
+                continue
+            text = parts[4].replace(" .", ".").replace(" ?", "?")
+            text = text.replace(" ,", ",").replace(" !", "!")
+            if int(parts[0]) % 10 < 7:
+                text = TONE.sub("", text)
+            yield text, None, lang2(parts[1]) + "-Latn"
+
+
+TRANSLIT = {
+    "а": ("a",),
+    "б": ("b",),
+    "в": ("v",),
+    "г": ("g",),
+    "д": ("d",),
+    "е": ("e",),
+    "ё": ("yo", "e", "jo"),
+    "ж": ("zh", "j"),
+    "з": ("z",),
+    "и": ("i",),
+    "й": ("y", "i", "j"),
+    "к": ("k",),
+    "л": ("l",),
+    "м": ("m",),
+    "н": ("n",),
+    "о": ("o",),
+    "п": ("p",),
+    "р": ("r",),
+    "с": ("s",),
+    "т": ("t",),
+    "у": ("u",),
+    "ф": ("f",),
+    "х": ("h", "kh", "x"),
+    "ц": ("ts", "c"),
+    "ч": ("ch",),
+    "ш": ("sh",),
+    "щ": ("sch", "shch"),
+    "ъ": ("",),
+    "ы": ("y",),
+    "ь": ("", "'"),
+    "э": ("e",),
+    "ю": ("yu", "ju"),
+    "я": ("ya", "ja"),
+}
+
+
+def translit(text, variant):
+    """Russian in Latin letters the informal way ("translit"); `variant`
+    picks one spelling for each letter that has several."""
+    out = []
+    for c in text:
+        opts = TRANSLIT.get(c.lower())
+        if opts is None:
+            out.append(c)
+            continue
+        t = opts[variant % len(opts)]
+        out.append(t.capitalize() if c.isupper() else t)
+    return "".join(out)
+
+
+def translit_rows(src, raw_dir):
+    """Russian Tatoeba sentences written in translit (rule-romanised real
+    sentences, word boundaries kept)."""
+    for i, text in enumerate(_tatoeba_texts(_tatoeba_file(raw_dir, "rus"))):
+        yield translit(text, i % 6), None, "ru-Latn"
+
+
+S += [
+    Source(
+        "tatoeba_pinyin",
+        "CC-BY-2.0-FR",
+        "https://tatoeba.org/en/downloads",
+        "multilingual",
+        None,
+        kind="pinyin",
+        lang="zh-Latn",
+        note="Tatoeba's pinyin (zh-Latn) and jyutping (yue-Latn) "
+        "transcriptions",
+    ),
+    Source(
+        "translit_ru",
+        "CC-BY-2.0-FR",
+        "https://tatoeba.org/en/downloads",
+        "multilingual",
+        None,
+        kind="translit",
+        lang="ru-Latn",
+        note="Russian Tatoeba sentences rule-romanised (translit); derived, "
+        "not typed that way by the authors",
+    ),
+]
+KINDS = {
+    "tatoeba": tatoeba_rows,
+    "pinyin": pinyin_rows,
+    "translit": translit_rows,
+}
+
 SOURCES = {s.id: s for s in S}
 
 
@@ -399,7 +872,7 @@ def records(src):
 
     if src.data_files:
         yield from load_dataset(
-            "parquet",
+            src.extra.get("format", "parquet"),
             data_files=src.data_files,
             split="train",
             streaming=True,
@@ -443,6 +916,8 @@ def rows(src, raw_dir, seed):
         it = geonames_rows(src, raw_dir)
     elif src.kind == "synthetic":
         it = synthetic_rows(seed)
+    elif src.kind in KINDS:
+        it = KINDS[src.kind](src, raw_dir)
     else:
         it = (t for rec in records(src) for t in src.extract(rec, src))
     for text, role, lang in it:

@@ -18,7 +18,9 @@ checks and the fixed validation set from a config.
    letter word seen twice in their clean rows (en, de, es). Sources with
    use "holdout" are written to DATA/realcheck/<id>.jsonl and never enter
    training: their texts join the exclusion filter of every training row.
-3. Merge: a source with more than 5 benchmark matches is dropped whole;
+3. Merge: a source with more than 5 distinctive benchmark matches (the
+   normalised text has at least data.match_min_chars characters and
+   data.match_min_words words; 0 and 0 count every match) is dropped whole;
    rows matching a held-out real text are dropped and counted; rows are
    deduplicated across sources; a hash-chosen share is held out (at least
    data.holdout_min_per_lang rows per role and language). Clean rows of the
@@ -67,6 +69,12 @@ NEEDS_VOCAB = ("pan_wvc10", "pan_wvc11", "dga")
 
 def norm(text):
     return " ".join(unicodedata.normalize("NFKC", text).casefold().split())
+
+
+def match_size(text):
+    """(characters, words) of a normalised text: the size of a match."""
+    t = norm(text)
+    return len(t), len(t.split())
 
 
 def key(text):
@@ -245,7 +253,7 @@ def _build_source(
                     continue
                 seen.add(k)
                 if k in excluded:
-                    matches.append(text[:80])
+                    matches.append(match_size(text))
                     continue
                 rec = {"t": text, "r": role, "l": lang}
                 f.write(json.dumps(rec, ensure_ascii=False) + "\n")
@@ -276,6 +284,7 @@ def _build_source(
         "roles": dict(roles),
         "languages": dict(langs.most_common()),
         "benchmark_matches": len(matches),
+        "match_sizes": matches,
         "timed_out": timed_out,
         "seconds": round(time.time() - t0),
     }
@@ -302,7 +311,7 @@ def build_real(sid, opts, out_dir, raw_dir, seed, excl_path, vocab_path, lim):
     src = REAL_SOURCES[sid]
 
     def run():
-        t0, seen, matches, timed_out = time.time(), set(), 0, False
+        t0, seen, matches, timed_out = time.time(), set(), [], False
         counts = collections.Counter()
         tmp = os.path.join(out_dir, f"{sid}.jsonl.part")
         with open(tmp, "w", encoding="utf-8") as f:
@@ -318,7 +327,7 @@ def build_real(sid, opts, out_dir, raw_dir, seed, excl_path, vocab_path, lim):
                         continue
                     seen.add(k)
                     if k in excluded:
-                        matches += 1
+                        matches.append(match_size(r["text"]))
                         continue
                     rec = {
                         "t": r["text"],
@@ -345,7 +354,8 @@ def build_real(sid, opts, out_dir, raw_dir, seed, excl_path, vocab_path, lim):
             "labels": dict(lab),
             "languages": sorted({lang for _y, lang in counts}),
             "source_stats": src.extra.get("stats"),
-            "benchmark_matches": matches,
+            "benchmark_matches": len(matches),
+            "match_sizes": matches,
             "timed_out": timed_out,
             "seconds": round(time.time() - t0),
         }
@@ -432,13 +442,18 @@ def merge(cfg, out, src_dir, real_dir, holdout_keys):
             sdir = real_dir if real else src_dir
             with open(os.path.join(sdir, f"{sid}.json")) as f:
                 s = json.load(f)
-            s["dropped"] = s["benchmark_matches"] > MAX_MATCHES
+            s["distinctive_matches"] = sum(
+                c >= d.get("match_min_chars", 25)
+                and w >= d.get("match_min_words", 4)
+                for c, w in s.pop("match_sizes", [])
+            )
+            s["dropped"] = s["distinctive_matches"] > MAX_MATCHES
             s["kept"], s["holdout_matches"], s["positives_kept"] = 0, 0, 0
             stats[sid] = s
             if s["dropped"]:
                 print(
-                    f"[{sid}] dropped: {s['benchmark_matches']} benchmark "
-                    "matches",
+                    f"[{sid}] dropped: {s['distinctive_matches']} "
+                    "distinctive benchmark matches",
                     flush=True,
                 )
                 continue
@@ -661,6 +676,7 @@ def main():
     for sid in holdouts:
         with open(os.path.join(real_dir, f"{sid}.json")) as f:
             stats[sid] = json.load(f)
+        stats[sid].pop("match_sizes", None)
     valid = build_valid(cfg, out)
     roles, langs = collections.Counter(), collections.Counter()
     for (role, lang), n in by_lang.items():

@@ -61,6 +61,7 @@ class Classifier(L.LightningModule):
             ignore_mismatched_sizes=True,
             dtype=torch.float32,
         )
+        self.model.train()  # from_pretrained returns it in eval mode
         self.teacher = None
         if teacher:
             self.teacher = AutoModelForSequenceClassification.from_pretrained(

@@ -15,6 +15,13 @@ data:
   valid_real_rows: 1500          # held-out real positives in valid
   real_valid_share: 0.1          # of each real source's positives
   real_raw_dir: data/raw_real    # real-gibberish downloads (cached)
+  # Every row equal to a benchmark text is dropped; a source is dropped
+  # whole when more than 5 of its matches are distinctive (normalised text
+  # of at least 25 characters and 4 words). Short matches ("ok", a city, a
+  # domain) say nothing about a source containing the benchmark; with 0
+  # and 0 every match counts (dropped 25 of 56 sources on 2026-12-04).
+  match_min_chars: 25
+  match_min_words: 4
   vocab_sources: [wiki_en, wiki_de, wiki_es]   # PAN-WVC/DGA vocabulary
   # Real sources (real_sources.py). use=holdout ones (pan_wvc10, pdfbench,
   # ftfy_wild) go to DATA/realcheck only; role: of their clean rows.
