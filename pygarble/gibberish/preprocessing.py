@@ -6,7 +6,6 @@ from dataclasses import dataclass
 from functools import cached_property
 from typing import FrozenSet, List, Tuple
 
-
 # Latin letters that NFKD leaves whole. Some map to two letters, so the
 # folded string can be longer than the original; every consumer either
 # re-tokenises the folded string or keeps offsets from the raw text.
