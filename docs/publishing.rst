@@ -266,7 +266,7 @@ Validation and maintenance
 .. code-block:: bash
 
    python -m sphinx -n -W --keep-going -b html docs /tmp/pygarble-docs
-   python paper/scripts/check_discovery.py /tmp/pygarble-docs
+   python tools/check_discovery.py /tmp/pygarble-docs
 
 The discovery check validates sitemap coverage and ``lastmod`` dates, the
 project-path ``robots.txt``, canonical URLs, descriptions,

@@ -103,7 +103,7 @@ jobs:
     - name: Exercise optional backends without Python network access
       run: |
         gitleaks version
-        pytest tests/test_screening*.py -v --tb=short
+        pytest tests/screening/test_screening.py tests/screening/test_screening_backends.py tests/screening/test_screening_gitleaks.py tests/cli/test_screening_cli.py -v --tb=short
 
   quality:
     runs-on: ubuntu-latest
@@ -118,17 +118,17 @@ jobs:
         cache: pip
         cache-dependency-path: pyproject.toml
     - run: pip install -e ".[dev]"
-    - run: black --check pygarble tests paper/scripts paper/regression docs/_ext
-    - run: isort --check-only pygarble tests paper/scripts paper/regression docs/_ext
-    - run: flake8 pygarble tests paper/scripts paper/regression docs/_ext
+    - run: black --check pygarble tests tools conformance paper/scripts docs/_ext
+    - run: isort --check-only pygarble tests tools conformance paper/scripts docs/_ext
+    - run: flake8 pygarble tests tools conformance paper/scripts docs/_ext
     - run: mypy pygarble
-    - run: python paper/scripts/update_strategy_docs.py --check
+    - run: python tools/update_strategy_docs.py --check
     - name: Read the pinned word-list source
       id: wordlist
       run: |
         python - >> "$GITHUB_OUTPUT" <<'PY'
         import json
-        curation = json.load(open("paper/scripts/data_curation.json"))
+        curation = json.load(open("tools/data_curation.json"))
         print("url=" + curation["source_url"])
         print("sha256=" + curation["source_sha256"])
         PY
@@ -148,11 +148,11 @@ jobs:
         curl -fsSL --retry 3 --retry-all-errors --retry-delay 5 -o "$WORDLIST" "$URL"
         echo "$SHA256  $WORDLIST" | sha256sum --check
     - name: Verify generated data
-      run: python paper/scripts/generate_data.py --check --source "$WORDLIST"
+      run: python tools/generate_data.py --check --source "$WORDLIST"
     - name: Golden corpus reproduces
-      run: python paper/regression/golden.py --check
+      run: python conformance/golden.py --check
     - name: Golden scan corpus
-      run: python paper/regression/golden_scan.py --check
+      run: python conformance/golden_scan.py --check
 
   build:
     runs-on: ubuntu-latest

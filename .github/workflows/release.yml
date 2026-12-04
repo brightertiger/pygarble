@@ -42,8 +42,8 @@ jobs:
       - if: matrix.python-version == '3.12'
         name: Golden corpora reproduce
         run: |
-          python paper/regression/golden.py --check
-          python paper/regression/golden_scan.py --check
+          python conformance/golden.py --check
+          python conformance/golden_scan.py --check
 
   # Build once; every later job publishes these exact files.
   build:

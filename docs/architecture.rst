@@ -142,12 +142,13 @@ repository keeps that evidence apart from the library:
 
    pygarble/           # installable library and compatibility pointers
    tests/              # package unit and integration tests
+   tools/              # data and documentation generation, discovery checks
+   conformance/        # golden vectors, scan vectors, throughput (port contract)
    docs/               # maintained website and user guides
    paper/
      preprint/         # preprint LaTeX source, generated tables and PDF
      benchmark/        # frozen protocol, deviations, manifest and results
-     regression/       # engineering fixtures, golden checks and throughput
-     scripts/          # data/docs generation and documentation checks
+     scripts/
        benchmark/      # benchmark scoring, verification and preprint tables
 
 Only ``pygarble`` is installed as library code. The benchmark's baselines and

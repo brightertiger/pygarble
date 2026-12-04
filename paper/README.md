@@ -13,9 +13,9 @@ is archived on Zenodo under DOI [10.5281/zenodo.23312785](https://doi.org/10.528
   predictions for every method.
 - `scripts/benchmark/`: the code that builds the manifest, scores the
   methods, recomputes the metrics and draws the preprint figure and tables.
-- `scripts/`: the package-data and documentation maintenance scripts.
-- `regression/`: fast engineering fixtures and golden checks for the library.
-  They are not a research benchmark.
+
+The library's own tooling lives outside this directory: `tools/` (data and
+documentation generation) and `conformance/` (golden vectors and checks).
 
 Start with the [preprint PDF](preprint/main.pdf), the
 [protocol](benchmark/protocol.md) and the [results](benchmark/results/results.md).
