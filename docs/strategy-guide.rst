@@ -445,7 +445,9 @@ A populated cache with ``HF_HUB_OFFLINE=1`` also works.
 
 The score is the model's probability of the gibberish class. Text longer
 than one model window (126 pieces) is scored as the mean of three windows at
-its start, middle and end; only the first 20,000 characters are read.
+its start, middle and end; only the first 20,000 characters are read. Lone
+surrogates (from ``surrogateescape`` decoding) are replaced with U+FFFD
+before tokenizing, because the tokenizer does not accept them.
 
 Speed: about 1.6 ms per short text on one thread of an Apple M2, and a median
 of 5.9 ms per text on the training validation rows on one thread of a server
