@@ -169,6 +169,12 @@ def _fisher_tails(
         )
     from ..data import SCORE_NULL_TAILS, TAIL_GRID
 
+    untabled = [s.value for s in members if s.value not in SCORE_NULL_TAILS]
+    if untabled:
+        raise ValueError(
+            "voting='fisher' has no null-score table for "
+            + ", ".join(untabled)
+        )
     return {s.value: SCORE_NULL_TAILS[s.value] for s in members}, TAIL_GRID
 
 

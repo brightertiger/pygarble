@@ -1,0 +1,165 @@
+# Stage 1 of the full run: the 12-layer MiniLM on the full data (README).
+# Also the data definition every other config inherits.
+name: minilm12
+seed: 20261204
+benchmark_dir: data/benchmark   # run_all.sh passes its files to build_data
+
+data:
+  dir: data/full
+  workers: 14                    # sources streamed in parallel
+  source_limit_s: 900            # per source; rows so far kept, timed_out
+  holdout_rows: 60000            # clean rows held out for validation
+  holdout_min_per_lang: 300      # per (role, language)
+  valid_rows: 20000              # half clean, half positives
+  valid_min_per_lang: 120        # clean rows per core language and romanised group
+  valid_real_rows: 1500          # held-out real positives in valid
+  real_valid_share: 0.1          # of each real source's positives
+  real_raw_dir: data/raw_real    # real-gibberish downloads (cached)
+  # Every row equal to a benchmark text is dropped; a source is dropped
+  # whole when more than 5 of its matches are distinctive (normalised text
+  # of at least 25 characters and 4 words). Short matches ("ok", a city, a
+  # domain) say nothing about a source containing the benchmark; with 0
+  # and 0 every match counts (dropped 25 of 56 sources on 2026-12-04).
+  match_min_chars: 25
+  match_min_words: 4
+  vocab_sources: [wiki_en, wiki_de, wiki_es]   # PAN-WVC/DGA vocabulary
+  # Real sources (real_sources.py). use=holdout ones (pan_wvc10, pdfbench,
+  # ftfy_wild) go to DATA/realcheck only; role: of their clean rows.
+  real:
+    icdar2019: {role: prose}
+    pleias_ocr: {role: prose}
+    dga: {role: hardneg}
+    pan_wvc11: {role: informal}
+    pan_wvc10: {}
+    pdfbench: {}
+    ftfy_wild: {}
+  # cap: rows of any role, or rows per role (+ per_lang: rows per language)
+  # English about 35 percent of clean rows, the other core languages about
+  # 55 percent, the long tail about 10 percent (SPEC-TRAIN-ADDENDUM 1).
+  sources:
+    civil_comments: 350000
+    amazon_polarity: 200000
+    go_emotions: 50000
+    measuring_hate_speech: 40000
+    hatexplain: 20000
+    financial_tweets: 40000
+    tweet_qa: {informal: 15000, short: 30000}
+    fineweb_edu: 150000
+    wiki_en: {prose: 100000, hardneg: 40000}
+    gooaq: 150000
+    squad: 50000
+    natural_questions: 40000
+    clinc_oos: 23000
+    banking77: 13000
+    dolly: 15000
+    oasst1: {short: 20000, prose: 15000, multilingual: 40000}
+    massive: {multilingual: 340000, short: 11000, per_lang: 6500}
+    geonames: 100000
+    code_alpaca: 30000
+    self_oss_instruct: 40000
+    synthetic: 150000
+    wiki_ar: {multilingual: 48000, hardneg: 7000}
+    wiki_bn: {multilingual: 48000, hardneg: 7000}
+    wiki_de: {multilingual: 48000, hardneg: 7000}
+    wiki_es: {multilingual: 48000, hardneg: 7000}
+    wiki_fa: {multilingual: 48000, hardneg: 7000}
+    wiki_fr: {multilingual: 48000, hardneg: 7000}
+    wiki_he: {multilingual: 48000, hardneg: 7000}
+    wiki_hi: {multilingual: 48000, hardneg: 7000}
+    wiki_id: {multilingual: 48000, hardneg: 7000}
+    wiki_it: {multilingual: 48000, hardneg: 7000}
+    wiki_ja: {multilingual: 48000, hardneg: 7000}
+    wiki_ko: {multilingual: 48000, hardneg: 7000}
+    wiki_nl: {multilingual: 48000, hardneg: 7000}
+    wiki_pl: {multilingual: 48000, hardneg: 7000}
+    wiki_pt: {multilingual: 48000, hardneg: 7000}
+    wiki_ru: {multilingual: 48000, hardneg: 7000}
+    wiki_ta: {multilingual: 48000, hardneg: 7000}
+    wiki_th: {multilingual: 48000, hardneg: 7000}
+    wiki_tr: {multilingual: 48000, hardneg: 7000}
+    wiki_uk: {multilingual: 48000, hardneg: 7000}
+    wiki_ur: {multilingual: 48000, hardneg: 7000}
+    wiki_vi: {multilingual: 48000, hardneg: 7000}
+    wiki_zh: {multilingual: 48000, hardneg: 7000}
+    # gen's sources (GEN-DONE.md): multilingual short text and romanised
+    # South Asian, Arabic, Chinese and Russian text (tagged <lang>-Latn)
+    aya: {multilingual: 150000, short: 3900, prose: 6000, per_lang: 8000}
+    mkqa: {multilingual: 120000, short: 10000, per_lang: 5000}
+    tweets_ml: {informal: 3100, multilingual: 21000}
+    tatoeba: {short: 25000, multilingual: 300000, per_lang: 15000}
+    hinglish_dog: {multilingual: 10000, informal: 10000}
+    tanglish: 30000
+    tatoeba_pinyin: 80000
+    translit_ru: 30000
+    dakshina_hi: 20000
+    dakshina_bn: 20000
+    dakshina_ta: 20000
+    dakshina_ur: 20000
+    dakshina_gu: 8000
+    dakshina_kn: 8000
+    dakshina_ml: 8000
+    dakshina_mr: 8000
+    dakshina_pa: 8000
+    dakshina_sd: 8000
+    dakshina_si: 8000
+    dakshina_te: 8000
+    fineweb2_hin_latn: 40000
+    fineweb2_urd_latn: 40000
+    fineweb2_ben_latn: 20000
+    fineweb2_arb_latn: 30000
+    fineweb2_tam_latn: 15000
+    fineweb2_tel_latn: 10000
+    fineweb2_mar_latn: 10000
+    wiki_el: {multilingual: 32000, hardneg: 3000}
+    wiki_fi: {multilingual: 32000, hardneg: 3000}
+    wiki_hu: {multilingual: 32000, hardneg: 3000}
+    wiki_sv: {multilingual: 32000, hardneg: 3000}
+    wiki_sw: {multilingual: 32000, hardneg: 3000}
+
+model:
+  base: microsoft/Multilingual-MiniLM-L12-H384
+  tokenizer: FacebookAI/xlm-roberta-base   # same sentencepiece model
+  layers: 12
+  max_length: 128
+
+train:
+  precision: bf16-mixed
+  batch: 256
+  lr: 1.0e-4
+  weight_decay: 0.01
+  warmup_steps: 1000
+  max_steps: 14000               # 4.8 it/s in the smoke run: ~50 min
+  val_check_interval: 2000
+  grad_clip: 1.0
+  log_every: 200
+  p_augment: 0.5
+  # Standalone frequent-token rows (standalone.py): this share of clean
+  # rows is replaced by single frequent tokens, short runs of them, caps
+  # tokens and elongations, from tables counted once from the store
+  # (tokens: path; default DATA/standalone_tokens.json).
+  standalone: {share: 0.1}
+  workers: 12
+  pool_batches: 16
+  real:                          # real positives among the positives seen
+    share: 0.3                   # target; the true share is recorded
+    max_upsample: 20
+    caps: {dga: 0.05}
+
+prune:
+  tops: [20000, 40000, 80000, 250002]
+  clean_rows: 2000000
+  stream_rows: 500000
+  min_agree: 0.999
+  min_agree_lang: 0.995
+
+bundle:
+  name: minilm
+  version: "1.0.0"
+  license: MIT
+  max_chars: 20000
+  gate_rows: 5000
+  min_agree: 0.99
+
+evaluate:
+  speed_rows: 2000
+  benchmark: false   # the lead runs --benchmark-dir once by hand

@@ -1,0 +1,17 @@
+# Linear v2: v1 (linear.yaml) plus the standalone frequent-token rows
+# (standalone.py) as 10 percent of clean rows; NB-SVM at 22 bits only.
+# The token tables go to the run directory: on the box the data directory
+# belongs to the running transformer.
+#   bash scripts/run_linear.sh configs/linear_v2.yaml
+inherit: linear.yaml
+name: linear_v2
+
+train:
+  standalone:
+    share: 0.1
+    tokens: runs/linear_v2/standalone_tokens.json
+
+linear:
+  bits: [22]
+  methods: [nbsvm]
+  standalone_valid_rows: 1000   # held-out standalone rows, scored apart

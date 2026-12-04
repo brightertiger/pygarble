@@ -207,6 +207,14 @@ Release checklist
    **Review deployments**. The GitHub Release follows automatically after
    the PyPI upload succeeds.
 
+Before the first release with the ``neural`` strategy, make the Hugging Face
+Hub repository ``brightertiger/pygarble-minilm`` public. Its default model is
+downloaded from there at the pinned revision in
+``pygarble/gibberish/neural.py`` (``MINILM_REVISION``); while the repository
+is private only the owner's token can download it. Check with a clean cache
+and no token:
+``HF_HUB_DISABLE_IMPLICIT_TOKEN=1 python -c "from pygarble.gibberish.neural import download; print(download(cache_dir='/tmp/pygarble-hub'))"``.
+
 0.9.0 and 0.10.0 were development milestones that were never published, and
 must never be tagged.
 

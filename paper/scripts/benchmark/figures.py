@@ -22,8 +22,6 @@ matplotlib.use("Agg")
 logging.getLogger("fontTools").setLevel(logging.ERROR)
 import matplotlib.pyplot as plt  # noqa: E402
 
-from pygarble.gibberish.registry import Strategy  # noqa: E402
-
 from . import tune  # noqa: E402
 from .data import MANIFEST, REPOSITORY  # noqa: E402
 from .metrics import PREDICTIONS, RESULTS, read_predictions  # noqa: E402
@@ -421,7 +419,7 @@ def macros(
         "nBdup": f"{notes['B_duplicate_text_rows']:,}",
         "mojibakepct": f"{100 * share:.1f}",
         "resamples": f"{metrics['resamples']:,}",
-        "nstrategies": str(len(Strategy)),
+        "nstrategies": str(len(tune.strategy_names())),
         "cpuname": environment["cpu"],
         "pyversion": environment["python"],
         "shaA": next(iter(sources["A"]["files"].values()))[:16],

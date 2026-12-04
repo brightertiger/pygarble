@@ -1,0 +1,18 @@
+# Smoke stage 2 and the smoke pipeline config: see smoke12.yaml.
+inherit: smoke12.yaml
+name: smoke6_distil
+stage1: configs/smoke12.yaml
+
+model:
+  layers: 6
+  init_from: runs/smoke12/hf_best
+
+distill:
+  teacher: runs/smoke12/hf_best
+  alpha: 0.5
+  temperature: 2.0
+
+train:
+  max_steps: 300
+  warmup_steps: 50
+  val_check_interval: 150

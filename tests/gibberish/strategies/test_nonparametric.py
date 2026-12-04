@@ -345,7 +345,9 @@ def test_primed_compression_documents_zlib_dependence():
 
 
 def test_strategy_names_and_order():
-    assert [s.value for s in list(Strategy)[-4:]] == [
+    names = [s.value for s in Strategy]
+    start = names.index("cross_parsing")
+    assert names[start : start + 4] == [
         "cross_parsing",
         "primed_compression",
         "ngram_rank",

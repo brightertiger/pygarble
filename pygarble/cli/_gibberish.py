@@ -21,19 +21,31 @@ def make_detector(args: argparse.Namespace) -> Any:
     from .. import EnsembleDetector, GarbleDetector, Strategy
 
     allowlist = load_allowlist(args.allowlist) if args.allowlist else None
+    options = {}
+    if args.neural_model is not None:
+        if args.strategy != Strategy.NEURAL.value:
+            raise CliError("--neural-model needs --strategy neural")
+        options["model"] = args.neural_model
     try:
         if args.strategy:
-            return GarbleDetector(
+            detector = GarbleDetector(
                 Strategy(args.strategy),
                 threshold=args.threshold,
                 allowlist=allowlist,
+                strategy_kwargs=options,
             )
+            # Learned models load (or download) now, so a load failure is
+            # reported like any usage error instead of mid-stream.
+            load = getattr(detector._strategy_instance, "load", None)
+            if load is not None:
+                load()
+            return detector
         return EnsembleDetector(
             threshold=args.threshold,
             profile=args.profile or "english",
             allowlist=allowlist,
         )
-    except ValueError as error:
+    except (ValueError, ImportError, OSError) as error:
         raise CliError(str(error))
 
 

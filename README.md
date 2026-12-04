@@ -26,6 +26,13 @@ print(detector.predict("Thanks, lgtm. See you at 10."))  # False
 
 The check is English-specific, so personal names and words from other languages can be flagged. Pass `allowlist=` for known terms.
 
+The statistical strategies and profiles are English. An optional multilingual
+`neural` strategy (24 core languages plus romanised South Asian languages and
+pinyin), a small transformer run locally with ONNX Runtime, installs with
+`pip install 'pygarble[neural]'` (Python 3.9+) and downloads its model (about
+108 MB) on first use; it is in no profile. See
+[Choosing strategies](https://brightertiger.github.io/pygarble/strategy-guide.html).
+
 Upgrading from 0.8.0? See [Upgrading and evaluation](#upgrading-and-evaluation) and the [upgrade guide](https://brightertiger.github.io/pygarble/migration.html).
 
 ## Gibberish detection
@@ -98,7 +105,7 @@ for span in result.spans:
 payload = json.dumps(asdict(result))
 ```
 
-All 32 strategies are available through `GarbleDetector` and the `Strategy` enum; see the [strategy guide](https://brightertiger.github.io/pygarble/strategy-guide.html). `analyze()` records the decision, score, status, per-strategy signals and spans (Python string offsets, exclusive end). Empty or wholly inapplicable input returns `False` with status `insufficient_evidence`.
+All 32 built-in strategies and the optional `neural` strategy are available through `GarbleDetector` and the `Strategy` enum; see the [strategy guide](https://brightertiger.github.io/pygarble/strategy-guide.html). `analyze()` records the decision, score, status, per-strategy signals and spans (Python string offsets, exclusive end). Empty or wholly inapplicable input returns `False` with status `insufficient_evidence`.
 
 ```python
 from pygarble.gibberish import EnsembleDetector

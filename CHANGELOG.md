@@ -32,6 +32,17 @@ redaction) are removed. Users who need them should pin `pygarble<0.12`.
 
 ### Added
 
+- Optional `neural` strategy (`Strategy.NEURAL`): a small multilingual
+  transformer classifier (24 core languages plus romanised South Asian
+  languages and pinyin) run with ONNX Runtime, installed with
+  `pip install 'pygarble[neural]'` (Python 3.9 or newer). The default model,
+  `minilm` (version 1.0.0, about 108 MB, pinned Hub revision), downloads from
+  the Hugging Face Hub on first use and is cached;
+  `model` also takes a local bundle directory, and
+  `pygarble.gibberish.neural.download()` fetches a bundle for offline use.
+  Settings `model`, `cache_dir` and `threads`; `--neural-model` on the CLI.
+  It is in no profile; the statistical strategies and profiles remain
+  English. The base package still imports no third-party module.
 - `pygarble --help` describes the gibberish commands and ends with three
   copy-paste examples.
 - The word table gains curated chat abbreviations and common tech tokens

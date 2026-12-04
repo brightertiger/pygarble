@@ -40,6 +40,7 @@ class Strategy(Enum):
     PRIMED_COMPRESSION = "primed_compression"
     NGRAM_RANK = "ngram_rank"
     PERMUTATION_TEST = "permutation_test"
+    NEURAL = "neural"
 
 
 _IMPLEMENTATIONS = {
@@ -96,7 +97,13 @@ _IMPLEMENTATIONS = {
     ),
     Strategy.NGRAM_RANK: ("ngram_rank", "NGramRankStrategy"),
     Strategy.PERMUTATION_TEST: ("permutation_test", "PermutationTestStrategy"),
+    Strategy.NEURAL: ("neural", "NeuralStrategy"),
 }
+
+# Strategies that need an optional extra (strategy -> extra name). They are
+# in no profile and no null-score table, and tools that run every strategy
+# skip them.
+EXTRAS: Dict[Strategy, str] = {Strategy.NEURAL: "neural"}
 
 
 if TYPE_CHECKING:

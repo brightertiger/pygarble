@@ -30,9 +30,9 @@ Run the checks relevant to your change. The CI test matrix covers Python 3.8–3
 .. code-block:: bash
 
    python -m pytest -q
-   black --check pygarble tests tools conformance paper/scripts docs/_ext
-   isort --check-only pygarble tests tools conformance paper/scripts docs/_ext
-   flake8 pygarble tests tools conformance paper/scripts docs/_ext
+   black --check pygarble tests tools conformance paper/scripts docs/_ext training
+   isort --check-only pygarble tests tools conformance paper/scripts docs/_ext training
+   flake8 pygarble tests tools conformance paper/scripts docs/_ext training
    mypy pygarble
    pre-commit run --all-files
    python tools/update_strategy_docs.py --check

@@ -324,9 +324,110 @@ that retries or rejects a response before it reaches a user.
 Tune on your own data
 ---------------------
 
-All 32 strategies remain individually available. Check both valid English inputs
+All 32 built-in strategies remain individually available. Check both valid English inputs
 and expected corruption, including domain terms, identifiers, and short strings.
 Scores are not calibrated probabilities, and no strategy guarantees zero false
 positives. See :doc:`api` for voting and abstention, and :doc:`migration` for changes
 from the previous default. The earlier conditional-trigram experiment is retained in Git history;
 no additional trigram model is shipped by 0.11.0.
+
+Optional neural strategy
+------------------------
+
+``Strategy.NEURAL`` (``"neural"``) scores text with a small multilingual
+transformer classifier run by ONNX Runtime. It was trained with 24 core
+languages (English, Spanish, French, German, Portuguese, Italian, Dutch,
+Russian, Ukrainian, Polish, Turkish, Arabic, Persian, Hebrew, Hindi, Bengali,
+Tamil, Urdu, Chinese, Japanese, Korean, Thai, Vietnamese and Indonesian),
+plus romanised South Asian languages such as Hinglish and pinyin, and a long
+tail of 90 more languages as clean text only. The statistical strategies and
+the profiles remain English. It is in no profile. Use it on its own
+(``GarbleDetector(Strategy.NEURAL)``), as a member of
+``EnsembleDetector(strategies=[...])``, or with ``--strategy neural`` on the
+command line. ``voting="fisher"`` does not accept it, because it has no
+null-score table.
+
+Install it with ``python -m pip install 'pygarble[neural]'``, which adds
+onnxruntime, tokenizers, huggingface_hub and numpy and needs Python 3.9 or
+newer. ``import pygarble`` and the other strategies load none of them. Without
+the extra, constructing the strategy raises ``ImportError`` naming it.
+
+The default model, ``minilm`` (version 1.0.0, pinned to one Hub revision), is
+downloaded from the Hugging Face Hub repository
+``brightertiger/pygarble-minilm`` on the first scoring call, about 108 MB
+(``model.onnx`` 93.8 MB, ``tokenizer.json`` 14.6 MB), and
+kept in the Hugging Face cache (``HF_HOME``, or the ``cache_dir`` setting).
+Later runs read the cache without network access. Settings: ``model`` (a
+registered name or a bundle directory), ``cache_dir`` and ``threads`` (ONNX
+Runtime threads, default 1).
+
+For offline machines and container images, fetch the bundle once with
+``pygarble.gibberish.neural.download(model="minilm", cache_dir=None)``, which
+returns the bundle directory, copy that directory where it is needed, and
+pass it as ``model``:
+
+.. code-block:: console
+
+   $ python -c "from pygarble.gibberish.neural import download; print(download())"
+   $ cp -r <printed directory> /opt/models/pygarble-minilm
+   $ python -c "from pygarble import GarbleDetector, Strategy; d = GarbleDetector(Strategy.NEURAL, model='/opt/models/pygarble-minilm'); print(d.predict('asdkjh qwpoeiru'))"
+   $ pygarble check --strategy neural --neural-model /opt/models/pygarble-minilm -t "asdkjh qwpoeiru"
+
+A populated cache with ``HF_HUB_OFFLINE=1`` also works.
+
+The score is the model's probability of the gibberish class. Text longer
+than one model window (126 pieces) is scored as the mean of three windows at
+its start, middle and end; only the first 20,000 characters are read.
+
+Speed: about 1.6 ms per short text on one thread of an Apple M2, and a median
+of 5.9 ms per text on the training validation rows on one thread of a server
+CPU. For scale, the ``english`` profile takes about 0.07 ms per text. A text
+that needs three windows takes about three times as long.
+
+On the two public datasets of :doc:`benchmarks`, with the same default
+decision, measured through the package and scored once. No row of either
+dataset was read in training, model selection, calibration or thresholds,
+and the 477 training rows from real sources whose text matched a benchmark
+row were dropped. Generated gibberish was not filtered in the recorded
+training run, and 182 of the 3,513 short Survey Junk rows (such as
+``asfg``) coincide with generator output by chance; capture is 0.939 on all
+rows and 0.942 without them.
+
+.. list-table:: Survey Junk capture rate and Tweets vs. Random Strings (English rows)
+   :header-rows: 1
+
+   * - Method
+     - Survey Junk capture
+     - Precision
+     - Recall
+     - FPR
+   * - ``english``
+     - 0.828
+     - 0.656
+     - 0.947
+     - 0.332
+   * - ``english_fusion``
+     - 0.895
+     - 0.907
+     - 0.991
+     - 0.068
+   * - ``neural``
+     - 0.939
+     - 0.992
+     - 0.991
+     - 0.006
+
+The Tweets vs. Random Strings dataset has six more languages that the
+preprint does not use. There ``neural`` reaches precision / recall / FPR of
+0.996 / 0.994 / 0.003 in German, 0.998 / 0.993 / 0.001 in Spanish, 0.983 /
+0.994 / 0.014 in French, 1.000 / 0.989 / 0.000 in Hindi, 0.990 / 1.000 /
+0.008 in Chinese and 0.973 / 0.992 / 0.021 in Arabic. The English profiles
+are not meant for these languages; ``english`` flags over 90 percent of the
+clean Arabic, Hindi and Chinese rows.
+
+Known limits: very short tokens can go either way (``idk``, ``nope`` and
+``soooo`` score just above 0.5); a lone UUID, hex digest or base64 blob is
+treated as clean; readable text with a few mojibake sequences is clean (the
+``mojibake`` strategy covers that). Scores near the threshold can differ
+slightly across CPU architectures because the model is int8-quantised, so
+the strategy is not part of the golden corpus.

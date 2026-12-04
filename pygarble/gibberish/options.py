@@ -174,6 +174,7 @@ PARAMETERS = {
         "scale",
         "shuffles",
     ],
+    "NeuralStrategy": ["cache_dir", "model", "threads"],
 }
 
 

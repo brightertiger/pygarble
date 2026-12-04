@@ -1,0 +1,20 @@
+# Stage 2 of the full run and the pipeline config of run_all.sh: the first
+# 6 layers of the stage 1 model (init from its hf_best), distilled from it.
+inherit: minilm12.yaml
+name: minilm6_distil
+stage1: configs/minilm12.yaml
+
+model:
+  layers: 6
+  init_from: runs/minilm12/hf_best
+
+distill:
+  teacher: runs/minilm12/hf_best
+  alpha: 0.5
+  temperature: 2.0
+
+train:
+  lr: 1.0e-4
+  warmup_steps: 500
+  max_steps: 8500                # 4.8 it/s in the smoke run: ~30 min
+  val_check_interval: 2000

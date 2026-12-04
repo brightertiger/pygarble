@@ -17,6 +17,11 @@ _PROFILES_HELP = (
     "english_fusion, legacy, llm_output, spoofing (default english)"
 )
 
+_NEURAL_MODEL_HELP = (
+    "with --strategy neural: a registered model name (default minilm) "
+    "or a bundle directory"
+)
+
 _FORMAT_HELP = (
     "text and tsv print tabs and line breaks inside the text as escapes "
     "(\\t, \\n, \\r, \\x0b, \\u2028, ...); jsonl is lossless"
@@ -65,6 +70,9 @@ def build_parser() -> argparse.ArgumentParser:
         )
         sub.add_argument("--threshold", type=float, default=0.5)
         sub.add_argument(
+            "--neural-model", default=None, help=_NEURAL_MODEL_HELP
+        )
+        sub.add_argument(
             "--allowlist", default=None, help="file of words never flagged"
         )
         sub.add_argument(
@@ -95,6 +103,7 @@ def build_parser() -> argparse.ArgumentParser:
     cal.add_argument(
         "--allowlist", default=None, help="file of words never flagged"
     )
+    cal.add_argument("--neural-model", default=None, help=_NEURAL_MODEL_HELP)
     cal.add_argument(
         "--objective",
         choices=["f1", "max_fpr"],

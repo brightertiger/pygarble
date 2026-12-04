@@ -12,3 +12,4 @@ global-exclude __pycache__
 global-exclude *.py[co]
 
 include pygarble/py.typed
+recursive-include tests/fixtures/neural_bundle *
