@@ -24,11 +24,10 @@ import json
 import multiprocessing as mp
 import os
 import re
+import subprocess
 import sys
 import tarfile
 import time
-import urllib.error
-import urllib.request
 
 import yaml
 
@@ -99,35 +98,49 @@ def sentences(text, lang, max_chars=1000, split=True, chunk=200):
                 yield p
 
 
+def _leipzig_file(url, deadline):
+    """Sentences of one Leipzig tarball, streamed through curl (which
+    aborts a stalled transfer); FileNotFoundError on 404."""
+    cmd = ["curl", "-sSfL", "--connect-timeout", "30", "--speed-limit"]
+    cmd += ["100000", "--speed-time", "60", url]
+    proc = subprocess.Popen(
+        cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
+    )
+    try:
+        with tarfile.open(fileobj=proc.stdout, mode="r|gz") as tar:
+            for m in tar:
+                if not m.name.endswith("-sentences.txt"):
+                    continue
+                for i, line in enumerate(tar.extractfile(m)):
+                    if i % 1000 == 0 and time.time() > deadline:
+                        raise TimeUp
+                    line = line.decode("utf-8", "replace")
+                    yield line.split("\t", 1)[-1]
+                return
+        raise EOFError("no sentences file")
+    except tarfile.ReadError:
+        if proc.wait() == 22:
+            raise FileNotFoundError(url)
+        raise
+    finally:
+        proc.kill()
+        proc.wait()
+
+
 def _leipzig_texts(job, cfg, deadline, stats):
     for name in job["leipzig"]:
         url = cfg["leipzig_url"].format(name=name)
         for attempt in range(3):
             try:
-                with urllib.request.urlopen(url, timeout=120) as r:
-                    with tarfile.open(fileobj=r, mode="r|gz") as tar:
-                        for m in tar:
-                            if not m.name.endswith("-sentences.txt"):
-                                continue
-                            lines = tar.extractfile(m)
-                            for i, line in enumerate(lines):
-                                if i % 1000 == 0 and time.time() > deadline:
-                                    raise TimeUp
-                                line = line.decode("utf-8", "replace")
-                                yield line.split("\t", 1)[-1]
-                            break
+                yield from _leipzig_file(url, deadline)
                 stats["files"].append(name)
                 break
-            except urllib.error.HTTPError as e:
-                if e.code == 404:
-                    stats["missing"].append(name)
-                    break
-                err = e
+            except FileNotFoundError:
+                break
             except (OSError, EOFError, tarfile.TarError) as e:
-                err = e
-            print(f"[{job['key']}] {name}: {err!r} (retry)", flush=True)
-            time.sleep(10 * (attempt + 1))
-        else:
+                print(f"[{job['key']}] {name}: {e!r} (retry)", flush=True)
+                time.sleep(10 * (attempt + 1))
+        if name not in stats["files"]:
             stats["missing"].append(name)
 
 
