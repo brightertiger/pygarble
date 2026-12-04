@@ -445,7 +445,9 @@ def test_byte_order_mark_is_dropped_from_files_and_allowlists(tmp_path):
     allow = tmp_path / "allow.txt"
     allow.write_text(bom + "bhrgvzlk\n", encoding="utf-8")
     doc = tmp_path / "doc.txt"
-    doc.write_text(bom + "mail jane@example.com\n", encoding="utf-8")
+    # Bytes: pygarble-screen keeps a document's line endings, and text
+    # mode would write "\r\n" on Windows.
+    doc.write_bytes((bom + "mail jane@example.com\n").encode("utf-8"))
     for argv, stdin in [
         (["scan", "--field", "t", str(rows)], None),
         (["scan", "--field", "t"], rows.read_bytes()),

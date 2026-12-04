@@ -8,11 +8,18 @@ import pytest
 
 
 def run(*args, text=""):
-    return subprocess.run(
+    # Bytes both ways: text=True would send "\r\n" on Windows and decode
+    # the output with universal newlines, hiding line-ending changes.
+    result = subprocess.run(
         [sys.executable, "-m", "pygarble.screening", *args],
-        input=text,
-        text=True,
+        input=text.encode("utf-8"),
         capture_output=True,
+    )
+    return subprocess.CompletedProcess(
+        result.args,
+        result.returncode,
+        result.stdout.decode("utf-8"),
+        result.stderr.decode("utf-8", "replace"),
     )
 
 
