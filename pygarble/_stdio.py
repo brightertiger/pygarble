@@ -25,15 +25,27 @@ def is_closed_pipe(error: OSError) -> bool:
     return sys.platform == "win32" and error.errno == errno.EINVAL
 
 
+class StdoutError(Exception):
+    """Standard output is missing, closed or failed to take a write.
+
+    Deliberately not an OSError, so callers cannot mistake it for an input
+    or backend failure. A closed pipe is BrokenPipeError instead.
+    """
+
+
 def _raise_write_error(error: OSError) -> NoReturn:
-    if is_closed_pipe(error) and not isinstance(error, BrokenPipeError):
+    if isinstance(error, BrokenPipeError):
+        raise error
+    if is_closed_pipe(error):
         raise BrokenPipeError(errno.EPIPE, os.strerror(errno.EPIPE)) from error
-    raise error
+    raise StdoutError("cannot write output") from error
 
 
 class DataWriter(io.TextIOWrapper):
-    """Text writer for data output: rows end in "\n" on every platform, and
-    a closed downstream pipe always surfaces as BrokenPipeError."""
+    """Text writer for data output: rows end in "\n" on every platform, a
+    closed downstream pipe always surfaces as BrokenPipeError and any other
+    write failure as StdoutError. It borrows sys.stdout's buffer, so
+    closing it (also when it is garbage-collected) never closes that."""
 
     def write(self, text: str) -> int:
         try:
@@ -47,17 +59,25 @@ class DataWriter(io.TextIOWrapper):
         except OSError as error:
             _raise_write_error(error)
 
+    def close(self) -> None:
+        # The buffer belongs to sys.stdout; release_stdout detaches it.
+        pass
+
 
 def open_stdout(
     errors: str = "strict", line_buffering: bool = False
 ) -> Optional[DataWriter]:
     """A UTF-8 DataWriter over sys.stdout's buffer, regardless of locale or
-    console code page; None when sys.stdout has no buffer. Hand it back
-    with release_stdout so sys.stdout is never closed."""
-    buffer = getattr(sys.stdout, "buffer", None)
+    console code page; None when sys.stdout has no buffer. Raises
+    StdoutError when sys.stdout is missing or closed. Hand the writer back
+    with release_stdout."""
+    stdout = sys.stdout
+    if stdout is None or stdout.closed:
+        raise StdoutError("cannot write output")
+    buffer = getattr(stdout, "buffer", None)
     if buffer is None:
         return None
-    sys.stdout.flush()
+    stdout.flush()
     return DataWriter(
         buffer,
         encoding="utf-8",
@@ -68,16 +88,15 @@ def open_stdout(
 
 
 def release_stdout(writer: Optional[DataWriter]) -> None:
-    """Flush and detach a writer from open_stdout; a closed pipe here is
-    quiet, as it is during the run."""
+    """Detach a writer from open_stdout; never raises and never closes
+    sys.stdout. Callers flush inside their own error handling first, so
+    output still pending here has already failed and is dropped."""
     if writer is None:
         return
     try:
-        writer.flush()
-    except BrokenPipeError:
+        writer.detach()
+    except (OSError, StdoutError, ValueError):
         silence_stdout()
-    # Detach so collecting the wrapper never closes sys.stdout.
-    writer.detach()
 
 
 def silence_stdout() -> None:

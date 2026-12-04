@@ -1,5 +1,7 @@
 """Command-line interface contracts (no subprocess except --version)."""
 
+import errno
+import gc
 import io
 import json
 import subprocess
@@ -472,3 +474,25 @@ def test_byte_order_mark_is_dropped_from_files_and_allowlists(tmp_path):
         text=True,
     )
     assert json.loads(screen.stdout)["text"] == "mail jane@example.com\n"
+
+
+class _FullDisk(io.RawIOBase):
+    def writable(self):
+        return True
+
+    def write(self, data):
+        raise OSError(errno.ENOSPC, "No space left on device")
+
+
+def test_output_write_failure_is_one_line_and_exit_two(monkeypatch, tmp_path):
+    stdout = io.TextIOWrapper(io.BufferedWriter(_FullDisk(), 16))
+    stderr = io.StringIO()
+    monkeypatch.setattr("sys.stdout", stdout)
+    monkeypatch.setattr("sys.stderr", stderr)
+    path = tmp_path / "in.txt"
+    path.write_bytes(b"hello world\n")
+    assert main(["score", str(path)]) == 2
+    gc.collect()
+    assert stderr.getvalue() == "pygarble: cannot write output\n"
+    # The writer borrowed stdout's buffer; collecting it must not close it.
+    assert not stdout.closed

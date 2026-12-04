@@ -6,7 +6,13 @@ import json
 import sys
 from typing import Any, Dict, List, Optional, Sequence, TextIO
 
-from .._stdio import open_stdout, release_stdout, silence_stdout
+from .._stdio import (
+    DataWriter,
+    StdoutError,
+    open_stdout,
+    release_stdout,
+    silence_stdout,
+)
 from .base import BackendError
 from .scanner import CATEGORIES, Scanner
 
@@ -177,15 +183,19 @@ def _run(args: argparse.Namespace, out: TextIO) -> int:
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     args = _parser().parse_intermixed_args(argv)
-    # UTF-8 and the document's own line endings on every platform.
-    writer = open_stdout()
+    writer: Optional[DataWriter] = None
     try:
+        # UTF-8 and the document's own line endings on every platform.
+        writer = open_stdout()
         return _run(args, sys.stdout if writer is None else writer)
     except BrokenPipeError:
         # The reader went away (e.g. `| head`); that is not a failed scan.
         # Point stdout at devnull so the final flush cannot raise again.
         silence_stdout()
         return 0
+    except StdoutError:
+        silence_stdout()
+        return _fail("cannot write output")
     except _Unreadable as error:
         return _fail(f"cannot read input file: {error}")
     except _TooLarge:

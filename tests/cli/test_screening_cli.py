@@ -1,10 +1,15 @@
 """The screening CLI processes whole documents without source-text logs."""
 
+import errno
+import gc
+import io
 import json
 import subprocess
 import sys
 
 import pytest
+
+from pygarble.screening import cli
 
 
 def run(*args, text=""):
@@ -147,3 +152,27 @@ def test_screen_cli_exits_zero_when_reader_closes_pipe(tmp_path):
     err = proc.stderr.read().decode()
     assert proc.wait(timeout=120) == 0, err
     assert "screening failed" not in err
+
+
+class _FullDisk(io.RawIOBase):
+    def writable(self):
+        return True
+
+    def write(self, data):
+        raise OSError(errno.ENOSPC, "No space left on device")
+
+
+def test_output_write_failure_exits_two_and_leaves_stdout_open(
+    monkeypatch, tmp_path
+):
+    stdout = io.TextIOWrapper(io.BufferedWriter(_FullDisk(), 16))
+    stderr = io.StringIO()
+    monkeypatch.setattr("sys.stdout", stdout)
+    monkeypatch.setattr("sys.stderr", stderr)
+    doc = tmp_path / "doc.txt"
+    doc.write_bytes(b"key AKIAIOSFODNN7EXAMPLE\n")
+    assert cli.main(["redact", str(doc)]) == 2
+    gc.collect()
+    assert "cannot write output" in stderr.getvalue()
+    assert "backend" not in stderr.getvalue()
+    assert not stdout.closed
