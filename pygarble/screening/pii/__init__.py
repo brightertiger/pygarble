@@ -178,6 +178,35 @@ def _validate(validator: str, value: str) -> Optional[str]:
     raise ValueError(f"unknown validator {validator!r}")
 
 
+def shorter_ends(validator: str, value: str) -> Tuple[int, ...]:
+    """Ends of the shorter prefixes of a card or IBAN match to retry when
+    the whole match fails validation, longest first. A prefix ends where a
+    separator follows it inside the match, so trailing groups such as an
+    expiry, a CVV or a BIC are dropped ("4111 1111 1111 1111 123") but an
+    unbroken digit run is never cut. An IBAN has one candidate: the prefix
+    as long as its country's IBAN."""
+    if validator == "card":
+        return tuple(
+            index
+            for index in range(len(value) - 1, 0, -1)
+            if value[index] in " -" and value[index - 1].isdigit()
+        )
+    if validator == "iban":
+        expected = IBAN_LENGTHS.get(value[:2])
+        if expected is None:
+            return ()
+        count = 0
+        for index, char in enumerate(value):
+            if char != " ":
+                count += 1
+            if count == expected:
+                after = index + 1
+                if after < len(value) and value[after] == " ":
+                    return (after,)
+                return ()
+    return ()
+
+
 def locale_kinds(locales: Iterable[str]) -> FrozenSet[str]:
     """The kinds some rule can report under these locales."""
     kinds = set(_GENERIC_KINDS)
@@ -267,6 +296,14 @@ class PIIDetector:
                 else:
                     start, end = match.span()
                 verdict = _validate(validator, text[start:end])
+                if verdict is None:
+                    for cut in shorter_ends(validator, text[start:end]):
+                        verdict = _validate(
+                            validator, text[start : start + cut]
+                        )
+                        if verdict is not None:
+                            end = start + cut
+                            break
                 if verdict is None:
                     continue
                 found.append(

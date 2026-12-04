@@ -276,3 +276,23 @@ def test_keyword_rules_accept_a_hyphen_after_the_keyword(text, kind, value):
 )
 def test_keyword_values_still_need_whole_digit_runs(text):
     assert detect(text) == ()
+
+
+def test_card_and_iban_followed_by_extra_groups_are_found_exactly():
+    # Expiry, CVV and BIC after the number used to fail the checksum whole.
+    for text, kind, number in [
+        (
+            "card 4111 1111 1111 1111 12/25",
+            "credit_card",
+            "4111 1111 1111 1111",
+        ),
+        ("card 4111 1111 1111 1111 123", "credit_card", "4111 1111 1111 1111"),
+        (
+            "IBAN AT61 1904 3002 3457 3201 BIC BKAUATWW",
+            "iban",
+            "AT61 1904 3002 3457 3201",
+        ),
+    ]:
+        assert spans(text, detect(text)) == [(kind, number, 1.0)]
+    # An unbroken digit run is never cut into a card number.
+    assert detect("order 41111111111111111234 shipped") == ()
