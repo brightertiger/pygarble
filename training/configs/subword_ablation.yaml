@@ -1,0 +1,16 @@
+# Block ablations of the shipped design (subword.yaml): pieces only and
+# pieces plus shape, fitted on the same pass-1 counts and sample
+# (runs/subword/pass1, linked into runs/subword/ablation/); the shipped
+# files stay those of subword.yaml.
+#   python -m pygarble_training.bigfit configs/subword_ablation.yaml
+inherit: subword.yaml
+name: subword/ablation
+
+bigfit:
+  test_rows: runs/subword/heldout_rows.jsonl
+  ship: xlmr_50k_all18
+  fit_workers: 2
+  prune: {dir: runs/subword}
+  variants:
+    xlmr_50k_pieces_shape: {tokenizer: xlmr_50k, pair_bits: 0, shape: true}
+    xlmr_50k_pieces: {tokenizer: xlmr_50k, pair_bits: 0, shape: false}

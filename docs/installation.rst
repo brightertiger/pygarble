@@ -39,17 +39,20 @@ For an editable checkout:
 When evaluating an unmerged change, check out its reviewed branch or commit
 before the install command.
 
-Optional neural strategy
-------------------------
+Optional learned strategies
+---------------------------
 
 .. code-block:: bash
 
-   python -m pip install 'pygarble[neural]'   # from PyPI
-   python -m pip install -e ".[neural]"       # from a source checkout
+   python -m pip install 'pygarble[multilingual]'  # subword_classifier
+   python -m pip install 'pygarble[neural]'        # neural
+   python -m pip install -e ".[neural]"            # from a source checkout
 
-The ``neural`` extra (Python 3.9 or newer) adds onnxruntime, tokenizers,
-huggingface_hub and numpy for the optional multilingual neural strategy; see
-:doc:`strategy-guide`. The base package needs none of them.
+Both extras need Python 3.9 or newer. ``multilingual`` adds only tokenizers,
+for the ``subword_classifier`` strategy; ``neural`` adds onnxruntime,
+tokenizers, huggingface_hub and numpy for the ``neural`` strategy, and also
+covers ``subword_classifier``. See :doc:`strategy-guide`. The base package,
+including the ``ngram_classifier`` strategy, needs none of them.
 
 Verify the installation
 ------------------------------

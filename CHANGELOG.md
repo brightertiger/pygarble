@@ -52,6 +52,18 @@ redaction) are removed. Users who need them should pin `pygarble<0.12`.
   2.4 MB. `model` (or `--model` on the CLI) loads another table from a
   directory. It is in no profile. Survey Junk capture 0.929; English Tweets
   vs. Random Strings precision 0.983, recall 0.978, FPR 0.011.
+- `subword_classifier` strategy (`Strategy.SUBWORD_CLASSIFIER`),
+  experimental: a multilingual linear classifier over the pieces of a
+  pretrained multilingual subword tokenizer, their adjacent pairs and two
+  shape measures. Needs only tokenizers, through the new `multilingual` extra
+  (`pip install 'pygarble[multilingual]'`, Python 3.9 or newer). No default
+  model is bundled: `model` (or `--model`) takes a model directory you
+  supply, and the default raises an error saying the model is not bundled.
+  The trained candidate (XLM-R vocabulary pruned to 50,000 pieces, fitted on
+  a 7.5 percent sample of the corpus in a time-boxed run) measured below
+  `ngram_classifier` (validation F1 0.923 against 0.969; English tweets FPR
+  0.121 against 0.011), so it is not recommended over `ngram_classifier`
+  today. It is in no profile.
 - `pygarble --help` describes the gibberish commands and ends with three
   copy-paste examples.
 - The word table gains curated chat abbreviations and common tech tokens

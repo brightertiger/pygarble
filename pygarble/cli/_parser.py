@@ -18,8 +18,8 @@ _PROFILES_HELP = (
 )
 
 _MODEL_HELP = (
-    "with --strategy neural or ngram_classifier: the model, a registered "
-    "name or a directory"
+    "with a learned strategy (neural, ngram_classifier, "
+    "subword_classifier): a registered model name or a directory"
 )
 
 _FORMAT_HELP = (

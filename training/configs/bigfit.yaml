@@ -1,0 +1,38 @@
+# Shared by the models fitted out of core on the large clean corpus
+# (bigfit.py): subword.yaml and linear_v3.yaml. Data, generators, real
+# positives, validation set and standalone rows of linear_v2.yaml.
+inherit: linear_v2.yaml
+
+train:
+  standalone:
+    share: 0.1
+    tokens: runs/linear_v2/standalone_tokens.json   # read only
+
+bigfit:
+  corpus: /workspace/bigcorpus     # clean/<lang>/<source>.txt.gz, manifest
+  store: true              # plus the transformer's clean store
+  workers: 12
+  segment_rows: 1000000    # lines per job
+  chunk_rows: 50000        # clean rows per chunk (one seed, one context)
+  ctx_store_rows: 1500     # store rows of every language in each context
+  test_every: 1000         # every 1000th corpus line: in-distribution test
+  test_per_lang: 2000      # held-out-source and in-distribution test rows
+  max_rows_per_lang: 1000000  # clean corpus rows per language (CPU time)
+  sample_rows: 6000000     # uniform sample for LogisticRegression
+  sgd_rows: 30000000       # rows of the second pass for SGDClassifier
+  sgd_buffer: 400000       # rows per partial_fit call (shuffled)
+  sgd_average: true
+  standalone_valid: runs/linear_v2/valid_standalone.jsonl
+  max_chars: 2000
+  C: 1.0
+  max_iter: 500
+  tol: 1.0e-4
+  nb_alpha: 1.0
+  f1_tolerance: 0.003
+  clip_percentiles: [100, 99.999, 99.99, 99.9]
+  min_agree: 0.995
+
+evaluate:
+  compare:                 # shipped tables scored on the same test rows
+    linear_v1: runs/linear
+    linear_v2: runs/linear_v2

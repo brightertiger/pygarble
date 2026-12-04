@@ -167,10 +167,10 @@ jobs:
         cache: pip
         cache-dependency-path: pyproject.toml
     - run: pip install -e ".[neural]" pytest
-    - name: Neural strategy on the fixture bundle (no network)
+    - name: Learned strategies that need tokenizers, on fixtures (no network)
       env:
         HF_HUB_OFFLINE: '1'
-      run: pytest tests/gibberish/strategies/test_neural.py -v --tb=short
+      run: pytest tests/gibberish/strategies/test_neural.py tests/gibberish/strategies/test_subword_classifier.py -v --tb=short
 
   build:
     runs-on: ubuntu-latest

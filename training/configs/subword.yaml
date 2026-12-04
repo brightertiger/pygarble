@@ -1,0 +1,12 @@
+# The shipped subword classifier (time-boxed run, lead's order 2026-12-04):
+# XLM-R pruned to 50k pieces plus single characters, all three blocks,
+# pair_bits 18, on a uniform 7.5 percent of every corpus shard and the
+# store (held-out sources held out).
+#   THREADS=8 bash scripts/run_bigfit.sh configs/subword.yaml
+inherit: subword_base.yaml
+name: subword
+
+bigfit:
+  variants:
+    xlmr_50k_all18: {tokenizer: xlmr_50k, pair_bits: 18, shape: true}
+  prune: {from: xlmr, sizes: [50000], job_share: 0.15}

@@ -1,0 +1,25 @@
+# The subword classifier (PIECE-CONTRACT.md, subword.py) on the large clean
+# corpus (bigfit.py): what subword.yaml and subword_more.yaml share.
+inherit: bigfit.yaml
+
+bigfit:
+  model: subword
+  pair_bits_base: 18       # every variant of the time-boxed runs uses 18
+  n_edges: 15              # quantile edges of each shape statistic
+  compare_methods: null    # the SGD comparison: skipped for time
+  tokenizers:
+    xlmr:                  # the tokenizer of the transformer tier
+      path: /workspace/subword_tok/xlmr/tokenizer.json
+      model_id: FacebookAI/xlm-roberta-base
+      revision: e73636d4f797dec63c3081bb6ed5c7b0bb3f2089
+      licence: MIT (same SentencePiece model as
+        microsoft/Multilingual-MiniLM-L12-H384, MIT)
+    mmbert:
+      path: /workspace/subword_tok/mmbert/tokenizer.json
+      model_id: jhu-clsp/mmBERT-small
+      revision: abc32620dd4f6ab06f5fbe905dc25f310618e09f
+      licence: MIT (model card; Gemma 2 tokenizer)
+  row_share: 0.075          # of every shard and the store (time box)
+  max_rows_per_lang: null
+  sample_rows: 3000000
+  workers: 8

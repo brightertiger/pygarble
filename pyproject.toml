@@ -38,6 +38,8 @@ classifiers = [
 dependencies = []
 
 [project.optional-dependencies]
+# The subword_classifier strategy; tokenizers needs Python 3.9 or newer.
+multilingual = ["tokenizers>=0.21.2; python_version >= '3.9'"]
 # The optional neural strategy; its packages need Python 3.9 or newer, so
 # on 3.8 the extra installs nothing and the strategy says so. numpy 1.21.6
 # is onnxruntime 1.16's own floor.
@@ -86,6 +88,7 @@ pygarble = [
     "data/manifest.json",
     "data/ngram_classifier.bin",
     "data/ngram_classifier.json",
+    "data/subword/*",
     "py.typed",
 ]
 

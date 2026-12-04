@@ -1,0 +1,22 @@
+# The comparisons after the shipped model, as time allows (lead's order):
+# the other XLM-R prunings and full XLM-R, mmBERT, and pair_bits 20, with
+# the shipped design refitted as the reference, in one pass over a uniform
+# 3 percent of every shard and the store (time box; fits only: validation
+# and short-token slice); results in runs/subword/more/.
+#   THREADS=6 bash scripts/run_bigfit.sh configs/subword_more.yaml
+inherit: subword_base.yaml
+name: subword/more
+
+bigfit:
+  test_rows: runs/subword/heldout_rows.jsonl
+  pair_bits_base: 20
+  row_share: 0.03
+  sample_rows: 1000000
+  variants:
+    xlmr_50k_all18: {tokenizer: xlmr_50k, pair_bits: 18, shape: true}
+    xlmr_50k_all20: {tokenizer: xlmr_50k, pair_bits: 20, shape: true}
+    xlmr_100k_all18: {tokenizer: xlmr_100k, pair_bits: 18, shape: true}
+    xlmr_25k_all18: {tokenizer: xlmr_25k, pair_bits: 18, shape: true}
+    xlmr_all18: {tokenizer: xlmr, pair_bits: 18, shape: true}
+    mmbert_all18: {tokenizer: mmbert, pair_bits: 18, shape: true}
+  prune: {from: xlmr, sizes: [100000, 50000, 25000], dir: runs/subword}

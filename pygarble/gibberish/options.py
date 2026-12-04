@@ -176,6 +176,7 @@ PARAMETERS = {
     ],
     "NeuralStrategy": ["cache_dir", "model", "threads"],
     "NGramClassifierStrategy": ["model"],
+    "SubwordClassifierStrategy": ["model"],
 }
 
 

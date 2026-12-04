@@ -41,7 +41,13 @@ DATA_DIR = PROJECT_ROOT / "pygarble" / "data"
 # manifest lists their hashes under "external" when they are present;
 # --check verifies them by hash only and --register-external rewrites that
 # entry alone, without the word-list source.
-EXTERNAL_ARTIFACTS = ("ngram_classifier.bin", "ngram_classifier.json")
+EXTERNAL_ARTIFACTS = (
+    "ngram_classifier.bin",
+    "ngram_classifier.json",
+    "subword/subword_classifier.bin",
+    "subword/subword_classifier.json",
+    "subword/tokenizer.json",
+)
 
 # Log probability for unseen bigrams, shared by the .py and .json tables
 DEFAULT_LOG_PROB = -10.0
