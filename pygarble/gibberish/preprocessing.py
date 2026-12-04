@@ -9,6 +9,8 @@ from typing import FrozenSet, List, Tuple
 # Latin letters that NFKD leaves whole. Some map to two letters, so the
 # folded string can be longer than the original; every consumer either
 # re-tokenises the folded string or keeps offsets from the raw text.
+# "ð" stays unfolded: it leads every mojibake'd emoji (UTF-8 F0 read as
+# cp1252), which must keep reading as outside the English alphabet.
 _LATIN_TRANSLITERATION = str.maketrans(
     {
         "ø": "o",
@@ -23,8 +25,6 @@ _LATIN_TRANSLITERATION = str.maketrans(
         "Ł": "L",
         "đ": "d",
         "Đ": "D",
-        "ð": "d",
-        "Ð": "D",
         "þ": "th",
         "Þ": "TH",
         "ı": "i",

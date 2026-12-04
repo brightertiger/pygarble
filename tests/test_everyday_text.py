@@ -36,6 +36,7 @@ GARBLED = [
     "jfkdlsa jfkdls",
     "kjhsdfkjh sdfkjh",
     "नमस्ते दुनिया",
+    "ðŸ˜‚ðŸ˜‚ so funny",
 ]
 
 
