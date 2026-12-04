@@ -35,7 +35,7 @@ class Analysis:
     status: str
     signals: Tuple[Signal, ...]
     profile: str
-    model_version: str = "english-v2"
+    model_version: str = "english-v3"
 
     @property
     def spans(self) -> Tuple[Span, ...]:

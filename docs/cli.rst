@@ -36,7 +36,10 @@ Inputs default to stdin; ``-`` also names stdin. The CLI reads at most
 oversized documents and invalid UTF-8. The Python scanner's input limit is
 ``None`` by default. Exit code 0 means no flagged document for ``scan``, or
 successful redaction; 1 means ``scan`` flagged at least one document; 2 means
-an input, configuration or backend error. On error, no clean result is
+an input, configuration or backend error. Each failure class prints its own
+fixed message to stderr (unreadable file, invalid UTF-8, invalid option value,
+missing optional dependency, document too long, backend failure) and never
+the document content; ``pygarble-screen --version`` prints the version. On error, no clean result is
 available for the failed document; earlier documents may already have output.
 
 Native categories default to ``secrets,pii,profanity``. Select subsets with

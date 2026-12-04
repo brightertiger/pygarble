@@ -96,7 +96,9 @@ A generic secret needs a keyword, including identifiers such as
 ``DB_PASSWORD`` or ``api_key_prod``, and an assigned value with enough
 entropy. Values of 8 to 22 characters need at least 3.0 bits per character
 and a mix of character classes. Longer values need 3.0 bits per character
-for hex, 4.5 for base64 and 3.5 otherwise. Placeholders such as
+for hex, 4.5 for base64 and 3.5 otherwise. A ``&`` ends the value only where a query-string pair (``&user=``) or an
+HTML entity (``&amp;``) follows, so ``password=Tr0ub4dor&3xQ`` is one value.
+Placeholders such as
 ``changeme`` or ``<your-token>`` are ignored, and a generic secret that
 overlaps a known-prefix finding is dropped.
 

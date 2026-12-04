@@ -173,6 +173,11 @@ PHRASES: Tuple[Tuple[str, ...], ...] = (
 # English words: scunthorpe, matsushita and swank.
 EMBEDDED: Tuple[str, ...] = ("fuck",)
 
+# Listed words that are also surnames or place names (Dick Van Dyke). A
+# Capitalised occurrence next to another Capitalised token reads as a name
+# and is reported below the default min_confidence, as "name_context".
+NAME_AMBIGUOUS: Tuple[str, ...] = ("dyke",)
+
 
 def export() -> Dict[str, Any]:
     from .normalize import LEET_MAP
@@ -182,6 +187,7 @@ def export() -> Dict[str, Any]:
         "mild": list(PROFANITY_MILD),
         "phrases": [list(p) for p in PHRASES],
         "embedded": list(EMBEDDED),
+        "name_ambiguous": list(NAME_AMBIGUOUS),
         "leet_map": dict(LEET_MAP),
         "attribution": ATTRIBUTION,
     }

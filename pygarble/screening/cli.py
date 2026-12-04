@@ -10,6 +10,14 @@ from .base import BackendError
 from .scanner import CATEGORIES, Scanner
 
 
+class _TooLarge(ValueError):
+    """The document is longer than --max-input-length."""
+
+
+class _Unreadable(Exception):
+    """An input file could not be opened or read."""
+
+
 def _csv(value: str) -> List[str]:
     names = [name.strip() for name in value.split(",")]
     if not all(names):
@@ -22,30 +30,70 @@ def _parser() -> argparse.ArgumentParser:
         prog="pygarble-screen",
         description="Local secrets, PII and profanity screening of documents.",
     )
-    parser.add_argument("command", choices=["scan", "redact"])
+    from .. import __version__
+
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=f"pygarble-screen {__version__}",
+    )
+    parser.add_argument(
+        "command",
+        choices=["scan", "redact"],
+        help="scan: print findings as JSON; redact: print the redacted text",
+    )
     parser.add_argument(
         "inputs", nargs="*", help="UTF-8 files; default: stdin"
     )
-    parser.add_argument("--categories", default=",".join(CATEGORIES))
     parser.add_argument(
-        "--backends", help="phonenumbers,stdnum,detect-secrets,gitleaks"
+        "--categories",
+        default=",".join(CATEGORIES),
+        help="comma list of categories to screen (default: all)",
+    )
+    parser.add_argument(
+        "--backends",
+        help="comma list of optional backends: "
+        "phonenumbers,stdnum,detect-secrets,gitleaks",
     )
     parser.add_argument(
         "--backend-options",
         default="{}",
         help='JSON options, e.g. {"phonenumbers":{"region":"GB"}}',
     )
-    parser.add_argument("--no-builtin", action="store_true")
-    parser.add_argument("--kinds")
-    parser.add_argument("--exclude-kinds")
-    parser.add_argument("--locales", default="us,uk,in")
-    parser.add_argument("--min-confidence", type=float, default=0.5)
-    parser.add_argument("--max-input-length", type=int, default=1_000_000)
-    parser.add_argument("--include-text", action="store_true")
+    parser.add_argument(
+        "--no-builtin",
+        action="store_true",
+        help="disable the built-in rules; rely on --backends only",
+    )
+    parser.add_argument("--kinds", help="comma list of kinds to keep")
+    parser.add_argument("--exclude-kinds", help="comma list of kinds to drop")
+    parser.add_argument(
+        "--locales",
+        default="us,uk,in",
+        help="comma list of locales for PII rules (default: us,uk,in)",
+    )
+    parser.add_argument(
+        "--min-confidence",
+        type=float,
+        default=0.5,
+        help="lowest finding confidence that counts (default: 0.5)",
+    )
+    parser.add_argument(
+        "--max-input-length",
+        type=int,
+        default=1_000_000,
+        help="longest document in characters (default: 1000000)",
+    )
+    parser.add_argument(
+        "--include-text",
+        action="store_true",
+        help="scan only: add the document text to each JSON row",
+    )
     parser.add_argument(
         "--mode",
         choices=["placeholder", "mask", "partial"],
         default="placeholder",
+        help="redact only: how findings are replaced (default: placeholder)",
     )
     return parser
 
@@ -53,7 +101,7 @@ def _parser() -> argparse.ArgumentParser:
 def _read(handle: TextIO, limit: int) -> str:
     text = handle.read(limit + 1)
     if len(text) > limit:
-        raise ValueError("document exceeds max_input_length")
+        raise _TooLarge("document exceeds max_input_length")
     return text
 
 
@@ -85,8 +133,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             if source == "-":
                 text = _read(sys.stdin, args.max_input_length)
             else:
-                with open(source, encoding="utf-8", newline="") as handle:
-                    text = _read(handle, args.max_input_length)
+                try:
+                    with open(source, encoding="utf-8", newline="") as handle:
+                        text = _read(handle, args.max_input_length)
+                except OSError:
+                    raise _Unreadable(source) from None
             if args.command == "redact":
                 sys.stdout.write(scanner.redact(text, mode=args.mode).text)
             else:
@@ -104,15 +155,37 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         # Point stdout at devnull so the final flush cannot raise again.
         silence_stdout()
         return 0
-    except (ValueError, TypeError, OSError, ImportError, BackendError):
-        # File paths, dependency exceptions and subprocess output can contain
-        # credentials. Do not echo them to stderr in a log-facing command.
-        print(
-            "screening failed: check configuration, optional dependencies "
-            "and document size; no clean result is available",
-            file=sys.stderr,
+    except _Unreadable as error:
+        return _fail(f"cannot read input file: {error}")
+    except _TooLarge:
+        return _fail(
+            "document is longer than --max-input-length; raise the limit"
         )
-        return 2
+    except UnicodeDecodeError:
+        return _fail("input is not valid UTF-8")
+    except (ValueError, TypeError):
+        return _fail(
+            "invalid option value; run pygarble-screen --help for the "
+            "accepted forms"
+        )
+    except ImportError:
+        return _fail(
+            "a required optional dependency or tool is not installed; "
+            "see the docs for the matching extra"
+        )
+    except (OSError, BackendError):
+        return _fail("a backend failed to run; check --backends")
+
+
+def _fail(message: str) -> int:
+    # Messages are fixed strings (plus at most the path the user passed).
+    # Dependency exceptions and subprocess output can contain credentials,
+    # so they are never echoed to stderr in a log-facing command.
+    print(
+        f"pygarble-screen: {message} (no clean result is available)",
+        file=sys.stderr,
+    )
+    return 2
 
 
 if __name__ == "__main__":

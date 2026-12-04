@@ -3108,5 +3108,73 @@
     "reason": "verhoeff"
    }
   ]
+ },
+ {
+  "text": "password=Tr0ub4dor&3xQ",
+  "categories": [
+   "secrets"
+  ],
+  "note": "keyword value with an ampersand",
+  "expected": [
+   {
+    "category": "secrets",
+    "kind": "generic_secret",
+    "start": 9,
+    "end": 22,
+    "confidence": 0.6,
+    "reason": "keyword_entropy"
+   }
+  ]
+ },
+ {
+  "text": "https://example.com/login?password=Tr0ub4dorX3xQ&user=bob",
+  "categories": [
+   "secrets"
+  ],
+  "note": "keyword value ends at a query pair",
+  "expected": [
+   {
+    "category": "secrets",
+    "kind": "generic_secret",
+    "start": 35,
+    "end": 48,
+    "confidence": 0.6,
+    "reason": "keyword_entropy"
+   }
+  ]
+ },
+ {
+  "text": "Dick Van Dyke starred in Mary Poppins",
+  "categories": [
+   "profanity"
+  ],
+  "note": "surname in a name context",
+  "expected": [
+   {
+    "category": "profanity",
+    "kind": "profanity",
+    "start": 9,
+    "end": 13,
+    "confidence": 0.4,
+    "reason": "name_context"
+   }
+  ]
+ },
+ {
+  "text": "You are a Dyke.",
+  "categories": [
+   "profanity"
+  ],
+  "note": "listed surname used as an insult",
+  "expected": [
+   {
+    "category": "profanity",
+    "kind": "profanity",
+    "start": 10,
+    "end": 14,
+    "confidence": 1.0,
+    "reason": "strong"
+   }
+  ]
  }
 ]

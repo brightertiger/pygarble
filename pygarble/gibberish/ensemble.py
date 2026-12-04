@@ -62,6 +62,15 @@ PROFILES = {
         Strategy.CROSS_PARSING,
     ),
 }
+# Member settings a profile applies under the user's own. The everyday
+# English profiles do not flag text made only of known words on character
+# statistics; english_fusion keeps the plain statistic its null was built on.
+PROFILE_STRATEGY_KWARGS: Dict[str, Dict[Strategy, Dict[str, Any]]] = {
+    "english": {Strategy.LOG_LIKELIHOOD_RATIO: {"skip_known_words": True}},
+    "english_extended": {
+        Strategy.LOG_LIKELIHOOD_RATIO: {"skip_known_words": True}
+    },
+}
 # Profiles whose default voting is not "any".
 PROFILE_VOTING = {"english_fusion": "fisher"}
 VOTING_MODES = ("majority", "any", "all", "average", "weighted", "fisher")
@@ -108,7 +117,10 @@ class EnsembleDetector:
         )
         if strategies is None:
             if self.profile not in PROFILES:
-                raise ValueError(f"unknown profile: {self.profile}")
+                raise ValueError(
+                    f"unknown profile: {self.profile}; "
+                    f"choose from {', '.join(sorted(PROFILES))}"
+                )
             strategies = list(PROFILES[self.profile])
         if not strategies:
             raise ValueError("strategies must contain at least one strategy")
@@ -226,6 +238,7 @@ class EnsembleDetector:
             if allowlist is not None and not isinstance(allowlist, str)
             else allowlist
         )
+        profile_options = PROFILE_STRATEGY_KWARGS.get(self.profile, {})
         self._detectors = []
         for strategy in members:
             accepted = accepted_options(class_names[strategy])
@@ -234,7 +247,9 @@ class EnsembleDetector:
                 for key, value in kwargs.items()
                 if accepted is None or key in accepted
             }
-            member = dict(shared, **options.get(strategy, {}))
+            member = dict(profile_options.get(strategy, {}))
+            member.update(shared)
+            member.update(options.get(strategy, {}))
             member = {
                 key: value
                 for key, value in member.items()
@@ -274,6 +289,14 @@ class EnsembleDetector:
             "strategy_kwargs": {},
         }
         self.__dict__.update(defaults, **state)
+        # Members pickled before a profile setting existed take the
+        # profile's value, as a freshly built profile would.
+        profile_options = PROFILE_STRATEGY_KWARGS.get(self.profile, {})
+        for strategy, detector in zip(self.strategies, self._detectors):
+            instance = detector._strategy_instance
+            for key, value in profile_options.get(strategy, {}).items():
+                if key not in vars(instance):
+                    setattr(instance, key, value)
 
     def _aggregate(
         self, pairs: List[Tuple[Signal, float]]

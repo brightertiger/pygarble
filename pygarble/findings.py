@@ -36,6 +36,9 @@ class ScanReport:
     flagged: bool
     length: int
 
+    def __bool__(self) -> bool:
+        return self.flagged
+
     def by_category(self) -> Dict[str, Tuple[Finding, ...]]:
         grouped: Dict[str, Tuple[Finding, ...]] = {}
         for finding in self.findings:
@@ -60,3 +63,6 @@ class Redaction:
     text: str
     findings: Tuple[Finding, ...]
     count: int
+
+    def __str__(self) -> str:
+        return self.text

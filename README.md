@@ -9,6 +9,52 @@
 
 [Documentation](https://brightertiger.github.io/pygarble/) · [Changelog](https://github.com/brightertiger/pygarble/blob/main/CHANGELOG.md) · [Issues](https://github.com/brightertiger/pygarble/issues)
 
+## Install
+
+```bash
+pip install pygarble
+```
+
+```python
+from pygarble import redact, scan
+
+report = scan("Contact jane@example.com, key AKIAIOSFODNN7EXAMPLE")
+print(report.flagged)  # True
+print(report.kinds())  # ('aws_access_key_id', 'email')
+
+print(redact("Contact jane@example.com, card 4111 1111 1111 1111"))
+# Contact [EMAIL], card [CREDIT_CARD]
+
+print(scan("asdkjh qwpoeiru zmxncb").kinds())  # ('garbled',)
+print(bool(scan("Thanks, lgtm. See you at 10.")))  # False
+```
+
+Findings carry kind, span, confidence and reason, never the matched text.
+
+## What it catches
+
+| Category | Kinds | How |
+| --- | --- | --- |
+| `secrets` | AWS, GitHub, GitLab, Slack, Stripe, Google, OpenAI, Anthropic, Hugging Face, npm, PyPI and SendGrid keys; JWTs; private key blocks; credentials in URLs; bearer tokens; generic secrets | Unique vendor prefixes; JWTs at 1.0 (0.8 when the header does not decode); PEM/PGP private key blocks; credentials in URLs; `Bearer` prefixes; keyword plus entropy for generic secrets |
+| `pii` | email, phone, credit card, IBAN, IPv4/IPv6; US SSN; UK National Insurance and NHS numbers; Indian Aadhaar and PAN | Structure plus checksums (Luhn, mod-97, mod-11, Verhoeff) and locale packs `us`, `uk`, `in` |
+| `profanity` | profanity (strong and mild tiers) | Attributed English word list with leetspeak, elongation, masking, spacing and phrase handling; token-level, so Scunthorpe stays clean |
+| `gibberish` | garbled | The default English gibberish ensemble, whole text |
+
+Confidence is 1.0 for checksum-verified or vendor-prefixed matches, down to 0.6 for keyword-plus-entropy secrets and ambiguous masking, and 0.5 for standalone high-entropy strings, which are opt-in (`secrets_without_context=True`); see the [screening guide](https://brightertiger.github.io/pygarble/screening.html).
+
+**Coverage limits:** native rules do not detect names, postal addresses,
+free-text dates of birth, hate speech beyond the word list, secrets without a
+recognisable shape, or non-English profanity. A clean result means the selected
+checks found nothing; choose any further review according to your application's
+requirements.
+
+The gibberish check is English-only, so personal names and words from other
+languages can be flagged. Pass `allowlist=` or use `pygarble.screening`.
+Phone numbers must be valid for their numbering plan, so placeholders such
+as `555-123-4567` are not reported.
+
+Upgrading from 0.8.0? See [Upgrading and evaluation](#upgrading-and-evaluation) and the [upgrade guide](https://brightertiger.github.io/pygarble/migration.html).
+
 ## Why pygarble
 
 - **Local processing.** Native checks use bundled rules, dictionaries and character statistics. Optional integrations run locally and are enabled explicitly.
@@ -17,31 +63,15 @@
 - **Redaction in three modes.** Placeholders such as `[EMAIL]`, length-preserving masks, or partial masks that keep the last four digits of a card or phone number.
 - **A document CLI.** `pygarble-screen scan` emits findings-only JSON per document; `pygarble-screen redact` preserves document structure, including multiline private keys. A line-oriented `pygarble` CLI is also available.
 
-## Install and choose an API
+## Choose an API
 
-```bash
-python -m pip install pygarble
-```
+There are three entry points. Start with the first.
 
-**Upgrading from 0.8.0?** This README describes 0.11.0, the first release
-since 0.8.0, and it is a breaking release: gibberish scores and the default
-ensemble's decisions change, and no setting restores 0.8.0 output exactly.
-0.8.0 imports keep working, with a `DeprecationWarning` where a name moved.
-Read the [upgrade guide](https://brightertiger.github.io/pygarble/migration.html)
-before upgrading, then install it with `pip install --upgrade pygarble`.
+- **`pygarble.scan`, `pygarble.redact` and `pygarble.Scanner`** cover all four categories: secrets, PII, profanity and gibberish. Start here.
+- **`pygarble.screening`** covers secrets, PII and profanity only. It has no gibberish check, is document-oriented and takes optional local backends. Use it when the text legitimately contains non-English words, names or codes. `pygarble.screening.scan` and `pygarble.scan` differ in the gibberish category. The two `Scanner` classes also take different options: `pygarble.Scanner` takes `allowlist`, `profile` and `threshold`, and `pygarble.screening.Scanner` takes `backends`, `backend_options`, `detectors`, `builtin` and `profanity_tiers`.
+- **`pygarble.gibberish`** covers gibberish only, with scores, profiles and calibration. See [Gibberish detection](#gibberish-detection).
 
-| Use case | Import | Default behavior |
-| --- | --- | --- |
-| Secrets, PII and profanity | `from pygarble.screening import Scanner` | Three native rule categories; optional backends are opt-in |
-| Gibberish detection | `from pygarble.gibberish import EnsembleDetector` | English gibberish profile |
-| Secrets, PII, profanity and gibberish together | `from pygarble import Scanner` | All four categories |
-
-## Ten-second start
-
-Use `pygarble.screening` for **secrets, PII and profanity**. Keep gibberish
-detection separate with `pygarble.gibberish.GarbleDetector` /
-`pygarble.gibberish.EnsembleDetector`. The top-level `pygarble.Scanner`
-runs all four categories.
+Screening without the gibberish check:
 
 ```python
 from pygarble.screening import Scanner
@@ -108,23 +138,6 @@ assert redact("mail jane@example.com").text == "mail [EMAIL]"
 ```
 
 `report.flagged` is true when any finding reaches `min_confidence` (default 0.5) or the gibberish ensemble flags the text. Each `Finding` has `category`, `kind`, `start`, `end`, `confidence` and `reason`; `report.to_dict()` is JSON-ready.
-
-## What it catches
-
-| Category | Kinds | How |
-| --- | --- | --- |
-| `secrets` | AWS, GitHub, GitLab, Slack, Stripe, Google, OpenAI, Anthropic, Hugging Face, npm, PyPI and SendGrid keys; JWTs; private key blocks; credentials in URLs; bearer tokens; generic secrets | Unique vendor prefixes; JWTs at 1.0 (0.8 when the header does not decode); PEM/PGP private key blocks; credentials in URLs; `Bearer` prefixes; keyword plus entropy for generic secrets |
-| `pii` | email, phone, credit card, IBAN, IPv4/IPv6; US SSN; UK National Insurance and NHS numbers; Indian Aadhaar and PAN | Structure plus checksums (Luhn, mod-97, mod-11, Verhoeff) and locale packs `us`, `uk`, `in` |
-| `profanity` | profanity (strong and mild tiers) | Attributed English word list with leetspeak, elongation, masking, spacing and phrase handling; token-level, so Scunthorpe stays clean |
-| `gibberish` | garbled | The default English gibberish ensemble, whole text |
-
-Confidence is 1.0 for checksum-verified or vendor-prefixed matches, down to 0.6 for keyword-plus-entropy secrets and ambiguous masking, and 0.5 for standalone high-entropy strings, which are opt-in (`secrets_without_context=True`); see the [screening guide](https://brightertiger.github.io/pygarble/screening.html).
-
-**Coverage limits:** native rules do not detect names, postal addresses,
-free-text dates of birth, hate speech beyond the word list, secrets without a
-recognisable shape, or non-English profanity. A clean result means the selected
-checks found nothing; choose any further review according to your application's
-requirements.
 
 ## Redact
 
@@ -261,6 +274,12 @@ assert corruption.predict("hello\x00world") is True
 ```
 
 ### Upgrading and evaluation
+
+This README describes 0.11.0, the first release since 0.8.0. It is a
+breaking release: gibberish scores and the default ensemble's decisions
+change, and no setting restores 0.8.0 output exactly. 0.8.0 imports keep
+working, with a `DeprecationWarning` where a name moved. Upgrade with
+`pip install --upgrade pygarble`.
 
 Relative to 0.8.0, 0.11.0 changes gibberish scores and the default ensemble;
 `profile="legacy"` selects the 0.8.0 members but does not reproduce their

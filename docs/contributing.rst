@@ -99,7 +99,7 @@ Neither replaces the committed results; report a new run as a new version.
    python paper/scripts/generate_data.py --check
 
 Data generation downloads a pinned source and verifies its checksum. For offline
-verification, supply ``--source /path/to/count_1w.txt``. Curated exclusions live in
+verification, supply ``--source /path/to/count_1w.txt``. Curated exclusions and additions (``exclude_words`` and ``include_words``) live in
 ``paper/scripts/data_curation.json``; artifact hashes live in ``pygarble/data/manifest.json``.
 Do not edit generated tables directly. The generator also writes
 language-neutral JSON copies of the tables (``words.json``, ``bigrams.json``,

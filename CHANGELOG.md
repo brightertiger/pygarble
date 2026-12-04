@@ -5,6 +5,53 @@ All notable changes to pygarble are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `pygarble-screen --version` and help text for every option.
+- `pygarble --help` describes all four categories, lists `scan` and `redact`
+  first and ends with three copy-paste examples.
+- The word table gains curated chat abbreviations and common tech tokens
+  (for example `lgtm`, `yaml`, `npm`, `jwt`), set through `include_words` in
+  `paper/scripts/data_curation.json`.
+- `skip_known_words` setting on `log_likelihood_ratio`; the `english` and
+  `english_extended` profiles turn it on.
+
+### Changed
+
+- Default-profile gibberish decisions change for texts that contain the newly
+  known words and the transliterated letters. Compare old and new decisions
+  on your own inputs.
+- `Analysis.model_version` is now `english-v3`.
+- `bool(ScanReport)` now equals `flagged`. In 0.11.0 it was always true.
+- `str(Redaction)` returns the redacted text.
+- Unknown profile and strategy names raise an error that lists the valid
+  choices. `pygarble --profile` help lists them too.
+- `pygarble-screen` prints a distinct fixed message for each failure class
+  instead of one generic message. No message includes document content.
+- A capitalised profanity word that is ambiguous as a name, such as `Dyke` in
+  `Dick Van Dyke`, is reported at confidence 0.4 with reason `name_context`.
+  That is below the default `min_confidence` of 0.5, so it is not flagged or
+  redacted. A neighbour capitalised only because it starts a sentence does not
+  count, so `Stupid Dyke` is still flagged.
+
+### Fixed
+
+- Text made only of known words is no longer flagged by `log_likelihood_ratio`
+  on character statistics alone in the `english` and `english_extended`
+  profiles (for example `fyi`).
+- Everyday text such as `brb`, `lgtm`, `thx`, `yaml` and `npm` is no longer
+  flagged as gibberish.
+- The letters ø æ œ ß ẞ ł đ þ ı and their capitals are transliterated before
+  English scoring, so `Bjørn` and `Straße` are no longer flagged.
+  ð stays unfolded because it leads mojibake emoji.
+- A keyword secret value that contains `&`, such as `password=Tr0ub4dor&3xQ`,
+  is now detected. A `&` stays in the value only when the run after it holds
+  a digit and is neither a query-string pair (`&user=`) nor an HTML entity
+  (`&amp;`), so `&callback` and `&&` still end the value.
+- Keyboard-row runs that were in the word table (`asd`, `sdf`, `dfg`, `wer`,
+  `ert`, `iop`, `bnm`) are excluded from it, so `dfg` is flagged again under
+  the `english` profile now that known words are skipped.
+
 ## [0.11.0] - 2026-10-12
 
 0.11.0 is the first release since 0.8.0 and breaks gibberish scores. Read

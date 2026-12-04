@@ -60,6 +60,7 @@ def test_attribution_and_export():
         "mild",
         "phrases",
         "embedded",
+        "name_ambiguous",
         "leet_map",
         "attribution",
     }

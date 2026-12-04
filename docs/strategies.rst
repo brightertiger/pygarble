@@ -204,7 +204,7 @@ LOG_LIKELIHOOD_RATIO
 
 English-versus-uniform bigram likelihood ratio (a heuristic score).
 
-Settings: ``llr_midpoint``, ``llr_scale``, ``max_string_length``, ``min_bigrams``.
+Settings: ``llr_midpoint``, ``llr_scale``, ``max_string_length``, ``min_bigrams``, ``skip_known_words``.
 
 WORD_ANOMALY
 ~~~~~~~~~~~~

@@ -12,8 +12,25 @@ from .base import BaseStrategy
 
 
 class LogLikelihoodRatioStrategy(BaseStrategy):
+    """English-versus-uniform bigram likelihood ratio (a heuristic score).
+
+    With ``skip_known_words=True`` a text whose every scored word (two or
+    more letters) is a dictionary or allowlisted word scores 0.0, the rule
+    markov_chain applies; the English profiles set it so short known words
+    such as "fyi" are not flagged on character statistics alone. It is off
+    by default so the strategy's standalone score and its Fisher null stay
+    a pure character statistic.
+    """
+
+    # Class default keeps pickles from earlier releases loadable.
+    skip_known_words = False
+
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
+        skip = kwargs.get("skip_known_words", False)
+        if not isinstance(skip, bool):
+            raise TypeError("skip_known_words must be a bool")
+        self.skip_known_words = skip
         self.llr_midpoint = finite_number(
             "llr_midpoint", kwargs.get("llr_midpoint", -1.0)
         )
@@ -42,6 +59,8 @@ class LogLikelihoodRatioStrategy(BaseStrategy):
         total, count = features.bigram_stats
         if count < self.min_bigrams:
             return Evidence(0.0, False, "insufficient_bigrams")
+        if self.skip_known_words and _all_words_known(features):
+            return Evidence(0.0, True, "known_words")
         mean = total / count + math.log(27.0)
         return Evidence(
             sigmoid(self.llr_scale * (self.llr_midpoint - mean)),
@@ -51,6 +70,19 @@ class LogLikelihoodRatioStrategy(BaseStrategy):
 
     def _predict_proba_impl(self, text: str) -> float:
         return self._evaluate_features(TextFeatures(text)).score
+
+
+def _all_words_known(features: TextFeatures) -> bool:
+    from ...data import ENGLISH_WORDS
+
+    words = [
+        token.folded
+        for token in features.tokens
+        if not token.structured and token.folded not in features.allowlist
+    ]
+    return bool(words) and all(
+        len(word) < 2 or word in ENGLISH_WORDS for word in words
+    )
 
 
 # Names this module exported in 0.8.0.

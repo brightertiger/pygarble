@@ -6,13 +6,38 @@ from dataclasses import dataclass
 from functools import cached_property
 from typing import FrozenSet, List, Tuple
 
+# Latin letters that NFKD leaves whole. Some map to two letters, so the
+# folded string can be longer than the original; every consumer either
+# re-tokenises the folded string or keeps offsets from the raw text.
+# "ð" stays unfolded: it leads every mojibake'd emoji (UTF-8 F0 read as
+# cp1252), which must keep reading as outside the English alphabet.
+_LATIN_TRANSLITERATION = str.maketrans(
+    {
+        "ø": "o",
+        "Ø": "O",
+        "æ": "ae",
+        "Æ": "AE",
+        "œ": "oe",
+        "Œ": "OE",
+        "ß": "ss",
+        "ẞ": "SS",
+        "ł": "l",
+        "Ł": "L",
+        "đ": "d",
+        "Đ": "D",
+        "þ": "th",
+        "Þ": "TH",
+        "ı": "i",
+    }
+)
+
 
 def fold_diacritics(text: str) -> str:
     return "".join(
         c
         for c in unicodedata.normalize("NFKD", text)
         if not unicodedata.combining(c)
-    )
+    ).translate(_LATIN_TRANSLITERATION)
 
 
 _ASCII_ALPHA = re.compile(r"[a-zA-Z]+")

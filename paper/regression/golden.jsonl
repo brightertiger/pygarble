@@ -111,8 +111,8 @@
 {"garbled": true, "profile": "llm_output", "score": 0.9, "spans": [[32, 33, "control_or_decoding_artifact"], [33, 34, "control_or_decoding_artifact"]], "status": "garbled", "text": "need these cushions in my life \u00f0\u009f\u0098\u00a9 "}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "need these cushions in my life \u00f0\u009f\u0098\u00a9 "}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "@Ish_MallyMal @JayJuice22 all trash to me"}
-{"garbled": false, "profile": "english", "score": 0.046990270244, "spans": [], "status": "clean", "text": "@Ish_MallyMal @JayJuice22 all trash to me"}
-{"garbled": false, "profile": "english_extended", "score": 0.046990270244, "spans": [], "status": "clean", "text": "@Ish_MallyMal @JayJuice22 all trash to me"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "@Ish_MallyMal @JayJuice22 all trash to me"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "@Ish_MallyMal @JayJuice22 all trash to me"}
 {"garbled": false, "profile": "english_fusion", "score": 0.154718401308, "spans": [], "status": "clean", "text": "@Ish_MallyMal @JayJuice22 all trash to me"}
 {"garbled": false, "profile": "legacy", "score": 0.046990270244, "spans": [], "status": "clean", "text": "@Ish_MallyMal @JayJuice22 all trash to me"}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "@Ish_MallyMal @JayJuice22 all trash to me"}
@@ -188,8 +188,8 @@
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "hfieue"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "hfieue"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "Don't dance, Iggy. It's trash just like your music."}
-{"garbled": false, "profile": "english", "score": 0.064096500449, "spans": [], "status": "clean", "text": "Don't dance, Iggy. It's trash just like your music."}
-{"garbled": false, "profile": "english_extended", "score": 0.064096500449, "spans": [], "status": "clean", "text": "Don't dance, Iggy. It's trash just like your music."}
+{"garbled": false, "profile": "english", "score": 0.030960805309, "spans": [], "status": "clean", "text": "Don't dance, Iggy. It's trash just like your music."}
+{"garbled": false, "profile": "english_extended", "score": 0.030960805309, "spans": [], "status": "clean", "text": "Don't dance, Iggy. It's trash just like your music."}
 {"garbled": false, "profile": "english_fusion", "score": 0.117630256805, "spans": [], "status": "clean", "text": "Don't dance, Iggy. It's trash just like your music."}
 {"garbled": false, "profile": "legacy", "score": 0.064096500449, "spans": [], "status": "clean", "text": "Don't dance, Iggy. It's trash just like your music."}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "Don't dance, Iggy. It's trash just like your music."}
@@ -209,7 +209,7 @@
 {"garbled": true, "profile": "llm_output", "score": 0.9, "spans": [[31, 32, "control_or_decoding_artifact"], [32, 33, "control_or_decoding_artifact"], [33, 34, "control_or_decoding_artifact"], [76, 77, "control_or_decoding_artifact"]], "status": "garbled", "text": "i'm quite content with myself \u00f0\u009f\u0098\u0083   #selfacceptance #selflove #inspiration\u00e2\u0080\u00a6 "}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "i'm quite content with myself \u00f0\u009f\u0098\u0083   #selfacceptance #selflove #inspiration\u00e2\u0080\u00a6 "}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "&#9733;@&#9733;@&#9733;@&#9733;@&#9733; GRAND OPENING ! &#9733;@&#9733;@&#9733;@&#9733;@&#9733; TOP CLASS &#9733; Oriental Massage &#9733; PERFECT !&#9733;/ http://t.co/ydZYr4dVS4"}
-{"garbled": false, "profile": "english", "score": 0.060885543098, "spans": [], "status": "clean", "text": "&#9733;@&#9733;@&#9733;@&#9733;@&#9733; GRAND OPENING ! &#9733;@&#9733;@&#9733;@&#9733;@&#9733; TOP CLASS &#9733; Oriental Massage &#9733; PERFECT !&#9733;/ http://t.co/ydZYr4dVS4"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "&#9733;@&#9733;@&#9733;@&#9733;@&#9733; GRAND OPENING ! &#9733;@&#9733;@&#9733;@&#9733;@&#9733; TOP CLASS &#9733; Oriental Massage &#9733; PERFECT !&#9733;/ http://t.co/ydZYr4dVS4"}
 {"garbled": false, "profile": "english_extended", "score": 0.38, "spans": [], "status": "clean", "text": "&#9733;@&#9733;@&#9733;@&#9733;@&#9733; GRAND OPENING ! &#9733;@&#9733;@&#9733;@&#9733;@&#9733; TOP CLASS &#9733; Oriental Massage &#9733; PERFECT !&#9733;/ http://t.co/ydZYr4dVS4"}
 {"garbled": false, "profile": "english_fusion", "score": 0.082462664367, "spans": [], "status": "clean", "text": "&#9733;@&#9733;@&#9733;@&#9733;@&#9733; GRAND OPENING ! &#9733;@&#9733;@&#9733;@&#9733;@&#9733; TOP CLASS &#9733; Oriental Massage &#9733; PERFECT !&#9733;/ http://t.co/ydZYr4dVS4"}
 {"garbled": false, "profile": "legacy", "score": 0.060885543098, "spans": [], "status": "clean", "text": "&#9733;@&#9733;@&#9733;@&#9733;@&#9733; GRAND OPENING ! &#9733;@&#9733;@&#9733;@&#9733;@&#9733; TOP CLASS &#9733; Oriental Massage &#9733; PERFECT !&#9733;/ http://t.co/ydZYr4dVS4"}
@@ -244,8 +244,8 @@
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "#leadership 101.  this weekend is a good time to happy out &amp; hack your neighborhood w/ the   virus on   #locally"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "#leadership 101.  this weekend is a good time to happy out &amp; hack your neighborhood w/ the   virus on   #locally"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "@user @user   you sure have been passed over time and again."}
-{"garbled": false, "profile": "english", "score": 0.047016854644, "spans": [], "status": "clean", "text": "@user @user   you sure have been passed over time and again."}
-{"garbled": false, "profile": "english_extended", "score": 0.047016854644, "spans": [], "status": "clean", "text": "@user @user   you sure have been passed over time and again."}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "@user @user   you sure have been passed over time and again."}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "@user @user   you sure have been passed over time and again."}
 {"garbled": false, "profile": "english_fusion", "score": 0.003393927784, "spans": [], "status": "clean", "text": "@user @user   you sure have been passed over time and again."}
 {"garbled": false, "profile": "legacy", "score": 0.047016854644, "spans": [], "status": "clean", "text": "@user @user   you sure have been passed over time and again."}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "@user @user   you sure have been passed over time and again."}
@@ -279,8 +279,8 @@
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "knossos &amp; akrotiri not included because they aren't unesco world heritage sites.   "}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "knossos &amp; akrotiri not included because they aren't unesco world heritage sites.   "}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "makes me both   but also so very #happy."}
-{"garbled": false, "profile": "english", "score": 0.057923201788, "spans": [], "status": "clean", "text": "makes me both   but also so very #happy."}
-{"garbled": false, "profile": "english_extended", "score": 0.057923201788, "spans": [], "status": "clean", "text": "makes me both   but also so very #happy."}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "makes me both   but also so very #happy."}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "makes me both   but also so very #happy."}
 {"garbled": false, "profile": "english_fusion", "score": 0.017719311938, "spans": [], "status": "clean", "text": "makes me both   but also so very #happy."}
 {"garbled": false, "profile": "legacy", "score": 0.057923201788, "spans": [], "status": "clean", "text": "makes me both   but also so very #happy."}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "makes me both   but also so very #happy."}
@@ -384,8 +384,8 @@
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "aehpofhvcgym"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "aehpofhvcgym"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "almost done with the work day! got #home late afternoon yesterday. #bittersweet but   to be home. #possible #stream #tonight :)"}
-{"garbled": false, "profile": "english", "score": 0.063210056919, "spans": [], "status": "clean", "text": "almost done with the work day! got #home late afternoon yesterday. #bittersweet but   to be home. #possible #stream #tonight :)"}
-{"garbled": false, "profile": "english_extended", "score": 0.063210056919, "spans": [], "status": "clean", "text": "almost done with the work day! got #home late afternoon yesterday. #bittersweet but   to be home. #possible #stream #tonight :)"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "almost done with the work day! got #home late afternoon yesterday. #bittersweet but   to be home. #possible #stream #tonight :)"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "almost done with the work day! got #home late afternoon yesterday. #bittersweet but   to be home. #possible #stream #tonight :)"}
 {"garbled": false, "profile": "english_fusion", "score": 0.003393927784, "spans": [], "status": "clean", "text": "almost done with the work day! got #home late afternoon yesterday. #bittersweet but   to be home. #possible #stream #tonight :)"}
 {"garbled": false, "profile": "legacy", "score": 0.063210056919, "spans": [], "status": "clean", "text": "almost done with the work day! got #home late afternoon yesterday. #bittersweet but   to be home. #possible #stream #tonight :)"}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "almost done with the work day! got #home late afternoon yesterday. #bittersweet but   to be home. #possible #stream #tonight :)"}
@@ -405,8 +405,8 @@
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "@user @user sad - marrying a palin should be automatic forfeiture of a moh.  "}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "@user @user sad - marrying a palin should be automatic forfeiture of a moh.  "}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "my #name in the #sand #trip #beach #ocean #sun #sunset   "}
-{"garbled": false, "profile": "english", "score": 0.053111093324, "spans": [], "status": "clean", "text": "my #name in the #sand #trip #beach #ocean #sun #sunset   "}
-{"garbled": false, "profile": "english_extended", "score": 0.053111093324, "spans": [], "status": "clean", "text": "my #name in the #sand #trip #beach #ocean #sun #sunset   "}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "my #name in the #sand #trip #beach #ocean #sun #sunset   "}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "my #name in the #sand #trip #beach #ocean #sun #sunset   "}
 {"garbled": false, "profile": "english_fusion", "score": 0.050707263424, "spans": [], "status": "clean", "text": "my #name in the #sand #trip #beach #ocean #sun #sunset   "}
 {"garbled": false, "profile": "legacy", "score": 0.053111093324, "spans": [], "status": "clean", "text": "my #name in the #sand #trip #beach #ocean #sun #sunset   "}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "my #name in the #sand #trip #beach #ocean #sun #sunset   "}
@@ -643,7 +643,7 @@
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "change your space-- change your outlook! #newbeginnings #letgo #sayinggoodbye #feelings #breakupcoach #movingon   "}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "change your space-- change your outlook! #newbeginnings #letgo #sayinggoodbye #feelings #breakupcoach #movingon   "}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "sweet pie baby ... gbp 19.00 get here:  #shop #cool   #home #fun "}
-{"garbled": false, "profile": "english", "score": 0.082599566013, "spans": [], "status": "clean", "text": "sweet pie baby ... gbp 19.00 get here:  #shop #cool   #home #fun "}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "sweet pie baby ... gbp 19.00 get here:  #shop #cool   #home #fun "}
 {"garbled": false, "profile": "english_extended", "score": 0.3, "spans": [], "status": "clean", "text": "sweet pie baby ... gbp 19.00 get here:  #shop #cool   #home #fun "}
 {"garbled": false, "profile": "english_fusion", "score": 0.243044448589, "spans": [], "status": "clean", "text": "sweet pie baby ... gbp 19.00 get here:  #shop #cool   #home #fun "}
 {"garbled": false, "profile": "legacy", "score": 0.082599566013, "spans": [], "status": "clean", "text": "sweet pie baby ... gbp 19.00 get here:  #shop #cool   #home #fun "}
@@ -678,8 +678,8 @@
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "nqlgpnuchuae"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "nqlgpnuchuae"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "@user i love this pic too &lt;3 :)   #love"}
-{"garbled": false, "profile": "english", "score": 0.059425199995, "spans": [], "status": "clean", "text": "@user i love this pic too &lt;3 :)   #love"}
-{"garbled": false, "profile": "english_extended", "score": 0.059425199995, "spans": [], "status": "clean", "text": "@user i love this pic too &lt;3 :)   #love"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "@user i love this pic too &lt;3 :)   #love"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "@user i love this pic too &lt;3 :)   #love"}
 {"garbled": false, "profile": "english_fusion", "score": 0.154718401308, "spans": [], "status": "clean", "text": "@user i love this pic too &lt;3 :)   #love"}
 {"garbled": false, "profile": "legacy", "score": 0.059425199995, "spans": [], "status": "clean", "text": "@user i love this pic too &lt;3 :)   #love"}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "@user i love this pic too &lt;3 :)   #love"}
@@ -713,8 +713,8 @@
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "bihday to me# loving life "}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "bihday to me# loving life "}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "i am thankful for being able to walk.#thankful #positive   "}
-{"garbled": false, "profile": "english", "score": 0.067927439948, "spans": [], "status": "clean", "text": "i am thankful for being able to walk.#thankful #positive   "}
-{"garbled": false, "profile": "english_extended", "score": 0.067927439948, "spans": [], "status": "clean", "text": "i am thankful for being able to walk.#thankful #positive   "}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "i am thankful for being able to walk.#thankful #positive   "}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "i am thankful for being able to walk.#thankful #positive   "}
 {"garbled": false, "profile": "english_fusion", "score": 0.071779351307, "spans": [], "status": "clean", "text": "i am thankful for being able to walk.#thankful #positive   "}
 {"garbled": false, "profile": "legacy", "score": 0.067927439948, "spans": [], "status": "clean", "text": "i am thankful for being able to walk.#thankful #positive   "}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "i am thankful for being able to walk.#thankful #positive   "}
@@ -909,8 +909,8 @@
 {"garbled": true, "profile": "llm_output", "score": 0.9, "spans": [[14, 15, "control_or_decoding_artifact"], [15, 16, "control_or_decoding_artifact"], [16, 17, "control_or_decoding_artifact"], [18, 19, "control_or_decoding_artifact"], [19, 20, "control_or_decoding_artifact"], [22, 23, "control_or_decoding_artifact"], [23, 24, "control_or_decoding_artifact"], [24, 25, "control_or_decoding_artifact"]], "status": "garbled", "text": "feel like... \u00f0\u009f\u0098\u009d\u00f0\u009f\u0090\u00b6\u00f0\u009f\u0098\u008e #dog #summer #hot #help #sun #day   #more "}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "feel like... \u00f0\u009f\u0098\u009d\u00f0\u009f\u0090\u00b6\u00f0\u009f\u0098\u008e #dog #summer #hot #help #sun #day   #more "}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "that moment when you have to pretend to be   for someone.  #hot"}
-{"garbled": false, "profile": "english", "score": 0.044883563576, "spans": [], "status": "clean", "text": "that moment when you have to pretend to be   for someone.  #hot"}
-{"garbled": false, "profile": "english_extended", "score": 0.044883563576, "spans": [], "status": "clean", "text": "that moment when you have to pretend to be   for someone.  #hot"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "that moment when you have to pretend to be   for someone.  #hot"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "that moment when you have to pretend to be   for someone.  #hot"}
 {"garbled": false, "profile": "english_fusion", "score": 0.003393927784, "spans": [], "status": "clean", "text": "that moment when you have to pretend to be   for someone.  #hot"}
 {"garbled": false, "profile": "legacy", "score": 0.044883563576, "spans": [], "status": "clean", "text": "that moment when you have to pretend to be   for someone.  #hot"}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "that moment when you have to pretend to be   for someone.  #hot"}
@@ -944,8 +944,8 @@
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "setylbyaa"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "setylbyaa"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "McDonald's is hella trash to me now"}
-{"garbled": false, "profile": "english", "score": 0.059160214648, "spans": [], "status": "clean", "text": "McDonald's is hella trash to me now"}
-{"garbled": false, "profile": "english_extended", "score": 0.059160214648, "spans": [], "status": "clean", "text": "McDonald's is hella trash to me now"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "McDonald's is hella trash to me now"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "McDonald's is hella trash to me now"}
 {"garbled": false, "profile": "english_fusion", "score": 0.117630256805, "spans": [], "status": "clean", "text": "McDonald's is hella trash to me now"}
 {"garbled": false, "profile": "legacy", "score": 0.059160214648, "spans": [], "status": "clean", "text": "McDonald's is hella trash to me now"}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "McDonald's is hella trash to me now"}
@@ -1000,8 +1000,8 @@
 {"garbled": true, "profile": "llm_output", "score": 1.0, "spans": [[20, 21, "control_or_decoding_artifact"], [21, 22, "control_or_decoding_artifact"], [22, 23, "control_or_decoding_artifact"], [24, 25, "control_or_decoding_artifact"], [25, 26, "control_or_decoding_artifact"], [26, 27, "control_or_decoding_artifact"], [28, 29, "control_or_decoding_artifact"], [29, 30, "control_or_decoding_artifact"], [30, 31, "control_or_decoding_artifact"], [32, 33, "control_or_decoding_artifact"], [33, 34, "control_or_decoding_artifact"], [34, 35, "control_or_decoding_artifact"], [36, 37, "control_or_decoding_artifact"], [37, 38, "control_or_decoding_artifact"], [38, 39, "control_or_decoding_artifact"], [75, 76, "control_or_decoding_artifact"]], "status": "garbled", "text": "so it's a..........\u00f0\u009f\u0092\u0097\u00f0\u009f\u0092\u0097\u00f0\u009f\u0092\u0097\u00f0\u009f\u0092\u0097\u00f0\u009f\u0092\u0097 #girl #baby #pregnancy #princess  \u00e2\u0080\u00a6 "}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "so it's a..........\u00f0\u009f\u0092\u0097\u00f0\u009f\u0092\u0097\u00f0\u009f\u0092\u0097\u00f0\u009f\u0092\u0097\u00f0\u009f\u0092\u0097 #girl #baby #pregnancy #princess  \u00e2\u0080\u00a6 "}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "reasons for homelessness among vets   "}
-{"garbled": false, "profile": "english", "score": 0.05841450472, "spans": [], "status": "clean", "text": "reasons for homelessness among vets   "}
-{"garbled": false, "profile": "english_extended", "score": 0.05841450472, "spans": [], "status": "clean", "text": "reasons for homelessness among vets   "}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "reasons for homelessness among vets   "}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "reasons for homelessness among vets   "}
 {"garbled": false, "profile": "english_fusion", "score": 0.017719311938, "spans": [], "status": "clean", "text": "reasons for homelessness among vets   "}
 {"garbled": false, "profile": "legacy", "score": 0.05841450472, "spans": [], "status": "clean", "text": "reasons for homelessness among vets   "}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "reasons for homelessness among vets   "}
@@ -1021,8 +1021,8 @@
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "btybglhvhn"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "btybglhvhn"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "i love being yours  #love #smile   @ las vegas, nevada "}
-{"garbled": false, "profile": "english", "score": 0.072682264539, "spans": [], "status": "clean", "text": "i love being yours  #love #smile   @ las vegas, nevada "}
-{"garbled": false, "profile": "english_extended", "score": 0.072682264539, "spans": [], "status": "clean", "text": "i love being yours  #love #smile   @ las vegas, nevada "}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "i love being yours  #love #smile   @ las vegas, nevada "}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "i love being yours  #love #smile   @ las vegas, nevada "}
 {"garbled": false, "profile": "english_fusion", "score": 0.071779351307, "spans": [], "status": "clean", "text": "i love being yours  #love #smile   @ las vegas, nevada "}
 {"garbled": false, "profile": "legacy", "score": 0.072682264539, "spans": [], "status": "clean", "text": "i love being yours  #love #smile   @ las vegas, nevada "}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "i love being yours  #love #smile   @ las vegas, nevada "}
@@ -1035,8 +1035,8 @@
 {"garbled": true, "profile": "llm_output", "score": 1.0, "spans": [[1, 2, "control_or_decoding_artifact"], [2, 3, "control_or_decoding_artifact"], [5, 6, "control_or_decoding_artifact"], [6, 7, "control_or_decoding_artifact"], [9, 10, "control_or_decoding_artifact"], [10, 11, "control_or_decoding_artifact"], [13, 14, "control_or_decoding_artifact"], [14, 15, "control_or_decoding_artifact"], [17, 18, "control_or_decoding_artifact"], [18, 19, "control_or_decoding_artifact"], [21, 22, "control_or_decoding_artifact"], [22, 23, "control_or_decoding_artifact"], [25, 26, "control_or_decoding_artifact"], [26, 27, "control_or_decoding_artifact"], [27, 28, "control_or_decoding_artifact"], [29, 30, "control_or_decoding_artifact"], [30, 31, "control_or_decoding_artifact"], [33, 34, "control_or_decoding_artifact"], [34, 35, "control_or_decoding_artifact"], [37, 38, "control_or_decoding_artifact"], [38, 39, "control_or_decoding_artifact"], [93, 94, "control_or_decoding_artifact"], [97, 98, "control_or_decoding_artifact"], [125, 126, "control_or_decoding_artifact"]], "status": "garbled", "text": "\u00f0\u009f\u0098\u00b3\u00f0\u009f\u0098\u00b3\u00f0\u009f\u0098\u00b3\u00f0\u009f\u0098\u00b3\u00f0\u009f\u0098\u00b3\u00f0\u009f\u0098\u00b3\u00f0\u009f\u008d\u0094\u00f0\u009f\u008c\u00b6\u00f0\u009f\u008c\u00b6\u00f0\u009f\u008c\u00b6 nooooo #inandout running out of yellow chilies     \u00e2\u0098\u00b9\u00ef\u00b8\u008f tag ur your #doubledouble\u00e2\u0080\u00a6 "}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "\u00f0\u009f\u0098\u00b3\u00f0\u009f\u0098\u00b3\u00f0\u009f\u0098\u00b3\u00f0\u009f\u0098\u00b3\u00f0\u009f\u0098\u00b3\u00f0\u009f\u0098\u00b3\u00f0\u009f\u008d\u0094\u00f0\u009f\u008c\u00b6\u00f0\u009f\u008c\u00b6\u00f0\u009f\u008c\u00b6 nooooo #inandout running out of yellow chilies     \u00e2\u0098\u00b9\u00ef\u00b8\u008f tag ur your #doubledouble\u00e2\u0080\u00a6 "}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "it's habit no. 6 for them. #spiritual   #men "}
-{"garbled": false, "profile": "english", "score": 0.05656582329, "spans": [], "status": "clean", "text": "it's habit no. 6 for them. #spiritual   #men "}
-{"garbled": false, "profile": "english_extended", "score": 0.05656582329, "spans": [], "status": "clean", "text": "it's habit no. 6 for them. #spiritual   #men "}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "it's habit no. 6 for them. #spiritual   #men "}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "it's habit no. 6 for them. #spiritual   #men "}
 {"garbled": false, "profile": "english_fusion", "score": 0.0, "spans": [], "status": "clean", "text": "it's habit no. 6 for them. #spiritual   #men "}
 {"garbled": false, "profile": "legacy", "score": 0.05656582329, "spans": [], "status": "clean", "text": "it's habit no. 6 for them. #spiritual   #men "}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "it's habit no. 6 for them. #spiritual   #men "}
@@ -1091,15 +1091,15 @@
 {"garbled": true, "profile": "llm_output", "score": 0.9, "spans": [[88, 89, "control_or_decoding_artifact"]], "status": "garbled", "text": "finished and on their way to a   #customer !! two #extraordinary #pendant #lamps better\u00e2\u0080\u00a6 "}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "finished and on their way to a   #customer !! two #extraordinary #pendant #lamps better\u00e2\u0080\u00a6 "}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "i am thankful for warm running water. #thankful #positive     "}
-{"garbled": false, "profile": "english", "score": 0.070838072304, "spans": [], "status": "clean", "text": "i am thankful for warm running water. #thankful #positive     "}
-{"garbled": false, "profile": "english_extended", "score": 0.070838072304, "spans": [], "status": "clean", "text": "i am thankful for warm running water. #thankful #positive     "}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "i am thankful for warm running water. #thankful #positive     "}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "i am thankful for warm running water. #thankful #positive     "}
 {"garbled": false, "profile": "english_fusion", "score": 0.041541424708, "spans": [], "status": "clean", "text": "i am thankful for warm running water. #thankful #positive     "}
 {"garbled": false, "profile": "legacy", "score": 0.070838072304, "spans": [], "status": "clean", "text": "i am thankful for warm running water. #thankful #positive     "}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "i am thankful for warm running water. #thankful #positive     "}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "i am thankful for warm running water. #thankful #positive     "}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "got a day off, so off to blackpool this aft to watch @user  "}
-{"garbled": false, "profile": "english", "score": 0.072576906295, "spans": [], "status": "clean", "text": "got a day off, so off to blackpool this aft to watch @user  "}
-{"garbled": false, "profile": "english_extended", "score": 0.072576906295, "spans": [], "status": "clean", "text": "got a day off, so off to blackpool this aft to watch @user  "}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "got a day off, so off to blackpool this aft to watch @user  "}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "got a day off, so off to blackpool this aft to watch @user  "}
 {"garbled": false, "profile": "english_fusion", "score": 0.154718401308, "spans": [], "status": "clean", "text": "got a day off, so off to blackpool this aft to watch @user  "}
 {"garbled": false, "profile": "legacy", "score": 0.072576906295, "spans": [], "status": "clean", "text": "got a day off, so off to blackpool this aft to watch @user  "}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "got a day off, so off to blackpool this aft to watch @user  "}
@@ -1483,10 +1483,10 @@
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "bsboshfulpz"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "bsboshfulpz"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "back...who missed me?....#greatfultogod #beendoinggreat    #selfie "}
-{"garbled": false, "profile": "english", "score": 0.210260954885, "spans": [], "status": "clean", "text": "back...who missed me?....#greatfultogod #beendoinggreat    #selfie "}
+{"garbled": false, "profile": "english", "score": 0.216068035975, "spans": [], "status": "clean", "text": "back...who missed me?....#greatfultogod #beendoinggreat    #selfie "}
 {"garbled": false, "profile": "english_extended", "score": 0.3, "spans": [], "status": "clean", "text": "back...who missed me?....#greatfultogod #beendoinggreat    #selfie "}
-{"garbled": false, "profile": "english_fusion", "score": 0.364437332817, "spans": [], "status": "clean", "text": "back...who missed me?....#greatfultogod #beendoinggreat    #selfie "}
-{"garbled": false, "profile": "legacy", "score": 0.210260954885, "spans": [], "status": "clean", "text": "back...who missed me?....#greatfultogod #beendoinggreat    #selfie "}
+{"garbled": false, "profile": "english_fusion", "score": 0.329045656144, "spans": [], "status": "clean", "text": "back...who missed me?....#greatfultogod #beendoinggreat    #selfie "}
+{"garbled": false, "profile": "legacy", "score": 0.216068035975, "spans": [], "status": "clean", "text": "back...who missed me?....#greatfultogod #beendoinggreat    #selfie "}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "back...who missed me?....#greatfultogod #beendoinggreat    #selfie "}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "back...who missed me?....#greatfultogod #beendoinggreat    #selfie "}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "dstvgkcaog"}
@@ -1539,7 +1539,7 @@
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "scywwmyupogb"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "scywwmyupogb"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "Its suppose to be yellow but we dont do yellow &#127821;&#128520;&#128127;&#128127;&#128520;&#128127;&#128127;&#128127; http://t.co/y1hLiBjQmn"}
-{"garbled": false, "profile": "english", "score": 0.067617136691, "spans": [], "status": "clean", "text": "Its suppose to be yellow but we dont do yellow &#127821;&#128520;&#128127;&#128127;&#128520;&#128127;&#128127;&#128127; http://t.co/y1hLiBjQmn"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "Its suppose to be yellow but we dont do yellow &#127821;&#128520;&#128127;&#128127;&#128520;&#128127;&#128127;&#128127; http://t.co/y1hLiBjQmn"}
 {"garbled": false, "profile": "english_extended", "score": 0.3, "spans": [], "status": "clean", "text": "Its suppose to be yellow but we dont do yellow &#127821;&#128520;&#128127;&#128127;&#128520;&#128127;&#128127;&#128127; http://t.co/y1hLiBjQmn"}
 {"garbled": false, "profile": "english_fusion", "score": 0.243044448589, "spans": [], "status": "clean", "text": "Its suppose to be yellow but we dont do yellow &#127821;&#128520;&#128127;&#128127;&#128520;&#128127;&#128127;&#128127; http://t.co/y1hLiBjQmn"}
 {"garbled": false, "profile": "legacy", "score": 0.067617136691, "spans": [], "status": "clean", "text": "Its suppose to be yellow but we dont do yellow &#127821;&#128520;&#128127;&#128127;&#128520;&#128127;&#128127;&#128127; http://t.co/y1hLiBjQmn"}
@@ -1602,8 +1602,8 @@
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "I don't own any #Onslaught on #Vinyl I may have to get one now. Their new Lp is available in army green coloured vinyl"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "I don't own any #Onslaught on #Vinyl I may have to get one now. Their new Lp is available in army green coloured vinyl"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "i prefer tap the home button and then swipe more than tap the home button-wait-tap the home button to get into the home screen. oh well  "}
-{"garbled": false, "profile": "english", "score": 0.047703065397, "spans": [], "status": "clean", "text": "i prefer tap the home button and then swipe more than tap the home button-wait-tap the home button to get into the home screen. oh well  "}
-{"garbled": false, "profile": "english_extended", "score": 0.047703065397, "spans": [], "status": "clean", "text": "i prefer tap the home button and then swipe more than tap the home button-wait-tap the home button to get into the home screen. oh well  "}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "i prefer tap the home button and then swipe more than tap the home button-wait-tap the home button to get into the home screen. oh well  "}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "i prefer tap the home button and then swipe more than tap the home button-wait-tap the home button to get into the home screen. oh well  "}
 {"garbled": false, "profile": "english_fusion", "score": 0.003393927784, "spans": [], "status": "clean", "text": "i prefer tap the home button and then swipe more than tap the home button-wait-tap the home button to get into the home screen. oh well  "}
 {"garbled": false, "profile": "legacy", "score": 0.047703065397, "spans": [], "status": "clean", "text": "i prefer tap the home button and then swipe more than tap the home button-wait-tap the home button to get into the home screen. oh well  "}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "i prefer tap the home button and then swipe more than tap the home button-wait-tap the home button to get into the home screen. oh well  "}
@@ -1644,7 +1644,7 @@
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "when #dreams you forgot you had sta coming true.   #nervous #dreamscometrue #future  #dreamhardworkharder"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "when #dreams you forgot you had sta coming true.   #nervous #dreamscometrue #future  #dreamhardworkharder"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "let them say what they say... let the things happens...  "}
-{"garbled": false, "profile": "english", "score": 0.043967774681, "spans": [], "status": "clean", "text": "let them say what they say... let the things happens...  "}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "let them say what they say... let the things happens...  "}
 {"garbled": false, "profile": "english_extended", "score": 0.3, "spans": [], "status": "clean", "text": "let them say what they say... let the things happens...  "}
 {"garbled": false, "profile": "english_fusion", "score": 0.003393927784, "spans": [], "status": "clean", "text": "let them say what they say... let the things happens...  "}
 {"garbled": false, "profile": "legacy", "score": 0.043967774681, "spans": [], "status": "clean", "text": "let them say what they say... let the things happens...  "}
@@ -1686,8 +1686,8 @@
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "jhvyn"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "jhvyn"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "@user looking at squad no world class players  "}
-{"garbled": false, "profile": "english", "score": 0.071209777227, "spans": [], "status": "clean", "text": "@user looking at squad no world class players  "}
-{"garbled": false, "profile": "english_extended", "score": 0.071209777227, "spans": [], "status": "clean", "text": "@user looking at squad no world class players  "}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "@user looking at squad no world class players  "}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "@user looking at squad no world class players  "}
 {"garbled": false, "profile": "english_fusion", "score": 0.017719311938, "spans": [], "status": "clean", "text": "@user looking at squad no world class players  "}
 {"garbled": false, "profile": "legacy", "score": 0.071209777227, "spans": [], "status": "clean", "text": "@user looking at squad no world class players  "}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "@user looking at squad no world class players  "}
@@ -1735,10 +1735,10 @@
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "bihday sexy girl nude mens  "}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "bihday sexy girl nude mens  "}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "I would like to test and see how long your tongue really is, my lady. [eggplant emoji] @Tinashe"}
-{"garbled": true, "profile": "english", "score": 0.710585357109, "spans": [], "status": "garbled", "text": "I would like to test and see how long your tongue really is, my lady. [eggplant emoji] @Tinashe"}
-{"garbled": true, "profile": "english_extended", "score": 0.710585357109, "spans": [], "status": "garbled", "text": "I would like to test and see how long your tongue really is, my lady. [eggplant emoji] @Tinashe"}
-{"garbled": false, "profile": "english_fusion", "score": 0.230823417721, "spans": [], "status": "clean", "text": "I would like to test and see how long your tongue really is, my lady. [eggplant emoji] @Tinashe"}
-{"garbled": true, "profile": "legacy", "score": 0.710585357109, "spans": [], "status": "garbled", "text": "I would like to test and see how long your tongue really is, my lady. [eggplant emoji] @Tinashe"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "I would like to test and see how long your tongue really is, my lady. [eggplant emoji] @Tinashe"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "I would like to test and see how long your tongue really is, my lady. [eggplant emoji] @Tinashe"}
+{"garbled": false, "profile": "english_fusion", "score": 0.19269114206, "spans": [], "status": "clean", "text": "I would like to test and see how long your tongue really is, my lady. [eggplant emoji] @Tinashe"}
+{"garbled": false, "profile": "legacy", "score": 0.071995353307, "spans": [], "status": "clean", "text": "I would like to test and see how long your tongue really is, my lady. [eggplant emoji] @Tinashe"}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "I would like to test and see how long your tongue really is, my lady. [eggplant emoji] @Tinashe"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "I would like to test and see how long your tongue really is, my lady. [eggplant emoji] @Tinashe"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "qsacpmts"}
@@ -1777,8 +1777,8 @@
 {"garbled": true, "profile": "llm_output", "score": 0.9, "spans": [[44, 45, "control_or_decoding_artifact"], [45, 46, "control_or_decoding_artifact"], [46, 47, "control_or_decoding_artifact"]], "status": "garbled", "text": "who can get the pussy quicker these days   \u00f0\u009f\u0098\u0094"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "who can get the pussy quicker these days   \u00f0\u009f\u0098\u0094"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "oscar must pay 4 wat he did  "}
-{"garbled": false, "profile": "english", "score": 0.050241704952, "spans": [], "status": "clean", "text": "oscar must pay 4 wat he did  "}
-{"garbled": false, "profile": "english_extended", "score": 0.050241704952, "spans": [], "status": "clean", "text": "oscar must pay 4 wat he did  "}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "oscar must pay 4 wat he did  "}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "oscar must pay 4 wat he did  "}
 {"garbled": false, "profile": "english_fusion", "score": 0.082462664367, "spans": [], "status": "clean", "text": "oscar must pay 4 wat he did  "}
 {"garbled": false, "profile": "legacy", "score": 0.050241704952, "spans": [], "status": "clean", "text": "oscar must pay 4 wat he did  "}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "oscar must pay 4 wat he did  "}
@@ -1805,15 +1805,15 @@
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "1 week on wednesday @user   #brotherswedding #bridesmaid #zakynthos #cameoisland "}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "1 week on wednesday @user   #brotherswedding #bridesmaid #zakynthos #cameoisland "}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "finding life inside the illusion. for d lack of any other choice.  "}
-{"garbled": false, "profile": "english", "score": 0.043414403836, "spans": [], "status": "clean", "text": "finding life inside the illusion. for d lack of any other choice.  "}
-{"garbled": false, "profile": "english_extended", "score": 0.043414403836, "spans": [], "status": "clean", "text": "finding life inside the illusion. for d lack of any other choice.  "}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "finding life inside the illusion. for d lack of any other choice.  "}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "finding life inside the illusion. for d lack of any other choice.  "}
 {"garbled": false, "profile": "english_fusion", "score": 0.003393927784, "spans": [], "status": "clean", "text": "finding life inside the illusion. for d lack of any other choice.  "}
 {"garbled": false, "profile": "legacy", "score": 0.043414403836, "spans": [], "status": "clean", "text": "finding life inside the illusion. for d lack of any other choice.  "}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "finding life inside the illusion. for d lack of any other choice.  "}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "finding life inside the illusion. for d lack of any other choice.  "}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "@user @user @user   to go :) been too long!"}
-{"garbled": false, "profile": "english", "score": 0.059722750547, "spans": [], "status": "clean", "text": "@user @user @user   to go :) been too long!"}
-{"garbled": false, "profile": "english_extended", "score": 0.059722750547, "spans": [], "status": "clean", "text": "@user @user @user   to go :) been too long!"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "@user @user @user   to go :) been too long!"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "@user @user @user   to go :) been too long!"}
 {"garbled": false, "profile": "english_fusion", "score": 0.082462664367, "spans": [], "status": "clean", "text": "@user @user @user   to go :) been too long!"}
 {"garbled": false, "profile": "legacy", "score": 0.059722750547, "spans": [], "status": "clean", "text": "@user @user @user   to go :) been too long!"}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "@user @user @user   to go :) been too long!"}
@@ -1826,7 +1826,7 @@
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "ithcbcvhr"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "ithcbcvhr"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "finished the gardening.....  !?!?!  "}
-{"garbled": false, "profile": "english", "score": 0.040197567772, "spans": [], "status": "clean", "text": "finished the gardening.....  !?!?!  "}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "finished the gardening.....  !?!?!  "}
 {"garbled": false, "profile": "english_extended", "score": 0.3, "spans": [], "status": "clean", "text": "finished the gardening.....  !?!?!  "}
 {"garbled": false, "profile": "english_fusion", "score": 0.0, "spans": [], "status": "clean", "text": "finished the gardening.....  !?!?!  "}
 {"garbled": false, "profile": "legacy", "score": 0.040197567772, "spans": [], "status": "clean", "text": "finished the gardening.....  !?!?!  "}
@@ -1861,8 +1861,8 @@
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "gjotrfebmn"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "gjotrfebmn"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "@user but you feel obligated to fuck it up because you can't have what you want?    #illpray4u"}
-{"garbled": false, "profile": "english", "score": 0.063051686255, "spans": [], "status": "clean", "text": "@user but you feel obligated to fuck it up because you can't have what you want?    #illpray4u"}
-{"garbled": false, "profile": "english_extended", "score": 0.063051686255, "spans": [], "status": "clean", "text": "@user but you feel obligated to fuck it up because you can't have what you want?    #illpray4u"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "@user but you feel obligated to fuck it up because you can't have what you want?    #illpray4u"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "@user but you feel obligated to fuck it up because you can't have what you want?    #illpray4u"}
 {"garbled": false, "profile": "english_fusion", "score": 0.154718401308, "spans": [], "status": "clean", "text": "@user but you feel obligated to fuck it up because you can't have what you want?    #illpray4u"}
 {"garbled": false, "profile": "legacy", "score": 0.063051686255, "spans": [], "status": "clean", "text": "@user but you feel obligated to fuck it up because you can't have what you want?    #illpray4u"}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "@user but you feel obligated to fuck it up because you can't have what you want?    #illpray4u"}
@@ -1910,8 +1910,8 @@
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "flyhdtmidbpk"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "flyhdtmidbpk"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "@user who's posting this?  hrc always calls his donald trump. don't post if it's not you or at least be honest &amp; say who does. "}
-{"garbled": false, "profile": "english", "score": 0.059110592999, "spans": [], "status": "clean", "text": "@user who's posting this?  hrc always calls his donald trump. don't post if it's not you or at least be honest &amp; say who does. "}
-{"garbled": false, "profile": "english_extended", "score": 0.059110592999, "spans": [], "status": "clean", "text": "@user who's posting this?  hrc always calls his donald trump. don't post if it's not you or at least be honest &amp; say who does. "}
+{"garbled": false, "profile": "english", "score": 0.029626370186, "spans": [], "status": "clean", "text": "@user who's posting this?  hrc always calls his donald trump. don't post if it's not you or at least be honest &amp; say who does. "}
+{"garbled": false, "profile": "english_extended", "score": 0.029626370186, "spans": [], "status": "clean", "text": "@user who's posting this?  hrc always calls his donald trump. don't post if it's not you or at least be honest &amp; say who does. "}
 {"garbled": false, "profile": "english_fusion", "score": 0.117630256805, "spans": [], "status": "clean", "text": "@user who's posting this?  hrc always calls his donald trump. don't post if it's not you or at least be honest &amp; say who does. "}
 {"garbled": false, "profile": "legacy", "score": 0.059110592999, "spans": [], "status": "clean", "text": "@user who's posting this?  hrc always calls his donald trump. don't post if it's not you or at least be honest &amp; say who does. "}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "@user who's posting this?  hrc always calls his donald trump. don't post if it's not you or at least be honest &amp; say who does. "}
@@ -1931,8 +1931,8 @@
 {"garbled": true, "profile": "llm_output", "score": 0.9, "spans": [[76, 77, "control_or_decoding_artifact"]], "status": "garbled", "text": "@user   #wcw thanks #egl @user and @user for the amazing product review for\u00e2\u0080\u00a6 "}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "@user   #wcw thanks #egl @user and @user for the amazing product review for\u00e2\u0080\u00a6 "}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "screwed by @user again. my driver drove 8 blocks past my destination and laughed it off saying he doesn't use his gps! wtf   #used #wtf"}
-{"garbled": false, "profile": "english", "score": 0.072211702425, "spans": [], "status": "clean", "text": "screwed by @user again. my driver drove 8 blocks past my destination and laughed it off saying he doesn't use his gps! wtf   #used #wtf"}
-{"garbled": false, "profile": "english_extended", "score": 0.072211702425, "spans": [], "status": "clean", "text": "screwed by @user again. my driver drove 8 blocks past my destination and laughed it off saying he doesn't use his gps! wtf   #used #wtf"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "screwed by @user again. my driver drove 8 blocks past my destination and laughed it off saying he doesn't use his gps! wtf   #used #wtf"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "screwed by @user again. my driver drove 8 blocks past my destination and laughed it off saying he doesn't use his gps! wtf   #used #wtf"}
 {"garbled": false, "profile": "english_fusion", "score": 0.071779351307, "spans": [], "status": "clean", "text": "screwed by @user again. my driver drove 8 blocks past my destination and laughed it off saying he doesn't use his gps! wtf   #used #wtf"}
 {"garbled": false, "profile": "legacy", "score": 0.072211702425, "spans": [], "status": "clean", "text": "screwed by @user again. my driver drove 8 blocks past my destination and laughed it off saying he doesn't use his gps! wtf   #used #wtf"}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "screwed by @user again. my driver drove 8 blocks past my destination and laughed it off saying he doesn't use his gps! wtf   #used #wtf"}
@@ -2022,8 +2022,8 @@
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "where's your   place? this is one of the ways i like to recharge. beach, good food and snorkeling. "}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "where's your   place? this is one of the ways i like to recharge. beach, good food and snorkeling. "}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "simple word to tell girl. #love #single #quotes #mood   #funny monday #star #followers need love,  all "}
-{"garbled": false, "profile": "english", "score": 0.061436144605, "spans": [], "status": "clean", "text": "simple word to tell girl. #love #single #quotes #mood   #funny monday #star #followers need love,  all "}
-{"garbled": false, "profile": "english_extended", "score": 0.061436144605, "spans": [], "status": "clean", "text": "simple word to tell girl. #love #single #quotes #mood   #funny monday #star #followers need love,  all "}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "simple word to tell girl. #love #single #quotes #mood   #funny monday #star #followers need love,  all "}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "simple word to tell girl. #love #single #quotes #mood   #funny monday #star #followers need love,  all "}
 {"garbled": false, "profile": "english_fusion", "score": 0.003393927784, "spans": [], "status": "clean", "text": "simple word to tell girl. #love #single #quotes #mood   #funny monday #star #followers need love,  all "}
 {"garbled": false, "profile": "legacy", "score": 0.061436144605, "spans": [], "status": "clean", "text": "simple word to tell girl. #love #single #quotes #mood   #funny monday #star #followers need love,  all "}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "simple word to tell girl. #love #single #quotes #mood   #funny monday #star #followers need love,  all "}
@@ -2150,8 +2150,8 @@
 {"garbled": true, "profile": "corruption", "score": 0.9, "spans": [[15, 16, "control_or_decoding_artifact"], [16, 17, "control_or_decoding_artifact"], [17, 18, "control_or_decoding_artifact"], [19, 20, "control_or_decoding_artifact"], [20, 21, "control_or_decoding_artifact"], [95, 96, "control_or_decoding_artifact"]], "status": "garbled", "text": "i mean, okay. \u00f0\u009f\u0091\u008c\u00f0\u009f\u008f\u00bc #nofilter #snapchat #selfie #safetyfirst #buckleup #cute #gay #gayboy  \u00e2\u0080\u00a6 "}
 {"garbled": true, "profile": "english", "score": 0.9, "spans": [[15, 16, "control_or_decoding_artifact"], [16, 17, "control_or_decoding_artifact"], [17, 18, "control_or_decoding_artifact"], [19, 20, "control_or_decoding_artifact"], [20, 21, "control_or_decoding_artifact"], [95, 96, "control_or_decoding_artifact"]], "status": "garbled", "text": "i mean, okay. \u00f0\u009f\u0091\u008c\u00f0\u009f\u008f\u00bc #nofilter #snapchat #selfie #safetyfirst #buckleup #cute #gay #gayboy  \u00e2\u0080\u00a6 "}
 {"garbled": true, "profile": "english_extended", "score": 0.9, "spans": [[15, 16, "control_or_decoding_artifact"], [16, 17, "control_or_decoding_artifact"], [17, 18, "control_or_decoding_artifact"], [19, 20, "control_or_decoding_artifact"], [20, 21, "control_or_decoding_artifact"], [95, 96, "control_or_decoding_artifact"]], "status": "garbled", "text": "i mean, okay. \u00f0\u009f\u0091\u008c\u00f0\u009f\u008f\u00bc #nofilter #snapchat #selfie #safetyfirst #buckleup #cute #gay #gayboy  \u00e2\u0080\u00a6 "}
-{"garbled": true, "profile": "english_fusion", "score": 0.666065375514, "spans": [], "status": "garbled", "text": "i mean, okay. \u00f0\u009f\u0091\u008c\u00f0\u009f\u008f\u00bc #nofilter #snapchat #selfie #safetyfirst #buckleup #cute #gay #gayboy  \u00e2\u0080\u00a6 "}
-{"garbled": true, "profile": "legacy", "score": 0.525484871771, "spans": [], "status": "garbled", "text": "i mean, okay. \u00f0\u009f\u0091\u008c\u00f0\u009f\u008f\u00bc #nofilter #snapchat #selfie #safetyfirst #buckleup #cute #gay #gayboy  \u00e2\u0080\u00a6 "}
+{"garbled": true, "profile": "english_fusion", "score": 0.615313535123, "spans": [], "status": "garbled", "text": "i mean, okay. \u00f0\u009f\u0091\u008c\u00f0\u009f\u008f\u00bc #nofilter #snapchat #selfie #safetyfirst #buckleup #cute #gay #gayboy  \u00e2\u0080\u00a6 "}
+{"garbled": true, "profile": "legacy", "score": 0.575760601532, "spans": [], "status": "garbled", "text": "i mean, okay. \u00f0\u009f\u0091\u008c\u00f0\u009f\u008f\u00bc #nofilter #snapchat #selfie #safetyfirst #buckleup #cute #gay #gayboy  \u00e2\u0080\u00a6 "}
 {"garbled": true, "profile": "llm_output", "score": 0.9, "spans": [[15, 16, "control_or_decoding_artifact"], [16, 17, "control_or_decoding_artifact"], [17, 18, "control_or_decoding_artifact"], [19, 20, "control_or_decoding_artifact"], [20, 21, "control_or_decoding_artifact"], [95, 96, "control_or_decoding_artifact"]], "status": "garbled", "text": "i mean, okay. \u00f0\u009f\u0091\u008c\u00f0\u009f\u008f\u00bc #nofilter #snapchat #selfie #safetyfirst #buckleup #cute #gay #gayboy  \u00e2\u0080\u00a6 "}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "i mean, okay. \u00f0\u009f\u0091\u008c\u00f0\u009f\u008f\u00bc #nofilter #snapchat #selfie #safetyfirst #buckleup #cute #gay #gayboy  \u00e2\u0080\u00a6 "}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "ntttsv"}
@@ -2211,10 +2211,10 @@
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "Cleveland is the best team for manziel honestly the OC can use the offense he had with the redskins &amp; the browns D is nice wit a def HC"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "Cleveland is the best team for manziel honestly the OC can use the offense he had with the redskins &amp; the browns D is nice wit a def HC"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "@k_tempsss lol then they have one more flavor I think it's yellow idk.. But yea there bomb."}
-{"garbled": false, "profile": "english", "score": 0.331052339512, "spans": [], "status": "clean", "text": "@k_tempsss lol then they have one more flavor I think it's yellow idk.. But yea there bomb."}
-{"garbled": false, "profile": "english_extended", "score": 0.331052339512, "spans": [], "status": "clean", "text": "@k_tempsss lol then they have one more flavor I think it's yellow idk.. But yea there bomb."}
-{"garbled": false, "profile": "english_fusion", "score": 0.329045656144, "spans": [], "status": "clean", "text": "@k_tempsss lol then they have one more flavor I think it's yellow idk.. But yea there bomb."}
-{"garbled": false, "profile": "legacy", "score": 0.331052339512, "spans": [], "status": "clean", "text": "@k_tempsss lol then they have one more flavor I think it's yellow idk.. But yea there bomb."}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "@k_tempsss lol then they have one more flavor I think it's yellow idk.. But yea there bomb."}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "@k_tempsss lol then they have one more flavor I think it's yellow idk.. But yea there bomb."}
+{"garbled": false, "profile": "english_fusion", "score": 0.280630185492, "spans": [], "status": "clean", "text": "@k_tempsss lol then they have one more flavor I think it's yellow idk.. But yea there bomb."}
+{"garbled": false, "profile": "legacy", "score": 0.059147731495, "spans": [], "status": "clean", "text": "@k_tempsss lol then they have one more flavor I think it's yellow idk.. But yea there bomb."}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "@k_tempsss lol then they have one more flavor I think it's yellow idk.. But yea there bomb."}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "@k_tempsss lol then they have one more flavor I think it's yellow idk.. But yea there bomb."}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "yvmvujyldg"}
@@ -2290,8 +2290,8 @@
 {"garbled": true, "profile": "corruption", "score": 0.9, "spans": [[84, 85, "control_or_decoding_artifact"]], "status": "garbled", "text": "different style! #style #cap #sunglasses #man  man  #selfie #instalike #picoftheday\u00e2\u0080\u00a6 "}
 {"garbled": true, "profile": "english", "score": 0.9, "spans": [[84, 85, "control_or_decoding_artifact"]], "status": "garbled", "text": "different style! #style #cap #sunglasses #man  man  #selfie #instalike #picoftheday\u00e2\u0080\u00a6 "}
 {"garbled": true, "profile": "english_extended", "score": 0.9, "spans": [[84, 85, "control_or_decoding_artifact"]], "status": "garbled", "text": "different style! #style #cap #sunglasses #man  man  #selfie #instalike #picoftheday\u00e2\u0080\u00a6 "}
-{"garbled": false, "profile": "english_fusion", "score": 0.317413751844, "spans": [], "status": "clean", "text": "different style! #style #cap #sunglasses #man  man  #selfie #instalike #picoftheday\u00e2\u0080\u00a6 "}
-{"garbled": false, "profile": "legacy", "score": 0.14790949264, "spans": [], "status": "clean", "text": "different style! #style #cap #sunglasses #man  man  #selfie #instalike #picoftheday\u00e2\u0080\u00a6 "}
+{"garbled": false, "profile": "english_fusion", "score": 0.280630185492, "spans": [], "status": "clean", "text": "different style! #style #cap #sunglasses #man  man  #selfie #instalike #picoftheday\u00e2\u0080\u00a6 "}
+{"garbled": false, "profile": "legacy", "score": 0.137333374769, "spans": [], "status": "clean", "text": "different style! #style #cap #sunglasses #man  man  #selfie #instalike #picoftheday\u00e2\u0080\u00a6 "}
 {"garbled": true, "profile": "llm_output", "score": 0.9, "spans": [[84, 85, "control_or_decoding_artifact"]], "status": "garbled", "text": "different style! #style #cap #sunglasses #man  man  #selfie #instalike #picoftheday\u00e2\u0080\u00a6 "}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "different style! #style #cap #sunglasses #man  man  #selfie #instalike #picoftheday\u00e2\u0080\u00a6 "}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "lafnu"}
@@ -2421,8 +2421,8 @@
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "fmztg"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "fmztg"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "why the more   #actor will #book the #job from @user "}
-{"garbled": false, "profile": "english", "score": 0.049966068845, "spans": [], "status": "clean", "text": "why the more   #actor will #book the #job from @user "}
-{"garbled": false, "profile": "english_extended", "score": 0.049966068845, "spans": [], "status": "clean", "text": "why the more   #actor will #book the #job from @user "}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "why the more   #actor will #book the #job from @user "}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "why the more   #actor will #book the #job from @user "}
 {"garbled": false, "profile": "english_fusion", "score": 0.017719311938, "spans": [], "status": "clean", "text": "why the more   #actor will #book the #job from @user "}
 {"garbled": false, "profile": "legacy", "score": 0.049966068845, "spans": [], "status": "clean", "text": "why the more   #actor will #book the #job from @user "}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "why the more   #actor will #book the #job from @user "}
@@ -2568,8 +2568,8 @@
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "our first review will be coming sometime before the end of next week   #food #dining #review #watchthisspace"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "our first review will be coming sometime before the end of next week   #food #dining #review #watchthisspace"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "@Yankees ugh"}
-{"garbled": false, "profile": "english", "score": 0.143597783452, "spans": [], "status": "clean", "text": "@Yankees ugh"}
-{"garbled": false, "profile": "english_extended", "score": 0.143597783452, "spans": [], "status": "clean", "text": "@Yankees ugh"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "@Yankees ugh"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "@Yankees ugh"}
 {"garbled": false, "profile": "english_fusion", "score": 0.2510906875, "spans": [], "status": "clean", "text": "@Yankees ugh"}
 {"garbled": false, "profile": "legacy", "score": 0.143597783452, "spans": [], "status": "clean", "text": "@Yankees ugh"}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "@Yankees ugh"}
@@ -2645,8 +2645,8 @@
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "kgfcjbwtttyr"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "kgfcjbwtttyr"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "@user these bitches be doing the most.  "}
-{"garbled": false, "profile": "english", "score": 0.04035498829, "spans": [], "status": "clean", "text": "@user these bitches be doing the most.  "}
-{"garbled": false, "profile": "english_extended", "score": 0.04035498829, "spans": [], "status": "clean", "text": "@user these bitches be doing the most.  "}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "@user these bitches be doing the most.  "}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "@user these bitches be doing the most.  "}
 {"garbled": false, "profile": "english_fusion", "score": 0.003393927784, "spans": [], "status": "clean", "text": "@user these bitches be doing the most.  "}
 {"garbled": false, "profile": "legacy", "score": 0.04035498829, "spans": [], "status": "clean", "text": "@user these bitches be doing the most.  "}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "@user these bitches be doing the most.  "}
@@ -2694,8 +2694,8 @@
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "xybpw"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "xybpw"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "congratulations humans! you are slowly, but surely finding a way to eliminate our species. suicide bombers, riots, mass shootings, etc.  "}
-{"garbled": false, "profile": "english", "score": 0.059710730847, "spans": [], "status": "clean", "text": "congratulations humans! you are slowly, but surely finding a way to eliminate our species. suicide bombers, riots, mass shootings, etc.  "}
-{"garbled": false, "profile": "english_extended", "score": 0.059710730847, "spans": [], "status": "clean", "text": "congratulations humans! you are slowly, but surely finding a way to eliminate our species. suicide bombers, riots, mass shootings, etc.  "}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "congratulations humans! you are slowly, but surely finding a way to eliminate our species. suicide bombers, riots, mass shootings, etc.  "}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "congratulations humans! you are slowly, but surely finding a way to eliminate our species. suicide bombers, riots, mass shootings, etc.  "}
 {"garbled": false, "profile": "english_fusion", "score": 0.117630256805, "spans": [], "status": "clean", "text": "congratulations humans! you are slowly, but surely finding a way to eliminate our species. suicide bombers, riots, mass shootings, etc.  "}
 {"garbled": false, "profile": "legacy", "score": 0.059710730847, "spans": [], "status": "clean", "text": "congratulations humans! you are slowly, but surely finding a way to eliminate our species. suicide bombers, riots, mass shootings, etc.  "}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "congratulations humans! you are slowly, but surely finding a way to eliminate our species. suicide bombers, riots, mass shootings, etc.  "}
@@ -2750,8 +2750,8 @@
 {"garbled": true, "profile": "llm_output", "score": 0.9, "spans": [[44, 45, "control_or_decoding_artifact"], [45, 46, "control_or_decoding_artifact"]], "status": "garbled", "text": "#shattered but my boys gt his big op 2moro \u00f0\u009f\u0098\u00a2 #upthepole   #lovemyboy"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "#shattered but my boys gt his big op 2moro \u00f0\u009f\u0098\u00a2 #upthepole   #lovemyboy"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "#diversity   polar bear climb racing: angry polar bear climb racing, the polar bear living in cold places lo "}
-{"garbled": false, "profile": "english", "score": 0.051111741516, "spans": [], "status": "clean", "text": "#diversity   polar bear climb racing: angry polar bear climb racing, the polar bear living in cold places lo "}
-{"garbled": false, "profile": "english_extended", "score": 0.051111741516, "spans": [], "status": "clean", "text": "#diversity   polar bear climb racing: angry polar bear climb racing, the polar bear living in cold places lo "}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "#diversity   polar bear climb racing: angry polar bear climb racing, the polar bear living in cold places lo "}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "#diversity   polar bear climb racing: angry polar bear climb racing, the polar bear living in cold places lo "}
 {"garbled": false, "profile": "english_fusion", "score": 0.050707263424, "spans": [], "status": "clean", "text": "#diversity   polar bear climb racing: angry polar bear climb racing, the polar bear living in cold places lo "}
 {"garbled": false, "profile": "legacy", "score": 0.051111741516, "spans": [], "status": "clean", "text": "#diversity   polar bear climb racing: angry polar bear climb racing, the polar bear living in cold places lo "}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "#diversity   polar bear climb racing: angry polar bear climb racing, the polar bear living in cold places lo "}
@@ -2778,8 +2778,8 @@
 {"garbled": true, "profile": "llm_output", "score": 0.8, "spans": [[0, 12, "severe_local_anomaly"]], "status": "garbled", "text": "fwmncvqhdmkf"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "fwmncvqhdmkf"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "@user new plants from @user are here and ready for the garden at gardening know how!    "}
-{"garbled": false, "profile": "english", "score": 0.051547743916, "spans": [], "status": "clean", "text": "@user new plants from @user are here and ready for the garden at gardening know how!    "}
-{"garbled": false, "profile": "english_extended", "score": 0.051547743916, "spans": [], "status": "clean", "text": "@user new plants from @user are here and ready for the garden at gardening know how!    "}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "@user new plants from @user are here and ready for the garden at gardening know how!    "}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "@user new plants from @user are here and ready for the garden at gardening know how!    "}
 {"garbled": false, "profile": "english_fusion", "score": 0.0, "spans": [], "status": "clean", "text": "@user new plants from @user are here and ready for the garden at gardening know how!    "}
 {"garbled": false, "profile": "legacy", "score": 0.051547743916, "spans": [], "status": "clean", "text": "@user new plants from @user are here and ready for the garden at gardening know how!    "}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "@user new plants from @user are here and ready for the garden at gardening know how!    "}
@@ -2848,8 +2848,8 @@
 {"garbled": true, "profile": "llm_output", "score": 0.9, "spans": [[47, 48, "control_or_decoding_artifact"], [48, 49, "control_or_decoding_artifact"], [118, 119, "control_or_decoding_artifact"], [119, 120, "control_or_decoding_artifact"], [120, 121, "control_or_decoding_artifact"]], "status": "garbled", "text": "just caught up with #holbycity  my golly gosh \u00f0\u009f\u0098\u00a6 never seen something so beautifully done!  literally broke my hea \u00f0\u009f\u0092\u0094 #heabreaking  "}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "just caught up with #holbycity  my golly gosh \u00f0\u009f\u0098\u00a6 never seen something so beautifully done!  literally broke my hea \u00f0\u009f\u0092\u0094 #heabreaking  "}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "the cincinnati gardens torn down? it is where my hubby and i met. so many great memories.  "}
-{"garbled": false, "profile": "english", "score": 0.056752303103, "spans": [], "status": "clean", "text": "the cincinnati gardens torn down? it is where my hubby and i met. so many great memories.  "}
-{"garbled": false, "profile": "english_extended", "score": 0.056752303103, "spans": [], "status": "clean", "text": "the cincinnati gardens torn down? it is where my hubby and i met. so many great memories.  "}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "the cincinnati gardens torn down? it is where my hubby and i met. so many great memories.  "}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "the cincinnati gardens torn down? it is where my hubby and i met. so many great memories.  "}
 {"garbled": false, "profile": "english_fusion", "score": 0.050707263424, "spans": [], "status": "clean", "text": "the cincinnati gardens torn down? it is where my hubby and i met. so many great memories.  "}
 {"garbled": false, "profile": "legacy", "score": 0.056752303103, "spans": [], "status": "clean", "text": "the cincinnati gardens torn down? it is where my hubby and i met. so many great memories.  "}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "the cincinnati gardens torn down? it is where my hubby and i met. so many great memories.  "}
@@ -2876,7 +2876,7 @@
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "most of my family just planned a trip to disney world in december.  but i'll still have class at the time.  . "}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "most of my family just planned a trip to disney world in december.  but i'll still have class at the time.  . "}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "@user how true! home-food is considered a cheap-meal. impressions are made at restaurants!!!   "}
-{"garbled": false, "profile": "english", "score": 0.049919255801, "spans": [], "status": "clean", "text": "@user how true! home-food is considered a cheap-meal. impressions are made at restaurants!!!   "}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "@user how true! home-food is considered a cheap-meal. impressions are made at restaurants!!!   "}
 {"garbled": false, "profile": "english_extended", "score": 0.3, "spans": [], "status": "clean", "text": "@user how true! home-food is considered a cheap-meal. impressions are made at restaurants!!!   "}
 {"garbled": false, "profile": "english_fusion", "score": 0.0, "spans": [], "status": "clean", "text": "@user how true! home-food is considered a cheap-meal. impressions are made at restaurants!!!   "}
 {"garbled": false, "profile": "legacy", "score": 0.049919255801, "spans": [], "status": "clean", "text": "@user how true! home-food is considered a cheap-meal. impressions are made at restaurants!!!   "}
@@ -2897,15 +2897,15 @@
 {"garbled": true, "profile": "llm_output", "score": 0.9, "spans": [[30, 31, "control_or_decoding_artifact"], [31, 32, "control_or_decoding_artifact"]], "status": "garbled", "text": "@user i'll take that as a no \u00f0\u009f\u0098\u00a2  "}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "@user i'll take that as a no \u00f0\u009f\u0098\u00a2  "}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "glad it worked well for you!!! please let me know what you use and if i can help! "}
-{"garbled": false, "profile": "english", "score": 0.064148997302, "spans": [], "status": "clean", "text": "glad it worked well for you!!! please let me know what you use and if i can help! "}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "glad it worked well for you!!! please let me know what you use and if i can help! "}
 {"garbled": false, "profile": "english_extended", "score": 0.3, "spans": [], "status": "clean", "text": "glad it worked well for you!!! please let me know what you use and if i can help! "}
 {"garbled": false, "profile": "english_fusion", "score": 0.117630256805, "spans": [], "status": "clean", "text": "glad it worked well for you!!! please let me know what you use and if i can help! "}
 {"garbled": false, "profile": "legacy", "score": 0.064148997302, "spans": [], "status": "clean", "text": "glad it worked well for you!!! please let me know what you use and if i can help! "}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "glad it worked well for you!!! please let me know what you use and if i can help! "}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "glad it worked well for you!!! please let me know what you use and if i can help! "}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": ".@user a number of our leaders are coming  "}
-{"garbled": false, "profile": "english", "score": 0.049471977656, "spans": [], "status": "clean", "text": ".@user a number of our leaders are coming  "}
-{"garbled": false, "profile": "english_extended", "score": 0.049471977656, "spans": [], "status": "clean", "text": ".@user a number of our leaders are coming  "}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": ".@user a number of our leaders are coming  "}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": ".@user a number of our leaders are coming  "}
 {"garbled": false, "profile": "english_fusion", "score": 0.003393927784, "spans": [], "status": "clean", "text": ".@user a number of our leaders are coming  "}
 {"garbled": false, "profile": "legacy", "score": 0.049471977656, "spans": [], "status": "clean", "text": ".@user a number of our leaders are coming  "}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": ".@user a number of our leaders are coming  "}
@@ -2925,8 +2925,8 @@
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "happy fathers day to all our our zen dads! enjoy your special day!   #fathersday #summer   #healthy #zenlife "}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "happy fathers day to all our our zen dads! enjoy your special day!   #fathersday #summer   #healthy #zenlife "}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "those stairs leave me tired asf i sweat smh  "}
-{"garbled": false, "profile": "english", "score": 0.078352054045, "spans": [], "status": "clean", "text": "those stairs leave me tired asf i sweat smh  "}
-{"garbled": false, "profile": "english_extended", "score": 0.078352054045, "spans": [], "status": "clean", "text": "those stairs leave me tired asf i sweat smh  "}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "those stairs leave me tired asf i sweat smh  "}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "those stairs leave me tired asf i sweat smh  "}
 {"garbled": false, "profile": "english_fusion", "score": 0.292571851665, "spans": [], "status": "clean", "text": "those stairs leave me tired asf i sweat smh  "}
 {"garbled": false, "profile": "legacy", "score": 0.078352054045, "spans": [], "status": "clean", "text": "those stairs leave me tired asf i sweat smh  "}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "those stairs leave me tired asf i sweat smh  "}
@@ -3086,8 +3086,8 @@
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "bloqesp"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "bloqesp"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "the paperback of future value generation is now available!   #strategy #book  "}
-{"garbled": false, "profile": "english", "score": 0.063240542389, "spans": [], "status": "clean", "text": "the paperback of future value generation is now available!   #strategy #book  "}
-{"garbled": false, "profile": "english_extended", "score": 0.063240542389, "spans": [], "status": "clean", "text": "the paperback of future value generation is now available!   #strategy #book  "}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "the paperback of future value generation is now available!   #strategy #book  "}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "the paperback of future value generation is now available!   #strategy #book  "}
 {"garbled": false, "profile": "english_fusion", "score": 0.003393927784, "spans": [], "status": "clean", "text": "the paperback of future value generation is now available!   #strategy #book  "}
 {"garbled": false, "profile": "legacy", "score": 0.063240542389, "spans": [], "status": "clean", "text": "the paperback of future value generation is now available!   #strategy #book  "}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "the paperback of future value generation is now available!   #strategy #book  "}
@@ -3163,8 +3163,8 @@
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "@user    and the industry is completely able to develope thousands of #recyclable materials. the #change is #always in our #hands"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "@user    and the industry is completely able to develope thousands of #recyclable materials. the #change is #always in our #hands"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "just a shame that chester is  losing you  "}
-{"garbled": false, "profile": "english", "score": 0.045737745463, "spans": [], "status": "clean", "text": "just a shame that chester is  losing you  "}
-{"garbled": false, "profile": "english_extended", "score": 0.045737745463, "spans": [], "status": "clean", "text": "just a shame that chester is  losing you  "}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "just a shame that chester is  losing you  "}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "just a shame that chester is  losing you  "}
 {"garbled": false, "profile": "english_fusion", "score": 0.003393927784, "spans": [], "status": "clean", "text": "just a shame that chester is  losing you  "}
 {"garbled": false, "profile": "legacy", "score": 0.045737745463, "spans": [], "status": "clean", "text": "just a shame that chester is  losing you  "}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "just a shame that chester is  losing you  "}
@@ -3226,8 +3226,8 @@
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "the holy #prophet #muhammad (pbuh) said:   is the #man #who avoids #hardship... [ #abudawud ] #hadith #quotes "}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "the holy #prophet #muhammad (pbuh) said:   is the #man #who avoids #hardship... [ #abudawud ] #hadith #quotes "}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "just make someone  .. @user #wisdom #inspiration #love #happiness #leadership  @user "}
-{"garbled": false, "profile": "english", "score": 0.069516614309, "spans": [], "status": "clean", "text": "just make someone  .. @user #wisdom #inspiration #love #happiness #leadership  @user "}
-{"garbled": false, "profile": "english_extended", "score": 0.069516614309, "spans": [], "status": "clean", "text": "just make someone  .. @user #wisdom #inspiration #love #happiness #leadership  @user "}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "just make someone  .. @user #wisdom #inspiration #love #happiness #leadership  @user "}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "just make someone  .. @user #wisdom #inspiration #love #happiness #leadership  @user "}
 {"garbled": false, "profile": "english_fusion", "score": 0.017719311938, "spans": [], "status": "clean", "text": "just make someone  .. @user #wisdom #inspiration #love #happiness #leadership  @user "}
 {"garbled": false, "profile": "legacy", "score": 0.069516614309, "spans": [], "status": "clean", "text": "just make someone  .. @user #wisdom #inspiration #love #happiness #leadership  @user "}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "just make someone  .. @user #wisdom #inspiration #love #happiness #leadership  @user "}
@@ -3324,8 +3324,8 @@
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "gwzljk"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "gwzljk"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "loving this conference call that i am on with one of my teammates.big things are happening within our team!   "}
-{"garbled": false, "profile": "english", "score": 0.04277491044, "spans": [], "status": "clean", "text": "loving this conference call that i am on with one of my teammates.big things are happening within our team!   "}
-{"garbled": false, "profile": "english_extended", "score": 0.04277491044, "spans": [], "status": "clean", "text": "loving this conference call that i am on with one of my teammates.big things are happening within our team!   "}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "loving this conference call that i am on with one of my teammates.big things are happening within our team!   "}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "loving this conference call that i am on with one of my teammates.big things are happening within our team!   "}
 {"garbled": false, "profile": "english_fusion", "score": 0.017719311938, "spans": [], "status": "clean", "text": "loving this conference call that i am on with one of my teammates.big things are happening within our team!   "}
 {"garbled": false, "profile": "legacy", "score": 0.04277491044, "spans": [], "status": "clean", "text": "loving this conference call that i am on with one of my teammates.big things are happening within our team!   "}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "loving this conference call that i am on with one of my teammates.big things are happening within our team!   "}
@@ -3345,8 +3345,8 @@
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "ithdrpvtpaqz"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "ithdrpvtpaqz"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "Who'd have thought my redneck husband would claim the hipster glasses? http://t.co/Vv6MzpQ4ju"}
-{"garbled": false, "profile": "english", "score": 0.06675413603, "spans": [], "status": "clean", "text": "Who'd have thought my redneck husband would claim the hipster glasses? http://t.co/Vv6MzpQ4ju"}
-{"garbled": false, "profile": "english_extended", "score": 0.06675413603, "spans": [], "status": "clean", "text": "Who'd have thought my redneck husband would claim the hipster glasses? http://t.co/Vv6MzpQ4ju"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "Who'd have thought my redneck husband would claim the hipster glasses? http://t.co/Vv6MzpQ4ju"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "Who'd have thought my redneck husband would claim the hipster glasses? http://t.co/Vv6MzpQ4ju"}
 {"garbled": false, "profile": "english_fusion", "score": 0.19269114206, "spans": [], "status": "clean", "text": "Who'd have thought my redneck husband would claim the hipster glasses? http://t.co/Vv6MzpQ4ju"}
 {"garbled": false, "profile": "legacy", "score": 0.06675413603, "spans": [], "status": "clean", "text": "Who'd have thought my redneck husband would claim the hipster glasses? http://t.co/Vv6MzpQ4ju"}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "Who'd have thought my redneck husband would claim the hipster glasses? http://t.co/Vv6MzpQ4ju"}
@@ -3401,15 +3401,15 @@
 {"garbled": true, "profile": "llm_output", "score": 1.0, "spans": [[16, 17, "control_or_decoding_artifact"], [17, 18, "control_or_decoding_artifact"], [20, 21, "control_or_decoding_artifact"], [21, 22, "control_or_decoding_artifact"], [24, 25, "control_or_decoding_artifact"], [25, 26, "control_or_decoding_artifact"]], "status": "garbled", "text": "where to sta...\u00f0\u009f\u0098\u00a2\u00f0\u009f\u0098\u00a2\u00f0\u009f\u0098\u00a2 "}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "where to sta...\u00f0\u009f\u0098\u00a2\u00f0\u009f\u0098\u00a2\u00f0\u009f\u0098\u00a2 "}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "back to school again... :) :* thanks god for another day !! ily :* ^_^    #caloocanhighschool"}
-{"garbled": false, "profile": "english", "score": 0.227621474935, "spans": [], "status": "clean", "text": "back to school again... :) :* thanks god for another day !! ily :* ^_^    #caloocanhighschool"}
+{"garbled": false, "profile": "english", "score": 0.276194313368, "spans": [], "status": "clean", "text": "back to school again... :) :* thanks god for another day !! ily :* ^_^    #caloocanhighschool"}
 {"garbled": true, "profile": "english_extended", "score": 0.73, "spans": [], "status": "garbled", "text": "back to school again... :) :* thanks god for another day !! ily :* ^_^    #caloocanhighschool"}
-{"garbled": false, "profile": "english_fusion", "score": 0.154718401308, "spans": [], "status": "clean", "text": "back to school again... :) :* thanks god for another day !! ily :* ^_^    #caloocanhighschool"}
-{"garbled": false, "profile": "legacy", "score": 0.227621474935, "spans": [], "status": "clean", "text": "back to school again... :) :* thanks god for another day !! ily :* ^_^    #caloocanhighschool"}
+{"garbled": false, "profile": "english_fusion", "score": 0.106038315097, "spans": [], "status": "clean", "text": "back to school again... :) :* thanks god for another day !! ily :* ^_^    #caloocanhighschool"}
+{"garbled": false, "profile": "legacy", "score": 0.276194313368, "spans": [], "status": "clean", "text": "back to school again... :) :* thanks god for another day !! ily :* ^_^    #caloocanhighschool"}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "back to school again... :) :* thanks god for another day !! ily :* ^_^    #caloocanhighschool"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "back to school again... :) :* thanks god for another day !! ily :* ^_^    #caloocanhighschool"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "i am thankful for sunshine.#thankful #positive   "}
-{"garbled": false, "profile": "english", "score": 0.069766481333, "spans": [], "status": "clean", "text": "i am thankful for sunshine.#thankful #positive   "}
-{"garbled": false, "profile": "english_extended", "score": 0.069766481333, "spans": [], "status": "clean", "text": "i am thankful for sunshine.#thankful #positive   "}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "i am thankful for sunshine.#thankful #positive   "}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "i am thankful for sunshine.#thankful #positive   "}
 {"garbled": false, "profile": "english_fusion", "score": 0.071779351307, "spans": [], "status": "clean", "text": "i am thankful for sunshine.#thankful #positive   "}
 {"garbled": false, "profile": "legacy", "score": 0.069766481333, "spans": [], "status": "clean", "text": "i am thankful for sunshine.#thankful #positive   "}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "i am thankful for sunshine.#thankful #positive   "}
@@ -3436,8 +3436,8 @@
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "kpfmx"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "kpfmx"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "@user i do it everyday  "}
-{"garbled": false, "profile": "english", "score": 0.102369696029, "spans": [], "status": "clean", "text": "@user i do it everyday  "}
-{"garbled": false, "profile": "english_extended", "score": 0.102369696029, "spans": [], "status": "clean", "text": "@user i do it everyday  "}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "@user i do it everyday  "}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "@user i do it everyday  "}
 {"garbled": false, "profile": "english_fusion", "score": 0.117630256805, "spans": [], "status": "clean", "text": "@user i do it everyday  "}
 {"garbled": false, "profile": "legacy", "score": 0.102369696029, "spans": [], "status": "clean", "text": "@user i do it everyday  "}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "@user i do it everyday  "}
@@ -3506,8 +3506,8 @@
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "acqstfctguej"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "acqstfctguej"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "today in stories that confirm my anxiety disorder -    "}
-{"garbled": false, "profile": "english", "score": 0.061808250737, "spans": [], "status": "clean", "text": "today in stories that confirm my anxiety disorder -    "}
-{"garbled": false, "profile": "english_extended", "score": 0.061808250737, "spans": [], "status": "clean", "text": "today in stories that confirm my anxiety disorder -    "}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "today in stories that confirm my anxiety disorder -    "}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "today in stories that confirm my anxiety disorder -    "}
 {"garbled": false, "profile": "english_fusion", "score": 0.017719311938, "spans": [], "status": "clean", "text": "today in stories that confirm my anxiety disorder -    "}
 {"garbled": false, "profile": "legacy", "score": 0.061808250737, "spans": [], "status": "clean", "text": "today in stories that confirm my anxiety disorder -    "}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "today in stories that confirm my anxiety disorder -    "}
@@ -3562,22 +3562,22 @@
 {"garbled": true, "profile": "llm_output", "score": 0.8, "spans": [[0, 9, "severe_local_anomaly"]], "status": "garbled", "text": "hzldqqoqm"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "hzldqqoqm"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "auto tranny"}
-{"garbled": false, "profile": "english", "score": 0.081651262589, "spans": [], "status": "clean", "text": "auto tranny"}
-{"garbled": false, "profile": "english_extended", "score": 0.081651262589, "spans": [], "status": "clean", "text": "auto tranny"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "auto tranny"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "auto tranny"}
 {"garbled": false, "profile": "english_fusion", "score": 0.117630256805, "spans": [], "status": "clean", "text": "auto tranny"}
 {"garbled": false, "profile": "legacy", "score": 0.081651262589, "spans": [], "status": "clean", "text": "auto tranny"}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "auto tranny"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "auto tranny"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "These peanut butter brownies bout to give me life too! &#128523;"}
-{"garbled": false, "profile": "english", "score": 0.054465834345, "spans": [], "status": "clean", "text": "These peanut butter brownies bout to give me life too! &#128523;"}
-{"garbled": false, "profile": "english_extended", "score": 0.054465834345, "spans": [], "status": "clean", "text": "These peanut butter brownies bout to give me life too! &#128523;"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "These peanut butter brownies bout to give me life too! &#128523;"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "These peanut butter brownies bout to give me life too! &#128523;"}
 {"garbled": false, "profile": "english_fusion", "score": 0.050707263424, "spans": [], "status": "clean", "text": "These peanut butter brownies bout to give me life too! &#128523;"}
 {"garbled": false, "profile": "legacy", "score": 0.054465834345, "spans": [], "status": "clean", "text": "These peanut butter brownies bout to give me life too! &#128523;"}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "These peanut butter brownies bout to give me life too! &#128523;"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "These peanut butter brownies bout to give me life too! &#128523;"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "@user we really need a to do list, lol forget the races  "}
-{"garbled": false, "profile": "english", "score": 0.05167670162, "spans": [], "status": "clean", "text": "@user we really need a to do list, lol forget the races  "}
-{"garbled": false, "profile": "english_extended", "score": 0.05167670162, "spans": [], "status": "clean", "text": "@user we really need a to do list, lol forget the races  "}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "@user we really need a to do list, lol forget the races  "}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "@user we really need a to do list, lol forget the races  "}
 {"garbled": false, "profile": "english_fusion", "score": 0.017719311938, "spans": [], "status": "clean", "text": "@user we really need a to do list, lol forget the races  "}
 {"garbled": false, "profile": "legacy", "score": 0.05167670162, "spans": [], "status": "clean", "text": "@user we really need a to do list, lol forget the races  "}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "@user we really need a to do list, lol forget the races  "}
@@ -3751,8 +3751,8 @@
 {"garbled": true, "profile": "llm_output", "score": 0.9, "spans": [[50, 51, "control_or_decoding_artifact"], [51, 52, "control_or_decoding_artifact"], [52, 53, "control_or_decoding_artifact"]], "status": "garbled", "text": "thanks sue, he's a very happy hound this evening \u00f0\u009f\u0098\u008a "}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "thanks sue, he's a very happy hound this evening \u00f0\u009f\u0098\u008a "}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "not in the mood to do anything.. depression strikes again.. #depressed   #broken"}
-{"garbled": false, "profile": "english", "score": 0.056397855946, "spans": [], "status": "clean", "text": "not in the mood to do anything.. depression strikes again.. #depressed   #broken"}
-{"garbled": false, "profile": "english_extended", "score": 0.056397855946, "spans": [], "status": "clean", "text": "not in the mood to do anything.. depression strikes again.. #depressed   #broken"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "not in the mood to do anything.. depression strikes again.. #depressed   #broken"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "not in the mood to do anything.. depression strikes again.. #depressed   #broken"}
 {"garbled": false, "profile": "english_fusion", "score": 0.0, "spans": [], "status": "clean", "text": "not in the mood to do anything.. depression strikes again.. #depressed   #broken"}
 {"garbled": false, "profile": "legacy", "score": 0.056397855946, "spans": [], "status": "clean", "text": "not in the mood to do anything.. depression strikes again.. #depressed   #broken"}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "not in the mood to do anything.. depression strikes again.. #depressed   #broken"}
@@ -3800,7 +3800,7 @@
 {"garbled": true, "profile": "llm_output", "score": 0.8, "spans": [[0, 9, "severe_local_anomaly"]], "status": "garbled", "text": "vddcqmqbp"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "vddcqmqbp"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "@user and me?.... "}
-{"garbled": false, "profile": "english", "score": 0.023619269324, "spans": [], "status": "clean", "text": "@user and me?.... "}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "@user and me?.... "}
 {"garbled": false, "profile": "english_extended", "score": 0.3, "spans": [], "status": "clean", "text": "@user and me?.... "}
 {"garbled": false, "profile": "english_fusion", "score": 0.0, "spans": [], "status": "clean", "text": "@user and me?.... "}
 {"garbled": false, "profile": "legacy", "score": 0.023619269324, "spans": [], "status": "clean", "text": "@user and me?.... "}
@@ -3849,7 +3849,7 @@
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "xtehcqskwkk"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "xtehcqskwkk"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "father's day to all you fathers and father-figures! thank you for being awesome! show some love and tag... "}
-{"garbled": false, "profile": "english", "score": 0.045272553132, "spans": [], "status": "clean", "text": "father's day to all you fathers and father-figures! thank you for being awesome! show some love and tag... "}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "father's day to all you fathers and father-figures! thank you for being awesome! show some love and tag... "}
 {"garbled": false, "profile": "english_extended", "score": 0.3, "spans": [], "status": "clean", "text": "father's day to all you fathers and father-figures! thank you for being awesome! show some love and tag... "}
 {"garbled": false, "profile": "english_fusion", "score": 0.0, "spans": [], "status": "clean", "text": "father's day to all you fathers and father-figures! thank you for being awesome! show some love and tag... "}
 {"garbled": false, "profile": "legacy", "score": 0.045272553132, "spans": [], "status": "clean", "text": "father's day to all you fathers and father-figures! thank you for being awesome! show some love and tag... "}
@@ -3879,8 +3879,8 @@
 {"garbled": true, "profile": "corruption", "score": 0.9, "spans": [[88, 89, "control_or_decoding_artifact"]], "status": "garbled", "text": "#walk ing #home   because it's #friday ! #selfie #baglady #hot #day #love this #weather\u00e2\u0080\u00a6 "}
 {"garbled": true, "profile": "english", "score": 0.9, "spans": [[88, 89, "control_or_decoding_artifact"]], "status": "garbled", "text": "#walk ing #home   because it's #friday ! #selfie #baglady #hot #day #love this #weather\u00e2\u0080\u00a6 "}
 {"garbled": true, "profile": "english_extended", "score": 0.9, "spans": [[88, 89, "control_or_decoding_artifact"]], "status": "garbled", "text": "#walk ing #home   because it's #friday ! #selfie #baglady #hot #day #love this #weather\u00e2\u0080\u00a6 "}
-{"garbled": false, "profile": "english_fusion", "score": 0.154718401308, "spans": [], "status": "clean", "text": "#walk ing #home   because it's #friday ! #selfie #baglady #hot #day #love this #weather\u00e2\u0080\u00a6 "}
-{"garbled": false, "profile": "legacy", "score": 0.126750529037, "spans": [], "status": "clean", "text": "#walk ing #home   because it's #friday ! #selfie #baglady #hot #day #love this #weather\u00e2\u0080\u00a6 "}
+{"garbled": false, "profile": "english_fusion", "score": 0.117630256805, "spans": [], "status": "clean", "text": "#walk ing #home   because it's #friday ! #selfie #baglady #hot #day #love this #weather\u00e2\u0080\u00a6 "}
+{"garbled": false, "profile": "legacy", "score": 0.109033220978, "spans": [], "status": "clean", "text": "#walk ing #home   because it's #friday ! #selfie #baglady #hot #day #love this #weather\u00e2\u0080\u00a6 "}
 {"garbled": true, "profile": "llm_output", "score": 0.9, "spans": [[88, 89, "control_or_decoding_artifact"]], "status": "garbled", "text": "#walk ing #home   because it's #friday ! #selfie #baglady #hot #day #love this #weather\u00e2\u0080\u00a6 "}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "#walk ing #home   because it's #friday ! #selfie #baglady #hot #day #love this #weather\u00e2\u0080\u00a6 "}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "#stupidity makes me more   than even #negligence.why put #sachintendulkar a installation if u were going to take it off?"}
@@ -3947,8 +3947,8 @@
 {"garbled": true, "profile": "llm_output", "score": 0.8, "spans": [[0, 8, "severe_local_anomaly"]], "status": "garbled", "text": "yutwvzyv"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "yutwvzyv"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "thank god it's friday #wakeup and feel    "}
-{"garbled": false, "profile": "english", "score": 0.065695951598, "spans": [], "status": "clean", "text": "thank god it's friday #wakeup and feel    "}
-{"garbled": false, "profile": "english_extended", "score": 0.065695951598, "spans": [], "status": "clean", "text": "thank god it's friday #wakeup and feel    "}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "thank god it's friday #wakeup and feel    "}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "thank god it's friday #wakeup and feel    "}
 {"garbled": false, "profile": "english_fusion", "score": 0.117630256805, "spans": [], "status": "clean", "text": "thank god it's friday #wakeup and feel    "}
 {"garbled": false, "profile": "legacy", "score": 0.065695951598, "spans": [], "status": "clean", "text": "thank god it's friday #wakeup and feel    "}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "thank god it's friday #wakeup and feel    "}
@@ -4094,7 +4094,7 @@
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "Jihadis are running a claim that the King of #Saudi Arabia died two days ago. Must be the bombs falling on em that r making em hallucinate."}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "Jihadis are running a claim that the King of #Saudi Arabia died two days ago. Must be the bombs falling on em that r making em hallucinate."}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "africa is dying just because his youth is leaving to go abroad and go develop other people's country....   what can we do?"}
-{"garbled": false, "profile": "english", "score": 0.057042935606, "spans": [], "status": "clean", "text": "africa is dying just because his youth is leaving to go abroad and go develop other people's country....   what can we do?"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "africa is dying just because his youth is leaving to go abroad and go develop other people's country....   what can we do?"}
 {"garbled": false, "profile": "english_extended", "score": 0.3, "spans": [], "status": "clean", "text": "africa is dying just because his youth is leaving to go abroad and go develop other people's country....   what can we do?"}
 {"garbled": false, "profile": "english_fusion", "score": 0.003393927784, "spans": [], "status": "clean", "text": "africa is dying just because his youth is leaving to go abroad and go develop other people's country....   what can we do?"}
 {"garbled": false, "profile": "legacy", "score": 0.057042935606, "spans": [], "status": "clean", "text": "africa is dying just because his youth is leaving to go abroad and go develop other people's country....   what can we do?"}
@@ -4325,15 +4325,15 @@
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "Alice Nguyen and Priya Ramaswamy"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "Alice Nguyen and Priya Ramaswamy"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "NASA FBI NATO UNESCO"}
-{"garbled": false, "profile": "english", "score": 0.148179662956, "spans": [], "status": "clean", "text": "NASA FBI NATO UNESCO"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "NASA FBI NATO UNESCO"}
 {"garbled": false, "profile": "english_extended", "score": 0.3, "spans": [], "status": "clean", "text": "NASA FBI NATO UNESCO"}
 {"garbled": true, "profile": "english_fusion", "score": 0.502554138731, "spans": [], "status": "garbled", "text": "NASA FBI NATO UNESCO"}
 {"garbled": false, "profile": "legacy", "score": 0.148179662956, "spans": [], "status": "clean", "text": "NASA FBI NATO UNESCO"}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "NASA FBI NATO UNESCO"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "NASA FBI NATO UNESCO"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "Order 000123 shipped 2026-09-26 at 10:00"}
-{"garbled": false, "profile": "english", "score": 0.05352565323, "spans": [], "status": "clean", "text": "Order 000123 shipped 2026-09-26 at 10:00"}
-{"garbled": false, "profile": "english_extended", "score": 0.05352565323, "spans": [], "status": "clean", "text": "Order 000123 shipped 2026-09-26 at 10:00"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "Order 000123 shipped 2026-09-26 at 10:00"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "Order 000123 shipped 2026-09-26 at 10:00"}
 {"garbled": false, "profile": "english_fusion", "score": 0.0, "spans": [], "status": "clean", "text": "Order 000123 shipped 2026-09-26 at 10:00"}
 {"garbled": false, "profile": "legacy", "score": 0.05352565323, "spans": [], "status": "clean", "text": "Order 000123 shipped 2026-09-26 at 10:00"}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "Order 000123 shipped 2026-09-26 at 10:00"}
@@ -4346,14 +4346,14 @@
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "p\u0430ypal login"}
 {"garbled": true, "profile": "spoofing", "score": 0.85, "spans": [], "status": "garbled", "text": "p\u0430ypal login"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "cafe\u0301 latte\u0301"}
-{"garbled": false, "profile": "english", "score": 0.07200972818, "spans": [], "status": "clean", "text": "cafe\u0301 latte\u0301"}
-{"garbled": false, "profile": "english_extended", "score": 0.07200972818, "spans": [], "status": "clean", "text": "cafe\u0301 latte\u0301"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "cafe\u0301 latte\u0301"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "cafe\u0301 latte\u0301"}
 {"garbled": false, "profile": "english_fusion", "score": 0.071779351307, "spans": [], "status": "clean", "text": "cafe\u0301 latte\u0301"}
 {"garbled": false, "profile": "legacy", "score": 0.07200972818, "spans": [], "status": "clean", "text": "cafe\u0301 latte\u0301"}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "cafe\u0301 latte\u0301"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "cafe\u0301 latte\u0301"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "test test test"}
-{"garbled": false, "profile": "english", "score": 0.031159784438, "spans": [], "status": "clean", "text": "test test test"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "test test test"}
 {"garbled": true, "profile": "english_extended", "score": 1.0, "spans": [], "status": "garbled", "text": "test test test"}
 {"garbled": false, "profile": "english_fusion", "score": 0.0, "spans": [], "status": "clean", "text": "test test test"}
 {"garbled": false, "profile": "legacy", "score": 0.031159784438, "spans": [], "status": "clean", "text": "test test test"}
@@ -4367,9 +4367,163 @@
 {"garbled": true, "profile": "llm_output", "score": 0.8, "spans": [[0, 33, "corrupt_token_window"], [7, 40, "corrupt_token_window"], [14, 24, "severe_local_anomaly"], [14, 49, "corrupt_token_window"], [25, 33, "severe_local_anomaly"]], "status": "garbled", "text": "please review qxzkvbwqe\u0301 qzxkvjwp before delivery"}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "please review qxzkvbwqe\u0301 qzxkvjwp before delivery"}
 {"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "Sure. To rotate the logs, set the handler to RotatingFileHandler with a maximum size of ten megabytes and keep five backups. Restart the service afterwards and confirm that the new file is being written. If nothing appears, check the permissions first."}
-{"garbled": false, "profile": "english", "score": 0.055499045218, "spans": [], "status": "clean", "text": "Sure. To rotate the logs, set the handler to RotatingFileHandler with a maximum size of ten megabytes and keep five backups. Restart the service afterwards and confirm that the new file is being written. If nothing appears, check the permissions first."}
-{"garbled": false, "profile": "english_extended", "score": 0.055499045218, "spans": [], "status": "clean", "text": "Sure. To rotate the logs, set the handler to RotatingFileHandler with a maximum size of ten megabytes and keep five backups. Restart the service afterwards and confirm that the new file is being written. If nothing appears, check the permissions first."}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "Sure. To rotate the logs, set the handler to RotatingFileHandler with a maximum size of ten megabytes and keep five backups. Restart the service afterwards and confirm that the new file is being written. If nothing appears, check the permissions first."}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "Sure. To rotate the logs, set the handler to RotatingFileHandler with a maximum size of ten megabytes and keep five backups. Restart the service afterwards and confirm that the new file is being written. If nothing appears, check the permissions first."}
 {"garbled": false, "profile": "english_fusion", "score": 0.017719311938, "spans": [], "status": "clean", "text": "Sure. To rotate the logs, set the handler to RotatingFileHandler with a maximum size of ten megabytes and keep five backups. Restart the service afterwards and confirm that the new file is being written. If nothing appears, check the permissions first."}
 {"garbled": false, "profile": "legacy", "score": 0.055499045218, "spans": [], "status": "clean", "text": "Sure. To rotate the logs, set the handler to RotatingFileHandler with a maximum size of ten megabytes and keep five backups. Restart the service afterwards and confirm that the new file is being written. If nothing appears, check the permissions first."}
 {"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "Sure. To rotate the logs, set the handler to RotatingFileHandler with a maximum size of ten megabytes and keep five backups. Restart the service afterwards and confirm that the new file is being written. If nothing appears, check the permissions first."}
 {"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "Sure. To rotate the logs, set the handler to RotatingFileHandler with a maximum size of ten megabytes and keep five backups. Restart the service afterwards and confirm that the new file is being written. If nothing appears, check the permissions first."}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "brb"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "brb"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "brb"}
+{"garbled": false, "profile": "english_fusion", "score": 0.384704616376, "spans": [], "status": "clean", "text": "brb"}
+{"garbled": false, "profile": "legacy", "score": 0.266186093556, "spans": [], "status": "clean", "text": "brb"}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "brb"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "brb"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "idk"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "idk"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "idk"}
+{"garbled": false, "profile": "english_fusion", "score": 0.384704616376, "spans": [], "status": "clean", "text": "idk"}
+{"garbled": false, "profile": "legacy", "score": 0.344646128825, "spans": [], "status": "clean", "text": "idk"}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "idk"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "idk"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "lgtm"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "lgtm"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "lgtm"}
+{"garbled": false, "profile": "english_fusion", "score": 0.384704616376, "spans": [], "status": "clean", "text": "lgtm"}
+{"garbled": true, "profile": "legacy", "score": 0.561716078531, "spans": [], "status": "garbled", "text": "lgtm"}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "lgtm"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "lgtm"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "yaml"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "yaml"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "yaml"}
+{"garbled": false, "profile": "english_fusion", "score": 0.384704616376, "spans": [], "status": "clean", "text": "yaml"}
+{"garbled": false, "profile": "legacy", "score": 0.341904995072, "spans": [], "status": "clean", "text": "yaml"}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "yaml"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "yaml"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "npm"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "npm"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "npm"}
+{"garbled": false, "profile": "english_fusion", "score": 0.384704616376, "spans": [], "status": "clean", "text": "npm"}
+{"garbled": false, "profile": "legacy", "score": 0.461867552182, "spans": [], "status": "clean", "text": "npm"}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "npm"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "npm"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "jwt"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "jwt"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "jwt"}
+{"garbled": false, "profile": "english_fusion", "score": 0.384704616376, "spans": [], "status": "clean", "text": "jwt"}
+{"garbled": true, "profile": "legacy", "score": 0.641965928096, "spans": [], "status": "garbled", "text": "jwt"}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "jwt"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "jwt"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "thx"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "thx"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "thx"}
+{"garbled": false, "profile": "english_fusion", "score": 0.384704616376, "spans": [], "status": "clean", "text": "thx"}
+{"garbled": false, "profile": "legacy", "score": 0.267391897116, "spans": [], "status": "clean", "text": "thx"}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "thx"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "thx"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "tmrw"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "tmrw"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "tmrw"}
+{"garbled": false, "profile": "english_fusion", "score": 0.384704616376, "spans": [], "status": "clean", "text": "tmrw"}
+{"garbled": true, "profile": "legacy", "score": 0.558041612189, "spans": [], "status": "garbled", "text": "tmrw"}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "tmrw"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "tmrw"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "fyi"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "fyi"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "fyi"}
+{"garbled": false, "profile": "english_fusion", "score": 0.384704616376, "spans": [], "status": "clean", "text": "fyi"}
+{"garbled": true, "profile": "legacy", "score": 0.51953687968, "spans": [], "status": "garbled", "text": "fyi"}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "fyi"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "fyi"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "ok"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "ok"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "ok"}
+{"garbled": false, "profile": "english_fusion", "score": 0.14922151099, "spans": [], "status": "clean", "text": "ok"}
+{"garbled": false, "profile": "legacy", "score": 0.096705854531, "spans": [], "status": "clean", "text": "ok"}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "ok"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "ok"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "lol"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "lol"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "lol"}
+{"garbled": false, "profile": "english_fusion", "score": 0.105211881063, "spans": [], "status": "clean", "text": "lol"}
+{"garbled": false, "profile": "legacy", "score": 0.084734038508, "spans": [], "status": "clean", "text": "lol"}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "lol"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "lol"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "asap"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "asap"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "asap"}
+{"garbled": false, "profile": "english_fusion", "score": 0.193542901869, "spans": [], "status": "clean", "text": "asap"}
+{"garbled": false, "profile": "legacy", "score": 0.12039588324, "spans": [], "status": "clean", "text": "asap"}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "asap"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "asap"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "btw"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "btw"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "btw"}
+{"garbled": false, "profile": "english_fusion", "score": 0.384704616376, "spans": [], "status": "clean", "text": "btw"}
+{"garbled": false, "profile": "legacy", "score": 0.320310541232, "spans": [], "status": "clean", "text": "btw"}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "btw"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "btw"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "thanks, lgtm"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "thanks, lgtm"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "thanks, lgtm"}
+{"garbled": false, "profile": "english_fusion", "score": 0.280630185492, "spans": [], "status": "clean", "text": "thanks, lgtm"}
+{"garbled": false, "profile": "legacy", "score": 0.147965746657, "spans": [], "status": "clean", "text": "thanks, lgtm"}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "thanks, lgtm"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "thanks, lgtm"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "hey can u send me the doc tmrw? thx"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "hey can u send me the doc tmrw? thx"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "hey can u send me the doc tmrw? thx"}
+{"garbled": false, "profile": "english_fusion", "score": 0.441781100423, "spans": [], "status": "clean", "text": "hey can u send me the doc tmrw? thx"}
+{"garbled": false, "profile": "legacy", "score": 0.089739406186, "spans": [], "status": "clean", "text": "hey can u send me the doc tmrw? thx"}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "hey can u send me the doc tmrw? thx"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "hey can u send me the doc tmrw? thx"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "import numpy as np; arr = np.zeros((3,3))"}
+{"garbled": false, "profile": "english", "score": 0.104813459338, "spans": [], "status": "clean", "text": "import numpy as np; arr = np.zeros((3,3))"}
+{"garbled": false, "profile": "english_extended", "score": 0.104813459338, "spans": [], "status": "clean", "text": "import numpy as np; arr = np.zeros((3,3))"}
+{"garbled": false, "profile": "english_fusion", "score": 0.398612599957, "spans": [], "status": "clean", "text": "import numpy as np; arr = np.zeros((3,3))"}
+{"garbled": false, "profile": "legacy", "score": 0.104813459338, "spans": [], "status": "clean", "text": "import numpy as np; arr = np.zeros((3,3))"}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "import numpy as np; arr = np.zeros((3,3))"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "import numpy as np; arr = np.zeros((3,3))"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "Hi, I am Bj\u00f8rn"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "Hi, I am Bj\u00f8rn"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "Hi, I am Bj\u00f8rn"}
+{"garbled": false, "profile": "english_fusion", "score": 0.317413751844, "spans": [], "status": "clean", "text": "Hi, I am Bj\u00f8rn"}
+{"garbled": false, "profile": "legacy", "score": 0.112037390378, "spans": [], "status": "clean", "text": "Hi, I am Bj\u00f8rn"}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "Hi, I am Bj\u00f8rn"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "Hi, I am Bj\u00f8rn"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "Stra\u00dfe"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "Stra\u00dfe"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "Stra\u00dfe"}
+{"garbled": false, "profile": "english_fusion", "score": 0.0, "spans": [], "status": "clean", "text": "Stra\u00dfe"}
+{"garbled": false, "profile": "legacy", "score": 0.055707631935, "spans": [], "status": "clean", "text": "Stra\u00dfe"}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "Stra\u00dfe"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "Stra\u00dfe"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "encyclop\u00e6dia"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "encyclop\u00e6dia"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "encyclop\u00e6dia"}
+{"garbled": false, "profile": "english_fusion", "score": 0.280630185492, "spans": [], "status": "clean", "text": "encyclop\u00e6dia"}
+{"garbled": false, "profile": "legacy", "score": 0.20395838648, "spans": [], "status": "clean", "text": "encyclop\u00e6dia"}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "encyclop\u00e6dia"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "encyclop\u00e6dia"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "hors d'\u0153uvre"}
+{"garbled": false, "profile": "english", "score": 0.0, "spans": [], "status": "clean", "text": "hors d'\u0153uvre"}
+{"garbled": false, "profile": "english_extended", "score": 0.0, "spans": [], "status": "clean", "text": "hors d'\u0153uvre"}
+{"garbled": false, "profile": "english_fusion", "score": 0.398612599957, "spans": [], "status": "clean", "text": "hors d'\u0153uvre"}
+{"garbled": false, "profile": "legacy", "score": 0.16940542218, "spans": [], "status": "clean", "text": "hors d'\u0153uvre"}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "hors d'\u0153uvre"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "hors d'\u0153uvre"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "\u0141ukasz"}
+{"garbled": true, "profile": "english", "score": 0.816784849711, "spans": [], "status": "garbled", "text": "\u0141ukasz"}
+{"garbled": true, "profile": "english_extended", "score": 0.816784849711, "spans": [], "status": "garbled", "text": "\u0141ukasz"}
+{"garbled": true, "profile": "english_fusion", "score": 0.558416757797, "spans": [], "status": "garbled", "text": "\u0141ukasz"}
+{"garbled": true, "profile": "legacy", "score": 0.816784849711, "spans": [], "status": "garbled", "text": "\u0141ukasz"}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "\u0141ukasz"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "\u0141ukasz"}
+{"garbled": false, "profile": "corruption", "score": 0.0, "spans": [], "status": "clean", "text": "S\u00f8ren"}
+{"garbled": false, "profile": "english", "score": 0.064468464892, "spans": [], "status": "clean", "text": "S\u00f8ren"}
+{"garbled": false, "profile": "english_extended", "score": 0.064468464892, "spans": [], "status": "clean", "text": "S\u00f8ren"}
+{"garbled": false, "profile": "english_fusion", "score": 0.193542901869, "spans": [], "status": "clean", "text": "S\u00f8ren"}
+{"garbled": false, "profile": "legacy", "score": 0.064468464892, "spans": [], "status": "clean", "text": "S\u00f8ren"}
+{"garbled": false, "profile": "llm_output", "score": 0.0, "spans": [], "status": "clean", "text": "S\u00f8ren"}
+{"garbled": false, "profile": "spoofing", "score": 0.0, "spans": [], "status": "clean", "text": "S\u00f8ren"}
