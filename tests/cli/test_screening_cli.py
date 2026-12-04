@@ -36,12 +36,28 @@ def test_multiline_key_body_is_redacted_from_stdin_and_file(tmp_path):
     assert result.returncode == 0
     assert result.stdout == "before\n[PRIVATE_KEY]\nafter\n"
     source = tmp_path / "input.txt"
-    source.write_text(text)
+    # Bytes, so the file holds LF on every platform as stdin did.
+    source.write_bytes(text.encode("utf-8"))
     assert run("redact", str(source)).stdout == result.stdout
     assert (
         run("redact", "--categories", "secrets", str(source)).stdout
         == result.stdout
     )
+
+
+@pytest.mark.parametrize("eol", [b"\n", b"\r\n"])
+def test_redact_keeps_line_endings_byte_for_byte(tmp_path, eol):
+    # Binary pipes: text=True would decode universal newlines and hide
+    # translated or doubled line breaks.
+    doc = eol.join([b"before", b"key AKIAIOSFODNN7EXAMPLE", b"after", b""])
+    want = eol.join([b"before", b"key [AWS_ACCESS_KEY_ID]", b"after", b""])
+    command = [sys.executable, "-m", "pygarble.screening", "redact"]
+    piped = subprocess.run(command, input=doc, capture_output=True)
+    assert (piped.returncode, piped.stdout) == (0, want)
+    source = tmp_path / "doc.txt"
+    source.write_bytes(doc)
+    read = subprocess.run(command + [str(source)], capture_output=True)
+    assert (read.returncode, read.stdout) == (0, want)
 
 
 def test_gibberish_is_not_part_of_screening_cli():

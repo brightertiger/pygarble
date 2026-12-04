@@ -1,11 +1,12 @@
 """Document-oriented screening CLI with findings-only output by default."""
 
 import argparse
+import io
 import json
 import sys
 from typing import Any, Dict, List, Optional, Sequence, TextIO
 
-from ..cli import silence_stdout
+from ..cli._io import open_stdout, release_stdout, silence_stdout
 from .base import BackendError
 from .scanner import CATEGORIES, Scanner
 
@@ -129,9 +130,24 @@ def _scanner(args: argparse.Namespace) -> Scanner:
     )
 
 
+def _read_stdin(limit: int) -> str:
+    # Strict UTF-8 whatever the console code page, and no newline
+    # translation, so a CRLF document keeps its CRLF (Windows stdin would
+    # otherwise turn it into LF).
+    buffer = getattr(sys.stdin, "buffer", None)
+    if buffer is None:
+        return _read(sys.stdin, limit)
+    wrapper = io.TextIOWrapper(buffer, encoding="utf-8", newline="")
+    try:
+        return _read(wrapper, limit)
+    finally:
+        # Detach so collecting the wrapper never closes sys.stdin.
+        wrapper.detach()
+
+
 def _document(source: str, limit: int) -> str:
     if source == "-":
-        return _read(sys.stdin, limit)
+        return _read_stdin(limit)
     try:
         with open(source, encoding="utf-8", newline="") as handle:
             return _read(handle, limit)
@@ -139,30 +155,32 @@ def _document(source: str, limit: int) -> str:
         raise _Unreadable(source) from None
 
 
-def _run(args: argparse.Namespace) -> int:
+def _run(args: argparse.Namespace, out: TextIO) -> int:
     """Scan or redact each input; 1 if a scanned document is flagged."""
     scanner = _scanner(args)
     flagged = False
     for source in args.inputs or ["-"]:
         text = _document(source, args.max_input_length)
         if args.command == "redact":
-            sys.stdout.write(scanner.redact(text, mode=args.mode).text)
+            out.write(scanner.redact(text, mode=args.mode).text)
         else:
             report = scanner.scan(text)
             flagged = flagged or report.flagged
             row: Dict[str, Any] = report.to_dict()
             if args.include_text:
                 row["text"] = text
-            print(json.dumps(row, ensure_ascii=True))
+            out.write(json.dumps(row, ensure_ascii=True) + "\n")
     # Surface a closed pipe here rather than at interpreter exit.
-    sys.stdout.flush()
+    out.flush()
     return int(flagged)
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     args = _parser().parse_intermixed_args(argv)
+    # UTF-8 and the document's own line endings on every platform.
+    writer = open_stdout()
     try:
-        return _run(args)
+        return _run(args, sys.stdout if writer is None else writer)
     except BrokenPipeError:
         # The reader went away (e.g. `| head`); that is not a failed scan.
         # Point stdout at devnull so the final flush cannot raise again.
@@ -188,6 +206,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         )
     except (OSError, BackendError):
         return _fail("a backend failed to run; check --backends")
+    finally:
+        release_stdout(writer)
 
 
 def _fail(message: str) -> int:
