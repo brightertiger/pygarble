@@ -142,6 +142,7 @@ PARAMETERS = {
         "llr_scale",
         "max_string_length",
         "min_bigrams",
+        "skip_known_words",
     ],
     "WordCollocationStrategy": [
         "max_string_length",
