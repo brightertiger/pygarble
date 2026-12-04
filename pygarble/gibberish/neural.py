@@ -15,6 +15,7 @@ module import time; they load when a bundle is first opened.
 
 import json
 import os
+import re
 import sys
 from contextlib import contextmanager
 from importlib import import_module
@@ -186,6 +187,9 @@ def read_meta(path: str) -> Dict[str, Any]:
     return meta
 
 
+_SURROGATES = re.compile("[\ud800-\udfff]")
+
+
 def windows(pieces: List[int], width: int) -> List[Tuple[int, int]]:
     """(start, end) of each window: one, or start, middle and end."""
     if len(pieces) <= width:
@@ -233,7 +237,9 @@ class Runtime:
         self._tokenizer.no_padding()
 
     def pieces(self, text: str) -> List[int]:
-        text = text[: self.meta["max_chars"]]
+        # tokenizers rejects lone surrogates (from surrogateescape decoding);
+        # they become U+FFFD, as a UTF-8 decoder would make them.
+        text = _SURROGATES.sub("\ufffd", text[: self.meta["max_chars"]])
         encoding = self._tokenizer.encode(text, add_special_tokens=False)
         return list(encoding.ids)
 

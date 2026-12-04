@@ -338,7 +338,8 @@ def test_model_manifest_matches_packaged_data():
 
     directory = Path(pygarble.data.__file__).parent
     manifest = json.loads((directory / "manifest.json").read_text())
-    for name, checksum in manifest["files"].items():
+    listed = dict(manifest["files"], **manifest.get("external", {}))
+    for name, checksum in listed.items():
         if name.endswith(".json") and not (directory / name).exists():
             continue  # JSON table copies ship in the sdist, not the wheel
         assert (

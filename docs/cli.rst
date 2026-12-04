@@ -42,8 +42,9 @@ Options shared by ``check``, ``score`` and ``analyze``
 ``--profile NAME`` or ``--strategy NAME``, ``--threshold FLOAT``,
 ``--allowlist FILE`` (one word per line, ``#`` comments), ``--format
 text|tsv|jsonl`` and ``--field NAME`` for JSON-lines input, which echoes
-each object with a ``pygarble`` key added. With ``--strategy neural``,
-``--neural-model NAME|DIR`` picks the model (see :doc:`strategy-guide`).
+each object with a ``pygarble`` key added. With ``--strategy neural`` or
+``--strategy ngram_classifier``, ``--model NAME|DIR`` picks the model (see
+:doc:`strategy-guide`).
 
 .. code-block:: console
 

@@ -331,6 +331,74 @@ positives. See :doc:`api` for voting and abstention, and :doc:`migration` for ch
 from the previous default. The earlier conditional-trigram experiment is retained in Git history;
 no additional trigram model is shipped by 0.11.0.
 
+N-gram classifier strategy
+--------------------------
+
+``Strategy.NGRAM_CLASSIFIER`` (``"ngram_classifier"``) is a linear
+classifier over hashed character 1- to 5-grams, trained in the NB-SVM style.
+It is multilingual, trained on the same 24 core languages as the neural
+strategy below, and needs no dependencies: scoring is pure standard library,
+and its weight table ships inside the package. It is in no profile and not
+in the golden corpus; use it on its own, as a member of
+``EnsembleDetector(strategies=[...])``, or with
+``--strategy ngram_classifier`` on the command line. ``voting="fisher"`` does
+not accept it, because it has no null-score table.
+
+The text is normalised (NFKC, lower case, digits to ``0``, whitespace
+collapsed), and only its first 2,000 characters are read. Each n-gram of the
+space-padded text is hashed (CRC-32) as its UTF-8 bytes, with lone
+surrogates encoded as they are (``surrogatepass``, as in training), so text
+decoded with ``surrogateescape`` is scored rather than rejected. The score is
+the classifier's calibrated probability of gibberish. The ``model`` setting (or
+``--model DIR``) loads another table from a directory holding
+``ngram_classifier.bin`` and ``ngram_classifier.json``; the table is read
+once per process, on first use.
+
+The shipped table (linear v3) has 4,194,304 buckets of one signed byte each:
+4.2 MB on disk, about 2.4 MB compressed in the wheel. It was fitted on 24.9
+million clean rows (19.9 million sampled from a corpus of 83 million: Leipzig
+Corpora web, Wikipedia and mixed collections, Wikipedia, FineWeb and
+FineWeb-2; 2.5 million from the neural strategy's clean text; 2.5 million
+frequent standalone tokens) and 24.9 million gibberish rows (generated per
+script and language, plus real OCR, malware-domain and vandalism sources).
+The training code is under ``training/`` in the repository.
+
+Cost, measured on one thread of an Apple M2 (CPython 3.12): about 56 ms per
+1,000 texts of about 30 characters (``markov_chain``: 27 ms on the same
+texts) and 348 ms per 1,000 texts of about 200 characters
+(``markov_chain``: 145 ms). A process that has loaded the table is about 54
+MB resident; after scoring 20,000 varied texts it is about 86 MB.
+
+Validation (the 20,000-row set shared with the neural strategy): precision
+0.975, recall 0.962, F1 0.969, false-positive rate 0.024 (neural: F1 0.986,
+FPR 0.013). These rows also chose the regularisation strength and fitted the
+calibration, so these figures are optimistic; the held-out news text and the
+benchmark below are the out-of-sample numbers. On Leipzig news text never
+used in training (5,000 rows per language), the false-positive rate is at
+most 0.034 (Chinese; Japanese 0.013) and 0.0022 on average over the 23 core
+languages that have held-out news (Thai has none).
+
+On the two public datasets of :doc:`benchmarks` (table under the neural
+strategy below; same decision rule, scored once), it captures 0.929 of
+Survey Junk and reaches precision 0.983, recall 0.978 and FPR 0.011 on the
+English Tweets vs. Random Strings rows. Generated, augmented and standalone
+training rows equal to a benchmark text were redrawn, so no training row
+equals a row of either dataset. On that dataset's other languages,
+precision / recall / FPR are 0.996 / 0.962 / 0.003 in German, 0.993 / 0.947
+/ 0.004 in Spanish, 0.957 / 0.968 / 0.035 in French, 0.999 / 0.808 / 0.001
+in Hindi, 0.921 / 0.927 / 0.058 in Chinese and 0.903 / 0.923 / 0.076 in
+Arabic.
+
+Known limits: it lowercases, so a run of all-capital acronyms can be flagged
+(``NASA ESA JAXA ISRO CNSA`` scores 0.56); it is weaker than the neural
+strategy on Chinese and Arabic (FPR 6 and 8 percent above) and on Hindi
+recall (0.81); short single tokens are its weakest clean input (13 percent
+of frequent standalone tokens are flagged, and the lone word ``a`` scores
+0.69); one character or syllable repeated (``aaaaaaaaaaaa``,
+``啊啊啊啊啊啊``) scores low, which the ``repetition`` strategy covers; on
+real garbled PDF and OCR text held out of training, precision is 0.98 and
+recall 0.62; a lone UUID or hash is treated as clean.
+
 Optional neural strategy
 ------------------------
 
@@ -371,13 +439,15 @@ pass it as ``model``:
    $ python -c "from pygarble.gibberish.neural import download; print(download())"
    $ cp -r <printed directory> /opt/models/pygarble-minilm
    $ python -c "from pygarble import GarbleDetector, Strategy; d = GarbleDetector(Strategy.NEURAL, model='/opt/models/pygarble-minilm'); print(d.predict('asdkjh qwpoeiru'))"
-   $ pygarble check --strategy neural --neural-model /opt/models/pygarble-minilm -t "asdkjh qwpoeiru"
+   $ pygarble check --strategy neural --model /opt/models/pygarble-minilm -t "asdkjh qwpoeiru"
 
 A populated cache with ``HF_HUB_OFFLINE=1`` also works.
 
 The score is the model's probability of the gibberish class. Text longer
 than one model window (126 pieces) is scored as the mean of three windows at
-its start, middle and end; only the first 20,000 characters are read.
+its start, middle and end; only the first 20,000 characters are read. Lone
+surrogates (from ``surrogateescape`` decoding) are replaced with U+FFFD
+before tokenizing, because the tokenizer does not accept them.
 
 Speed: about 1.6 ms per short text on one thread of an Apple M2, and a median
 of 5.9 ms per text on the training validation rows on one thread of a server
@@ -411,6 +481,11 @@ rows and 0.942 without them.
      - 0.907
      - 0.991
      - 0.068
+   * - ``ngram_classifier``
+     - 0.929
+     - 0.983
+     - 0.978
+     - 0.011
    * - ``neural``
      - 0.939
      - 0.992

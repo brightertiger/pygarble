@@ -5,7 +5,7 @@ from typing import Any, Dict
 
 from ..._compat import forward_removed
 from ...validation import finite_number, positive_int
-from ..analysis import Evidence
+from ..analysis import MODEL_VERSION, Evidence
 from ..options import validate_options
 from ..preprocessing import TextFeatures, fold_diacritics
 
@@ -33,6 +33,11 @@ class BaseStrategy(ABC):
 
     def predict(self, text: str) -> bool:
         return self.predict_proba(text) >= 0.5
+
+    def model_version(self) -> str:
+        """What Analysis.model_version reports for this strategy: the
+        statistical contract, or a learned strategy's own model."""
+        return MODEL_VERSION
 
     def predict_proba(self, text: str) -> float:
         self._validate_input(text)

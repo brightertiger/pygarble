@@ -2,7 +2,7 @@
 
 from enum import Enum
 from importlib import import_module
-from typing import TYPE_CHECKING, Any, Dict, List, Type, cast
+from typing import TYPE_CHECKING, Any, Dict, FrozenSet, List, Type, cast
 
 from .strategies.base import BaseStrategy
 
@@ -41,6 +41,7 @@ class Strategy(Enum):
     NGRAM_RANK = "ngram_rank"
     PERMUTATION_TEST = "permutation_test"
     NEURAL = "neural"
+    NGRAM_CLASSIFIER = "ngram_classifier"
 
 
 _IMPLEMENTATIONS = {
@@ -98,12 +99,18 @@ _IMPLEMENTATIONS = {
     Strategy.NGRAM_RANK: ("ngram_rank", "NGramRankStrategy"),
     Strategy.PERMUTATION_TEST: ("permutation_test", "PermutationTestStrategy"),
     Strategy.NEURAL: ("neural", "NeuralStrategy"),
+    Strategy.NGRAM_CLASSIFIER: (
+        "ngram_classifier",
+        "NGramClassifierStrategy",
+    ),
 }
 
-# Strategies that need an optional extra (strategy -> extra name). They are
-# in no profile and no null-score table, and tools that run every strategy
-# skip them.
-EXTRAS: Dict[Strategy, str] = {Strategy.NEURAL: "neural"}
+# Learned-model strategies. They are in no profile and no null-score table,
+# and tools that run every statistical strategy (data generation, the
+# preprint study, the all-strategy tests) skip them.
+LEARNED: FrozenSet[Strategy] = frozenset(
+    {Strategy.NEURAL, Strategy.NGRAM_CLASSIFIER}
+)
 
 
 if TYPE_CHECKING:

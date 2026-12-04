@@ -17,9 +17,9 @@ _PROFILES_HELP = (
     "english_fusion, legacy, llm_output, spoofing (default english)"
 )
 
-_NEURAL_MODEL_HELP = (
-    "with --strategy neural: a registered model name (default minilm) "
-    "or a bundle directory"
+_MODEL_HELP = (
+    "with --strategy neural or ngram_classifier: the model, a registered "
+    "name or a directory"
 )
 
 _FORMAT_HELP = (
@@ -69,9 +69,7 @@ def build_parser() -> argparse.ArgumentParser:
             "--strategy", default=None, help="single strategy name"
         )
         sub.add_argument("--threshold", type=float, default=0.5)
-        sub.add_argument(
-            "--neural-model", default=None, help=_NEURAL_MODEL_HELP
-        )
+        sub.add_argument("--model", default=None, help=_MODEL_HELP)
         sub.add_argument(
             "--allowlist", default=None, help="file of words never flagged"
         )
@@ -103,7 +101,7 @@ def build_parser() -> argparse.ArgumentParser:
     cal.add_argument(
         "--allowlist", default=None, help="file of words never flagged"
     )
-    cal.add_argument("--neural-model", default=None, help=_NEURAL_MODEL_HELP)
+    cal.add_argument("--model", default=None, help=_MODEL_HELP)
     cal.add_argument(
         "--objective",
         choices=["f1", "max_fpr"],
