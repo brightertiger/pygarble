@@ -31,7 +31,7 @@ All notable changes to pygarble are documented here. The format follows
 - A capitalised profanity word that is ambiguous as a name, such as `Dyke` in
   `Dick Van Dyke`, is reported at confidence 0.4 with reason `name_context`.
   That is below the default `min_confidence` of 0.5, so it is not flagged or
-  redacted. `you dick` stays flagged.
+  redacted.
 
 ### Fixed
 

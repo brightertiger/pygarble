@@ -58,7 +58,7 @@ both.
 A capitalised name-ambiguous word next to another capitalised word reads as
 a name. ``Dick Van Dyke`` yields a finding at confidence 0.4 with reason
 ``name_context``, which is below the default ``min_confidence`` of 0.5, so it
-is neither flagged nor redacted. ``you dick`` stays flagged.
+is neither flagged nor redacted.
 
 The detector covers English only and does not detect hate speech beyond its
 word list.
