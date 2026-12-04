@@ -30,7 +30,8 @@ Each :class:`pygarble.findings.Finding` has a ``category``, ``kind``, ``start`` 
 ``end`` (Python string offsets, end exclusive), a ``confidence`` and a short
 ``reason``. :class:`pygarble.findings.ScanReport` groups findings with
 ``by_category()``, lists distinct kinds with ``kinds()`` and serialises with
-``to_dict()``.
+``to_dict()``. ``bool(report)`` equals ``report.flagged``, and
+``str(redaction)`` is the redacted text.
 
 .. code-block:: python
 

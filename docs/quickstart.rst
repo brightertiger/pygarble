@@ -5,8 +5,45 @@ Install pygarble using :doc:`installation` before running these
 examples. Detectors operate on Python strings; decode bytes before calling them.
 No training or ``fit()`` step is needed.
 
-Screen and redact sensitive text
---------------------------------
+Scan and redact
+---------------
+
+.. code-block:: python
+
+   from pygarble import redact, scan
+
+   report = scan("Contact jane@example.com, key AKIAIOSFODNN7EXAMPLE")
+   print(report.flagged)  # True
+   print(report.kinds())  # ('aws_access_key_id', 'email')
+
+   print(redact("Contact jane@example.com, card 4111 1111 1111 1111"))
+   # Contact [EMAIL], card [CREDIT_CARD]
+
+   print(scan("asdkjh qwpoeiru zmxncb").kinds())  # ('garbled',)
+   print(bool(scan("Thanks, lgtm. See you at 10.")))  # False
+
+Findings carry kind, span, confidence and reason, never the matched text.
+
+Choose an API
+-------------
+
+* ``pygarble.scan``, ``redact`` and ``Scanner`` cover all four categories.
+  Start here. See :doc:`screening`.
+* ``pygarble.screening`` covers secrets, PII and profanity only, with no
+  gibberish check. It is document-oriented and takes optional local
+  backends. Use it when the text legitimately contains non-English words,
+  names or codes. ``pygarble.screening.scan`` and ``pygarble.scan`` differ
+  only in the gibberish category, and the two ``Scanner`` classes are
+  different classes with that same difference. See :doc:`standalone-screening`.
+* ``pygarble.gibberish`` covers gibberish only, with scores, profiles and
+  calibration. See :doc:`strategy-guide` and :doc:`calibration`.
+
+Findings use Python character offsets with an exclusive end. Reuse a
+scanner across inputs; ``scan_batch`` accepts a sequence and ``iter_scan``
+processes an iterable lazily.
+
+Screening without the gibberish check
+-------------------------------------
 
 .. code-block:: python
 
@@ -20,10 +57,7 @@ Screen and redact sensitive text
    assert scanner.redact("mail jane@example.com").text == "mail [EMAIL]"
    assert not scanner.scan("qxzjkwpv bnmqwer zzxqv").flagged
 
-This scanner runs secrets, PII and profanity checks. It does not check
-gibberish. Findings omit matched text and use Python character offsets with
-an exclusive end. Reuse the scanner across inputs; ``scan_batch`` accepts a
-sequence and ``iter_scan`` processes an iterable lazily.
+This scanner runs secrets, PII and profanity checks only.
 
 Native rules need no optional dependencies. See :doc:`standalone-screening`
 to select phone-number, identifier or secret-scanning backends, and

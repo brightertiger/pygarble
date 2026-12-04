@@ -94,7 +94,8 @@ documents and other languages are not measured.
 Lexical and statistical strategies
 ----------------------------------
 
-* ``word_lookup`` folds diacritics and checks Latin-letter words of at least
+* ``word_lookup`` folds diacritics (and transliterates ø æ œ ß ẞ ł đ þ ı;
+  ð stays unfolded because it leads mojibake emoji) and checks Latin-letter words of at least
   two letters against the embedded dictionary. Unknown title-cased words
   contribute half weight. The default score is the weighted unknown fraction;
   a score of at least 0.5 flags the input. No eligible tokens yields zero,
@@ -106,7 +107,9 @@ Lexical and statistical strategies
   not contribute novelty evidence. Unlikely transitions increase the score.
 * ``log_likelihood_ratio`` compares English bigram likelihood with a uniform
   reference. Its sigmoid maps that statistic to a heuristic score, not a
-  calibrated probability.
+  calibrated probability. The ``english`` and ``english_extended`` profiles
+  set ``skip_known_words``, so text made only of known words is not flagged
+  on character statistics alone.
 * ``word_anomaly`` scores suspicious eligible tokens individually and reports
   their fraction, limiting dilution by surrounding ordinary prose.
 * ``entropy_based`` combines character entropy and bigram improbability.

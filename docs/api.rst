@@ -134,7 +134,8 @@ Both constructors accept these settings:
    * - ``allowlist``
      - ``None``
      - Iterable of vocabulary words for shared English scoring, normalized for
-       case and diacritics. A plain string is not a valid allowlist.
+       case and diacritics; the letters ø æ œ ß ẞ ł đ þ ı are transliterated
+       to ASCII first. A plain string is not a valid allowlist.
    * - ``threads``
      - ``None``
      - Optional positive worker count for batches. Serial execution is the default.
@@ -339,4 +340,4 @@ report no spans even when their score is positive.
 
 ``Analysis.model_version`` identifies the inference contract and is distinct from
 ``pygarble.__version__``. Record both, along with configuration, when persisting
-results. Determinism assumes fixed package, settings, and Python/Unicode tables.
+results. The current value is ``english-v3``. Determinism assumes fixed package, settings, and Python/Unicode tables.

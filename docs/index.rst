@@ -13,18 +13,33 @@ and :doc:`migration` when upgrading from 0.8.0.
 
 .. code-block:: python
 
-   from pygarble.screening import Scanner
+   from pygarble import redact, scan
 
-   scanner = Scanner(max_input_length=100_000)
-   report = scanner.scan("mail jane@example.com, key AKIAIOSFODNN7EXAMPLE")
-   assert report.kinds() == ("aws_access_key_id", "email")
-   assert scanner.redact("mail jane@example.com").text == "mail [EMAIL]"
+   report = scan("Contact jane@example.com, key AKIAIOSFODNN7EXAMPLE")
+   print(report.flagged)  # True
+   print(report.kinds())  # ('aws_access_key_id', 'email')
 
-Use :doc:`standalone-screening` for the three rule categories, optional
-backends and document CLI. Use ``pygarble.gibberish`` for gibberish detection.
-The original ``from pygarble import Scanner`` still runs all four categories;
-its guide is :doc:`screening`. See :doc:`architecture` for module ownership
-and old import pointers.
+   print(redact("Contact jane@example.com, card 4111 1111 1111 1111"))
+   # Contact [EMAIL], card [CREDIT_CARD]
+
+   print(scan("asdkjh qwpoeiru zmxncb").kinds())  # ('garbled',)
+   print(bool(scan("Thanks, lgtm. See you at 10.")))  # False
+
+Findings carry kind, span, confidence and reason, never the matched text.
+
+Choose an API
+-------------
+
+* ``pygarble.scan``, ``redact`` and ``Scanner`` cover all four categories.
+  Start here. See :doc:`screening`.
+* ``pygarble.screening`` covers secrets, PII and profanity only, with no
+  gibberish check. It is document-oriented and takes optional local
+  backends. Use it when the text legitimately contains non-English words,
+  names or codes. ``pygarble.screening.scan`` and ``pygarble.scan`` differ
+  only in the gibberish category, and the two ``Scanner`` classes are
+  different classes with that same difference. See :doc:`standalone-screening`.
+* ``pygarble.gibberish`` covers gibberish only, with scores, profiles and
+  calibration. See :doc:`strategy-guide` and :doc:`calibration`.
 
 The gibberish category is English-specific. Meaningful Hindi and other non-English text may be flagged; this is expected
 for English-specific scoring. It is not a language identifier or a semantic
