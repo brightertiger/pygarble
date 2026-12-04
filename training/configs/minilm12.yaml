@@ -37,16 +37,16 @@ data:
   # English about 35 percent of clean rows, the other core languages about
   # 55 percent, the long tail about 10 percent (SPEC-TRAIN-ADDENDUM 1).
   sources:
-    civil_comments: 220000
-    amazon_polarity: 140000
+    civil_comments: 350000
+    amazon_polarity: 200000
     go_emotions: 50000
     measuring_hate_speech: 40000
     hatexplain: 20000
     financial_tweets: 40000
     tweet_qa: {informal: 15000, short: 30000}
-    fineweb_edu: 100000
+    fineweb_edu: 150000
     wiki_en: {prose: 100000, hardneg: 40000}
-    gooaq: 100000
+    gooaq: 150000
     squad: 50000
     natural_questions: 40000
     clinc_oos: 23000
@@ -58,34 +58,63 @@ data:
     code_alpaca: 30000
     self_oss_instruct: 40000
     synthetic: 150000
-    wiki_ar: {multilingual: 70000, hardneg: 10000}
-    wiki_bn: {multilingual: 70000, hardneg: 10000}
-    wiki_de: {multilingual: 70000, hardneg: 10000}
-    wiki_es: {multilingual: 70000, hardneg: 10000}
-    wiki_fa: {multilingual: 70000, hardneg: 10000}
-    wiki_fr: {multilingual: 70000, hardneg: 10000}
-    wiki_he: {multilingual: 70000, hardneg: 10000}
-    wiki_hi: {multilingual: 70000, hardneg: 10000}
-    wiki_id: {multilingual: 70000, hardneg: 10000}
-    wiki_it: {multilingual: 70000, hardneg: 10000}
-    wiki_ja: {multilingual: 70000, hardneg: 10000}
-    wiki_ko: {multilingual: 70000, hardneg: 10000}
-    wiki_nl: {multilingual: 70000, hardneg: 10000}
-    wiki_pl: {multilingual: 70000, hardneg: 10000}
-    wiki_pt: {multilingual: 70000, hardneg: 10000}
-    wiki_ru: {multilingual: 70000, hardneg: 10000}
-    wiki_ta: {multilingual: 70000, hardneg: 10000}
-    wiki_th: {multilingual: 70000, hardneg: 10000}
-    wiki_tr: {multilingual: 70000, hardneg: 10000}
-    wiki_uk: {multilingual: 70000, hardneg: 10000}
-    wiki_ur: {multilingual: 70000, hardneg: 10000}
-    wiki_vi: {multilingual: 70000, hardneg: 10000}
-    wiki_zh: {multilingual: 70000, hardneg: 10000}
-    wiki_el: {multilingual: 45000, hardneg: 5000}
-    wiki_fi: {multilingual: 45000, hardneg: 5000}
-    wiki_hu: {multilingual: 45000, hardneg: 5000}
-    wiki_sv: {multilingual: 45000, hardneg: 5000}
-    wiki_sw: {multilingual: 45000, hardneg: 5000}
+    wiki_ar: {multilingual: 48000, hardneg: 7000}
+    wiki_bn: {multilingual: 48000, hardneg: 7000}
+    wiki_de: {multilingual: 48000, hardneg: 7000}
+    wiki_es: {multilingual: 48000, hardneg: 7000}
+    wiki_fa: {multilingual: 48000, hardneg: 7000}
+    wiki_fr: {multilingual: 48000, hardneg: 7000}
+    wiki_he: {multilingual: 48000, hardneg: 7000}
+    wiki_hi: {multilingual: 48000, hardneg: 7000}
+    wiki_id: {multilingual: 48000, hardneg: 7000}
+    wiki_it: {multilingual: 48000, hardneg: 7000}
+    wiki_ja: {multilingual: 48000, hardneg: 7000}
+    wiki_ko: {multilingual: 48000, hardneg: 7000}
+    wiki_nl: {multilingual: 48000, hardneg: 7000}
+    wiki_pl: {multilingual: 48000, hardneg: 7000}
+    wiki_pt: {multilingual: 48000, hardneg: 7000}
+    wiki_ru: {multilingual: 48000, hardneg: 7000}
+    wiki_ta: {multilingual: 48000, hardneg: 7000}
+    wiki_th: {multilingual: 48000, hardneg: 7000}
+    wiki_tr: {multilingual: 48000, hardneg: 7000}
+    wiki_uk: {multilingual: 48000, hardneg: 7000}
+    wiki_ur: {multilingual: 48000, hardneg: 7000}
+    wiki_vi: {multilingual: 48000, hardneg: 7000}
+    wiki_zh: {multilingual: 48000, hardneg: 7000}
+    # gen's sources (GEN-DONE.md): multilingual short text and romanised
+    # South Asian, Arabic, Chinese and Russian text (tagged <lang>-Latn)
+    aya: {multilingual: 150000, short: 3900, prose: 6000, per_lang: 8000}
+    mkqa: {multilingual: 120000, short: 10000, per_lang: 5000}
+    tweets_ml: {informal: 3100, multilingual: 21000}
+    tatoeba: {short: 25000, multilingual: 300000, per_lang: 15000}
+    hinglish_dog: {multilingual: 10000, informal: 10000}
+    tanglish: 30000
+    tatoeba_pinyin: 80000
+    translit_ru: 30000
+    dakshina_hi: 20000
+    dakshina_bn: 20000
+    dakshina_ta: 20000
+    dakshina_ur: 20000
+    dakshina_gu: 8000
+    dakshina_kn: 8000
+    dakshina_ml: 8000
+    dakshina_mr: 8000
+    dakshina_pa: 8000
+    dakshina_sd: 8000
+    dakshina_si: 8000
+    dakshina_te: 8000
+    fineweb2_hin_latn: 40000
+    fineweb2_urd_latn: 40000
+    fineweb2_ben_latn: 20000
+    fineweb2_arb_latn: 30000
+    fineweb2_tam_latn: 15000
+    fineweb2_tel_latn: 10000
+    fineweb2_mar_latn: 10000
+    wiki_el: {multilingual: 32000, hardneg: 3000}
+    wiki_fi: {multilingual: 32000, hardneg: 3000}
+    wiki_hu: {multilingual: 32000, hardneg: 3000}
+    wiki_sv: {multilingual: 32000, hardneg: 3000}
+    wiki_sw: {multilingual: 32000, hardneg: 3000}
 
 model:
   base: microsoft/Multilingual-MiniLM-L12-H384
@@ -99,7 +128,7 @@ train:
   lr: 1.0e-4
   weight_decay: 0.01
   warmup_steps: 1000
-  max_steps: 24000               # set from the smoke run's steps per second
+  max_steps: 14000               # 4.8 it/s in the smoke run: ~50 min
   val_check_interval: 2000
   grad_clip: 1.0
   log_every: 200

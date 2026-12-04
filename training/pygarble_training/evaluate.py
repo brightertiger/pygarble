@@ -3,12 +3,12 @@
   python -m pygarble_training.evaluate CONFIG [--benchmark-dir DIR]
 
 Writes RUN/report.json and prints tables: validation precision, recall, FPR
-and F1 overall, per core language (both labels), per source role (clean
-rows), per generator and real source (positives) and per clean
-augmentation; both models' validation numbers (stage 1 teacher and this
-model, first window, from their hf_best/val.json); the held-out real checks
-(DATA/realcheck: PAN-WVC-10 recall on junk and FPR on regular edits,
-pdf-text-quality-bench P/R/FPR, ftfy in-the-wild score distribution);
+and F1 overall, per core language and romanised group (both labels), per
+source role (clean rows), per generator and real source (positives) and
+per clean augmentation; both models' validation numbers (stage 1 teacher
+and this model, first window, from their hf_best/val.json); the held-out
+real checks (DATA/realcheck: PAN-WVC-10 recall on junk and FPR on regular
+edits, pdf-text-quality-bench P/R/FPR, ftfy in-the-wild score distribution);
 expectations.jsonl pass rate (overall and per language) and failing rows;
 ms per text (median over the first evaluate.speed_rows validation rows);
 file sizes; pruning (overall and per language) and int8 agreement; the
@@ -32,7 +32,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import CORE_LANGS, ROOT, data_dir, load_config, resolve, run_dir
+from . import ROOT, data_dir, is_reported, load_config, resolve, run_dir
 from .reference import Scorer
 
 A_FILE = "kaggle-gibberish/Gibberish.xls"
@@ -241,7 +241,7 @@ def main():
         "by_core_language": group_metrics(
             rows,
             scores,
-            lambda r: r["lang"] if r["lang"] in CORE_LANGS else None,
+            lambda r: r["lang"] if is_reported(r["lang"]) else None,
         ),
         "by_language_clean": group_metrics(
             rows, scores, clean(lambda r: r["lang"])

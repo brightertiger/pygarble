@@ -16,5 +16,5 @@ distill:
 train:
   lr: 1.0e-4
   warmup_steps: 500
-  max_steps: 16000               # set from the smoke run's steps per second
+  max_steps: 8500                # 4.8 it/s in the smoke run: ~30 min
   val_check_interval: 2000

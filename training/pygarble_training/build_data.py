@@ -29,7 +29,8 @@ checks and the fixed validation set from a config.
    (data.real_valid_share held out). DATA/store and DATA/store_valid hold
    the clean rows.
 4. DATA/valid.jsonl: half held-out clean rows (at least
-   data.valid_min_per_lang per core language, some augmented), half
+   data.valid_min_per_lang per core language and romanised group, some
+   augmented), half
    positives: up to data.valid_real_rows held-out real positives, the rest
    generated from the held-out clean rows, fixed seed.
 5. DATA/manifest.json, then DATA/DONE.
@@ -56,7 +57,15 @@ import time
 import unicodedata
 from concurrent.futures import ProcessPoolExecutor, wait
 
-from . import CORE_LANGS, base_lang, data_dir, dataset, load_config, resolve
+from . import (
+    CORE_LANGS,
+    base_lang,
+    data_dir,
+    dataset,
+    is_reported,
+    load_config,
+    resolve,
+)
 from .real_sources import REAL_SOURCES, real_rows
 from .sources import SOURCES, rows
 
@@ -518,7 +527,7 @@ def build_valid(cfg, out):
     quota = d.get("valid_min_per_lang", 0)
     chosen = []
     for lang in sorted(by_lang):
-        if lang in CORE_LANGS:
+        if is_reported(lang):
             idx = by_lang[lang].tolist()
             chosen += rng.sample(idx, min(len(idx), quota))
     chosen = chosen[:n_clean]

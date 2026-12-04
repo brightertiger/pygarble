@@ -65,5 +65,15 @@ def data_dir(cfg, *parts):
 
 
 def base_lang(lang):
-    """'es-ES' -> 'es', 'zh_Hant' -> 'zh'."""
-    return (lang or "und").replace("_", "-").split("-")[0].lower() or "und"
+    """'es-ES' -> 'es', 'zh_Hant' -> 'zh'; romanised text keeps its script
+    tag: 'hi-Latn' -> 'hi-Latn' (reported as its own group)."""
+    parts = (lang or "und").replace("_", "-").split("-")
+    base = parts[0].lower() or "und"
+    if any(p.lower() == "latn" for p in parts[1:]):
+        return base + "-Latn"
+    return base
+
+
+def is_reported(lang):
+    """Core languages and romanised groups get their own report rows."""
+    return lang in CORE_LANGS or lang.endswith("-Latn")
