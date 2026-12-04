@@ -742,7 +742,7 @@ def main() -> None:
         write_json(pii_table, directory / "pii.json")
         write_json(profanity_table, directory / "profanity.json")
         manifest = {
-            "model_version": "english-v2",
+            "model_version": "english-v3",
             "source_url": curation["source_url"],
             "source_sha256": curation["source_sha256"],
             "curation_sha256": hashlib.sha256(

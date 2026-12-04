@@ -211,8 +211,9 @@ class TestDataModule:
         assert isinstance(ENGLISH_WORDS, frozenset)
         # 50,000 raw entries minus 670 web-junk entries filtered out
         # (two-letter noise like "qq", repeated chars like "aaaa",
-        # alphabet runs like "abcd", truncations like "caf")
-        assert len(ENGLISH_WORDS) == 49330
+        # alphabet runs like "abcd", truncations like "caf"), plus 208
+        # curated chat abbreviations and tech tokens ("lgtm", "yaml")
+        assert len(ENGLISH_WORDS) == 49538
         assert "hello" in ENGLISH_WORDS
         assert "world" in ENGLISH_WORDS
         assert "the" in ENGLISH_WORDS
