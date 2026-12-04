@@ -69,8 +69,8 @@ gibberish category exactly like :class:`pygarble.gibberish.EnsembleDetector`.
 selection that leaves no rule to run, such as ``kinds=[]`` or
 ``categories=["secrets"], kinds=["email"]``, raises ``ValueError``; so do an
 unknown ``profile`` or an out-of-range ``threshold`` even when gibberish is
-not selected. An email finding inside URL credentials is dropped whichever
-categories and kinds are selected: in ``https://bob:pw@example.com`` the
+not selected. With both secrets and PII selected, an email finding inside a
+``url_credentials`` span is dropped: in ``https://bob:pw@example.com`` the
 ``pw@example.com`` part is a password and a host.
 
 .. code-block:: python

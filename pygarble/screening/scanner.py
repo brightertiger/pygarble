@@ -220,9 +220,7 @@ class Scanner(ScanEngine):
                     current.reason,
                 ):
                     best[key] = finding
-        return _drop_url_emails(
-            text, tuple(sorted(best.values(), key=sort_key))
-        )
+        return _drop_url_emails(tuple(sorted(best.values(), key=sort_key)))
 
 
 def scan(text: str, **kwargs: Any) -> ScanReport:

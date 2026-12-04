@@ -3341,7 +3341,16 @@
   "categories": [
    "pii"
   ],
-  "note": "email inside URL credentials with pii only",
-  "expected": []
+  "note": "email inside URL credentials is kept when secrets are not selected",
+  "expected": [
+   {
+    "category": "pii",
+    "kind": "email",
+    "start": 20,
+    "end": 44,
+    "confidence": 0.9,
+    "reason": "structure"
+   }
+  ]
  }
 ]

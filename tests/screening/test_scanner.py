@@ -298,11 +298,8 @@ def test_email_inside_url_credentials_is_not_reported():
         Scanner().redact(text).text
         == "db https://[URL_CREDENTIALS]@example.com/app"
     )
-    # The address inside the credentials is not an email whichever
-    # categories are selected, for scan and for redact.
-    assert Scanner(["pii"]).scan(text).kinds() == ()
-    postgres = "db postgres://admin:s3cretpw@db.internal.com/app"
-    assert pygarble.redact(postgres, categories=["pii"]).text == postgres
+    # Without the secrets category there is no URL finding to defer to.
+    assert Scanner(["pii"]).scan(text).kinds() == ("email",)
     plain = Scanner().scan("db https://example.com/app mail bob@example.com")
     assert plain.kinds() == ("email",)
 
