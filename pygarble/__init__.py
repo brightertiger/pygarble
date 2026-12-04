@@ -6,7 +6,6 @@ from typing import TYPE_CHECKING as _TYPE_CHECKING
 from typing import Any as _Any
 from typing import List as _List
 
-from .findings import Finding, Redaction, ScanReport
 from .gibberish.analysis import Analysis, Signal, Span
 
 if _TYPE_CHECKING:
@@ -16,12 +15,6 @@ if _TYPE_CHECKING:
     from .gibberish.core import EnsembleDetector as EnsembleDetector
     from .gibberish.core import GarbleDetector as GarbleDetector
     from .gibberish.core import Strategy as Strategy
-    from .scanner import Scanner as Scanner
-    from .scanner import redact as redact
-    from .scanner import scan as scan
-    from .screening.pii import PIIDetector as PIIDetector
-    from .screening.profanity import ProfanityDetector as ProfanityDetector
-    from .screening.secrets import SecretsDetector as SecretsDetector
 
 _LAZY = {
     "GarbleDetector": ("gibberish.core", "GarbleDetector"),
@@ -30,13 +23,22 @@ _LAZY = {
     "CalibrationReport": ("gibberish.calibration", "CalibrationReport"),
     "ThresholdPoint": ("gibberish.calibration", "ThresholdPoint"),
     "calibrate": ("gibberish.calibration", "calibrate"),
-    "Scanner": ("scanner", "Scanner"),
-    "scan": ("scanner", "scan"),
-    "redact": ("scanner", "redact"),
-    "SecretsDetector": ("screening.secrets", "SecretsDetector"),
-    "PIIDetector": ("screening.pii", "PIIDetector"),
-    "ProfanityDetector": ("screening.profanity", "ProfanityDetector"),
 }
+
+# Exported by 0.9 to 0.11; screening was removed after 0.11.
+_REMOVED = frozenset(
+    {
+        "Finding",
+        "ScanReport",
+        "Redaction",
+        "Scanner",
+        "scan",
+        "redact",
+        "SecretsDetector",
+        "PIIDetector",
+        "ProfanityDetector",
+    }
+)
 
 __all__ = [
     "GarbleDetector",
@@ -49,19 +51,16 @@ __all__ = [
     "CalibrationReport",
     "ThresholdPoint",
     "calibrate",
-    "Finding",
-    "ScanReport",
-    "Redaction",
-    "Scanner",
-    "scan",
-    "redact",
-    "SecretsDetector",
-    "PIIDetector",
-    "ProfanityDetector",
 ]
 
 
 def __getattr__(name: str) -> _Any:
+    if name in _REMOVED:
+        raise AttributeError(
+            f"pygarble.{name} was removed: screening (secrets, PII, "
+            "profanity, redaction) was removed after pygarble 0.11; pin "
+            '"pygarble<0.12" to keep using it'
+        )
     if name not in _LAZY:
         raise AttributeError(name)
     from importlib import import_module

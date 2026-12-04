@@ -727,20 +727,6 @@ def main() -> None:
         write_json(reference_words, directory / "reference.json")
         write_json(ngram_ranks, directory / "ngram_ranks.json")
         write_json(calibration, directory / "calibration.json")
-        from pygarble.screening.pii.patterns import export as pii_export
-        from pygarble.screening.profanity.wordlist import (
-            export as profanity_export,
-        )
-        from pygarble.screening.secrets.patterns import (
-            export as secrets_export,
-        )
-
-        secrets_table = secrets_export()
-        pii_table = pii_export()
-        profanity_table = profanity_export()
-        write_json(secrets_table, directory / "secrets.json")
-        write_json(pii_table, directory / "pii.json")
-        write_json(profanity_table, directory / "profanity.json")
         manifest = {
             "model_version": "english-v3",
             "source_url": curation["source_url"],
@@ -752,11 +738,6 @@ def main() -> None:
                 "words": len(words),
                 "bigrams": len(bigrams),
                 "trigrams": len(trigrams),
-                "secret_patterns": len(secrets_table["known"]),
-                "pii_rules": len(pii_table["generic"])
-                + sum(len(r) for r in pii_table["locales"].values()),
-                "profanity_strong": len(profanity_table["strong"]),
-                "profanity_mild": len(profanity_table["mild"]),
                 "reference_words": len(reference_words),
                 "ngram_ranks": len(ngram_ranks),
                 "statistic_null_texts": len(null_texts),

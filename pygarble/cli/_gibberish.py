@@ -3,7 +3,7 @@
 import argparse
 import json
 from dataclasses import asdict
-from typing import Any, Dict
+from typing import Any, Dict, Iterable
 
 from ._io import (
     EXIT_ERROR,
@@ -11,10 +11,9 @@ from ._io import (
     EXIT_OK,
     CliError,
     escape_text,
+    field_problem,
     iter_lines,
     load_allowlist,
-    numbered_inputs,
-    parse_field_line,
 )
 
 
@@ -89,7 +88,10 @@ def run_texts(args: argparse.Namespace, out: Any, err: Any) -> int:
     detector = make_detector(args)
     any_garbled = False
     had_error = False
-    for number, line in numbered_inputs(args):
+    lines: Iterable[str] = (
+        args.text if args.text is not None else iter_lines(args.inputs)
+    )
+    for number, line in enumerate(lines, 1):
         if args.field is None:
             analysis = detector.analyze(line)
             any_garbled = any_garbled or analysis.garbled
@@ -97,7 +99,11 @@ def run_texts(args: argparse.Namespace, out: Any, err: Any) -> int:
                 format_row(args.command, args.format, line, analysis) + "\n"
             )
             continue
-        obj, problem = parse_field_line(line, args.field)
+        try:
+            obj = json.loads(line)
+            problem = field_problem(obj, args.field)
+        except ValueError as error:
+            problem = f"invalid JSON: {error}"
         if problem is not None:
             err.write(f"line {number}: {problem}\n")
             had_error = True

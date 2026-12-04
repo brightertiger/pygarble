@@ -1,8 +1,9 @@
-"""Stdout plumbing shared by the pygarble and pygarble-screen commands.
+"""Stdout plumbing for the pygarble command.
 
-Both write data (TSV, JSONL, redacted documents), so output is UTF-8 with
-"\n" line endings on every platform, and a reader that closes the pipe
-early (``| head``) ends the command quietly.
+It writes data (text, TSV, JSONL), so output is UTF-8 with "\n" line
+endings on every platform, unencodable text such as lone surrogates is
+backslash-escaped, and a reader that closes the pipe early (``| head``)
+ends the command quietly.
 """
 
 import errno
@@ -64,11 +65,9 @@ class DataWriter(io.TextIOWrapper):
         pass
 
 
-def open_stdout(
-    errors: str = "strict", line_buffering: bool = False
-) -> Optional[DataWriter]:
-    """A UTF-8 DataWriter over sys.stdout's buffer, regardless of locale or
-    console code page; None when sys.stdout has no buffer. Raises
+def open_stdout() -> Optional[DataWriter]:
+    """A line-buffered UTF-8 DataWriter over sys.stdout's buffer, regardless
+    of locale or console code page; None when sys.stdout has no buffer. Raises
     StdoutError when sys.stdout is missing or closed. Hand the writer back
     with release_stdout."""
     stdout = sys.stdout
@@ -81,9 +80,9 @@ def open_stdout(
     return DataWriter(
         buffer,
         encoding="utf-8",
-        errors=errors,
+        errors="backslashreplace",
         newline="\n",
-        line_buffering=line_buffering,
+        line_buffering=True,
     )
 
 

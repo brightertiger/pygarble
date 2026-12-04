@@ -40,10 +40,8 @@ jobs:
         run: make lint
       - run: pytest -q
       - if: matrix.python-version == '3.12'
-        name: Golden corpora reproduce
-        run: |
-          python conformance/golden.py --check
-          python conformance/golden_scan.py --check
+        name: Golden corpus reproduces
+        run: python conformance/golden.py --check
 
   # Build once; every later job publishes these exact files.
   build:
@@ -93,7 +91,6 @@ jobs:
           cd "$RUNNER_TEMP"
           "$RUNNER_TEMP/v/bin/python" -c "from pygarble import EnsembleDetector as E; assert E().predict('qxzjkwpv bnmqwer')"
           "$RUNNER_TEMP/v/bin/pygarble" --version
-          "$RUNNER_TEMP/v/bin/pygarble-screen" --help > /dev/null
 
   publish-testpypi:
     if: github.event_name == 'workflow_dispatch'
