@@ -22,8 +22,8 @@ redaction) are removed. Users who need them should pin `pygarble<0.12`.
   console script. `pygarble` keeps `check`, `score`, `analyze` and
   `calibrate`.
 - Extras and optional backends: `phones`, `stdnum`, `secrets` and `screening`
-  (phonenumbers, python-stdnum, detect-secrets and Gitleaks). Only `dev` and
-  `docs` remain.
+  (phonenumbers, python-stdnum, detect-secrets and Gitleaks). Of the 0.11.0
+  extras, only `dev` and `docs` remain.
 - Data and conformance: the secrets, PII and profanity rule tables and word
   lists with their JSON copies, `conformance/golden_scan.*`,
   `conformance/scan_vectors.json`, the screening clean corpus
