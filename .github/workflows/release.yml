@@ -23,8 +23,8 @@ jobs:
     strategy:
       matrix:
         include:
+          - {python-version: '3.10', os: ubuntu-latest}
           - {python-version: '3.14', os: ubuntu-latest}
-          - {python-version: '3.15', os: ubuntu-latest}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false}
@@ -34,10 +34,10 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
       - run: pip install -e ".[dev]"
-      - if: matrix.python-version == '3.15'
+      - if: matrix.python-version == '3.14'
         run: make lint
       - run: pytest -q
-      - if: matrix.python-version == '3.15'
+      - if: matrix.python-version == '3.14'
         name: Golden corpus reproduces
         run: python conformance/golden.py --check
 
@@ -54,7 +54,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false}
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with: {python-version: '3.15'}
+        with: {python-version: '3.14'}
       - name: Tag must equal __version__; dry runs get .devN
         run: |
           v=$(PYTHONPATH=. python -c "import pygarble; print(pygarble.__version__)")
@@ -80,7 +80,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with: {python-version: '3.14'}
+        with: {python-version: '3.10'}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: {name: dist, path: dist/}
       - run: |

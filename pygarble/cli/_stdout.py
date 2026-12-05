@@ -94,7 +94,7 @@ def release_stdout(writer: Optional[DataWriter]) -> None:
         return
     try:
         writer.detach()
-    except OSError, StdoutError, ValueError:
+    except (OSError, StdoutError, ValueError):
         silence_stdout()
 
 
@@ -103,5 +103,5 @@ def silence_stdout() -> None:
         devnull = os.open(os.devnull, os.O_WRONLY)
         os.dup2(devnull, sys.stdout.fileno())
         os.close(devnull)
-    except AttributeError, OSError, ValueError, io.UnsupportedOperation:
+    except (AttributeError, OSError, ValueError, io.UnsupportedOperation):
         pass
