@@ -1,7 +1,7 @@
 """
 Neural gibberish strategy: a small transformer served with ONNX Runtime.
 
-Optional: needs ``pip install 'pygarble[neural]'`` (Python 3.9 or newer).
+Optional: needs ``pip install 'pygarble[neural]'``.
 The model bundle is downloaded from the Hugging Face Hub on first use and
 cached, or read from a local bundle directory.
 """

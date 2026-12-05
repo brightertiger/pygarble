@@ -13,11 +13,11 @@ import hashlib
 import json
 import math
 import os
-import sys
 import unicodedata
 import zlib
 from array import array
 from functools import lru_cache
+from importlib.resources import files
 from typing import Any, Callable, Dict, FrozenSet, Optional
 
 from ..analysis import Evidence
@@ -51,20 +51,8 @@ class _DigitsToZero(Dict[int, int]):
 _DIGITS = _DigitsToZero()
 
 
-def _resource(name: str) -> Any:
-    if sys.version_info >= (3, 9):
-        from importlib.resources import files
-
-        return files(_DATA_PACKAGE).joinpath(name)
-    return None
-
-
 def _read_bundled(name: str) -> bytes:
-    if sys.version_info >= (3, 9):
-        return bytes(_resource(name).read_bytes())
-    from importlib.resources import read_binary
-
-    return read_binary(_DATA_PACKAGE, name)
+    return files(_DATA_PACKAGE).joinpath(name).read_bytes()
 
 
 def _integer(meta: Dict[str, Any], key: str) -> int:
