@@ -166,7 +166,8 @@ score and recommends a threshold. See the
 ## Upgrading
 
 0.12.0 removes screening (secrets, PII, profanity and redaction); pin
-`pygarble<0.12` to keep it. It requires Python 3.10 to 3.14 and adds the
+`pygarble<0.12` to keep it. It requires Python 3.10 or newer (tested on 3.10
+to 3.14) and adds the
 `ngram_classifier`, `neural` and experimental `subword_classifier` strategies.
 Gibberish scores and the default ensemble changed after 0.8.0. See the
 [upgrade guide](https://brightertiger.github.io/pygarble/migration.html).
