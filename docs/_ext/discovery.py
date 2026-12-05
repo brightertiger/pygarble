@@ -97,7 +97,7 @@ def last_modified(app: Any, name: str) -> str:
             check=True,
         )
         stamp = result.stdout.strip()
-    except (OSError, subprocess.SubprocessError):
+    except OSError, subprocess.SubprocessError:
         stamp = ""
     # Uncommitted pages and builds outside a git checkout use the build date.
     return stamp or datetime.date.today().isoformat()

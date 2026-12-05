@@ -63,7 +63,7 @@ def cpu() -> str:
             text=True,
             check=True,
         ).stdout.strip()
-    except (OSError, subprocess.CalledProcessError):
+    except OSError, subprocess.CalledProcessError:
         return platform.processor()
 
 

@@ -42,7 +42,7 @@ class TestUnicodeScriptStrategy:
     def test_greek_homoglyph(self):
         detector = GarbleDetector(Strategy.UNICODE_SCRIPT)
         # Greek 'ο' (U+03BF) looks like Latin 'o'
-        mixed = "hell\u03BF"
+        mixed = "hell\u03bf"
         assert detector.predict(mixed) is True
 
     def test_mixed_scripts(self):

@@ -150,7 +150,7 @@ def generate_english_words(
 
 
 def compute_bigram_probabilities(
-    word_freq: Dict[str, int]
+    word_freq: Dict[str, int],
 ) -> Dict[str, float]:
     """
     Compute log-probability transition matrix for character bigrams.
