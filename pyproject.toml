@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,10 +7,9 @@ name = "pygarble"
 dynamic = ["version"]
 description = "Deterministic, zero-dependency detection of garbled text (gibberish) with explainable scores"
 readme = "README.md"
-requires-python = ">=3.8"
-# PEP 639 (license = "MIT" plus license-files) needs setuptools>=77, which
-# needs Python 3.9; keep the table until Python 3.8 support is dropped.
-license = {text = "MIT"}
+requires-python = ">=3.14"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     {name = "Ujjwal Singh Rao", email = "ujjwalsrao@gmail.com"},
     {name = "Ricky Singh", email = "rickragv@gmail.com"},
@@ -20,15 +19,8 @@ classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.8",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
-    "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: 3.15",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
@@ -38,34 +30,30 @@ classifiers = [
 dependencies = []
 
 [project.optional-dependencies]
-# The subword_classifier strategy; tokenizers needs Python 3.9 or newer.
-multilingual = ["tokenizers>=0.21.2; python_version >= '3.9'"]
-# The optional neural strategy; its packages need Python 3.9 or newer, so
-# on 3.8 the extra installs nothing and the strategy says so. numpy 1.21.6
-# is onnxruntime 1.16's own floor.
+# The subword_classifier strategy.
+multilingual = ["tokenizers>=0.21.2"]
+# The optional neural strategy. numpy 1.21.6 is onnxruntime 1.16's own floor.
 neural = [
-    "onnxruntime>=1.16; python_version >= '3.9'",
-    "tokenizers>=0.21.2; python_version >= '3.9'",
-    "huggingface_hub>=0.20; python_version >= '3.9'",
-    "numpy>=1.21.6; python_version >= '3.9'",
+    "onnxruntime>=1.16",
+    "tokenizers>=0.21.2",
+    "huggingface_hub>=0.20",
+    "numpy>=1.21.6",
 ]
 dev = [
     "pytest>=6.0",
     "pytest-cov>=2.0",
-    "black==24.8.0",
-    # Majors match CI lint (3.12); isort 9 needs Python 3.10+.
+    "black==26.10.1",
+    # Majors match CI lint.
     "flake8>=7,<8",
-    "isort>=9,<10; python_version >= '3.10'",
-    "isort>=5.13,<6; python_version < '3.10'",
+    "isort>=9,<10",
     "pre-commit>=2.0",
-    "mypy==1.11.2",
+    "mypy==2.4.1",
     "build>=1.0",
     "twine>=4.0",
 ]
 docs = [
     "sphinx>=4.0",
-    # The docs are built on 3.12 (docs.yml); the theme needs Python 3.10+.
-    "sphinx-immaterial==0.13.9; python_version >= '3.10'",
+    "sphinx-immaterial==0.13.12",
 ]
 
 [project.urls]
@@ -101,7 +89,7 @@ version = {attr = "pygarble.__version__"}
 
 [tool.black]
 line-length = 79
-target-version = ['py38']
+target-version = ['py314']
 force-exclude = '/pygarble/data/(words|bigrams|trigrams|reference|ngram_ranks|calibration)\.py$'
 
 [tool.pytest.ini_options]
@@ -114,7 +102,7 @@ python_classes = ["Test*"]
 python_functions = ["test_*"]
 
 [tool.mypy]
-python_version = "3.8"
+python_version = "3.14"
 warn_return_any = true
 warn_unused_configs = true
 disallow_untyped_defs = true
