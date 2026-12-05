@@ -29,7 +29,7 @@ The check is English-specific, so personal names and words from other languages 
 The statistical strategies and profiles are English. An optional multilingual
 `neural` strategy (24 core languages plus romanised South Asian languages and
 pinyin), a small transformer run locally with ONNX Runtime, installs with
-`pip install 'pygarble[neural]'` (Python 3.9+) and downloads its model (about
+`pip install 'pygarble[neural]'` and downloads its model (about
 108 MB) on first use; it is in no profile. The `ngram_classifier` strategy
 covers the same core languages with no dependencies (a 4.2 MB table shipped
 in the package, about 0.06 ms per short text); it is less accurate than `neural`
