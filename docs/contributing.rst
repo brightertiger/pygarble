@@ -1,7 +1,8 @@
 Contributing
 ============
 
-pygarble is a deterministic Python package for detecting English gibberish.
+pygarble is a Python package for detecting gibberish, with deterministic
+English checks and optional multilingual strategies.
 Keep runtime dependencies at zero, document heuristic limitations, and include
 regression cases for behavior changes.
 

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "pygarble"
 dynamic = ["version"]
-description = "Deterministic, zero-dependency detection of garbled text (gibberish) with explainable scores"
+description = "Detect gibberish (keyboard mashing, random strings, mojibake) locally, with no API calls and no dependencies in the base install"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"

@@ -9,7 +9,8 @@ Gibberish detection
 -------------------
 
 Language strategies target English. Meaningful non-English text may be
-flagged; these checks do not establish semantic meaning or identify languages.
+flagged; use ``Strategy.NGRAM_CLASSIFIER`` or ``Strategy.NEURAL`` for other
+languages (see :doc:`strategy-guide`). These checks do not establish semantic meaning or identify languages.
 Scores are heuristic values, not calibrated probabilities.
 
 .. autoclass:: pygarble.gibberish.Strategy
