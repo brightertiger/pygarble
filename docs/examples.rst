@@ -28,7 +28,8 @@ Validate a required English field
    assert validate_english_field("") == "Enter some English text."
    assert validate_english_field("asdfghjkl") is not None
 
-Use this policy for fields that expect English. Non-English text may be meaningful
+Use this policy for fields that expect English. For other languages, use
+``Strategy.NGRAM_CLASSIFIER`` (see :doc:`quickstart`). Non-English text may be meaningful
 and still fail these checks. Rare words and names may also require review.
 
 Partition a dataset for review

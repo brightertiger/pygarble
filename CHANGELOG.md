@@ -5,6 +5,8 @@ All notable changes to pygarble are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-05
+
 ### Removed
 
 Breaking change against 0.11.0: pygarble is a gibberish detector only again.
@@ -20,8 +22,8 @@ redaction) are removed. Users who need them should pin `pygarble<0.12`.
   console script. `pygarble` keeps `check`, `score`, `analyze` and
   `calibrate`.
 - Extras and optional backends: `phones`, `stdnum`, `secrets` and `screening`
-  (phonenumbers, python-stdnum, detect-secrets and Gitleaks). Only `dev` and
-  `docs` remain.
+  (phonenumbers, python-stdnum, detect-secrets and Gitleaks). Of the 0.11.0
+  extras, only `dev` and `docs` remain.
 - Data and conformance: the secrets, PII and profanity rule tables and word
   lists with their JSON copies, `conformance/golden_scan.*`,
   `conformance/scan_vectors.json`, the screening clean corpus
@@ -467,6 +469,7 @@ strategies as a 0.9.0 change; all of that shipped in 0.8.0.
 ## [0.8.0] - 2026-07-04
 - Previous release; see git history.
 
-[Unreleased]: https://github.com/brightertiger/pygarble/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/brightertiger/pygarble/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/brightertiger/pygarble/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/brightertiger/pygarble/compare/v0.8.0...v0.11.0
 [0.8.0]: https://github.com/brightertiger/pygarble/compare/v0.7.0...v0.8.0

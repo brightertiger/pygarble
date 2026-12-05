@@ -1,6 +1,6 @@
 # pygarble
 
-**Detect garbled text (gibberish) locally with fixed rules and statistics. No LLM calls or model downloads; the base install has no runtime dependencies.**
+**Detect gibberish (keyboard mashing, random strings, mojibake) in Python, locally, with no API calls. The base install has no dependencies.**
 
 [![PyPI](https://img.shields.io/pypi/v/pygarble.svg)](https://pypi.org/project/pygarble/)
 [![Python](https://img.shields.io/pypi/pyversions/pygarble.svg)](https://pypi.org/project/pygarble/)
@@ -9,7 +9,7 @@
 
 [Documentation](https://brightertiger.github.io/pygarble/) · [Changelog](https://github.com/brightertiger/pygarble/blob/main/CHANGELOG.md) · [Issues](https://github.com/brightertiger/pygarble/issues)
 
-## Install
+## Install and first check
 
 ```bash
 pip install pygarble
@@ -24,156 +24,153 @@ print(detector.score("asdkjh qwpoeiru zmxncb"))  # 1.0
 print(detector.predict("Thanks, lgtm. See you at 10."))  # False
 ```
 
-The check is English-specific, so personal names and words from other languages can be flagged. Pass `allowlist=` for known terms.
+`predict` returns `True` when the text is flagged as gibberish. `score` is a
+number from 0 to 1; it is not a probability.
 
-The statistical strategies and profiles are English. An optional multilingual
-`neural` strategy (24 core languages plus romanised South Asian languages and
-pinyin), a small transformer run locally with ONNX Runtime, installs with
-`pip install 'pygarble[neural]'` and downloads its model (about
-108 MB) on first use; it is in no profile. The `ngram_classifier` strategy
-covers the same core languages with no dependencies (a 4.2 MB table shipped
-in the package, about 0.06 ms per short text); it is less accurate than `neural`
-and also in no profile. See
-[Choosing strategies](https://brightertiger.github.io/pygarble/strategy-guide.html).
+## Which detector should I use?
 
-Upgrading from 0.8.0? See [Upgrading and evaluation](#upgrading-and-evaluation) and the [upgrade guide](https://brightertiger.github.io/pygarble/migration.html).
-
-## Gibberish detection
-
-pygarble is an English gibberish detector. It flags keyboard mashing, mojibake, control artifacts and degenerate model output.
+| Your text | Use | Needs |
+| --- | --- | --- |
+| English | `EnsembleDetector()` (default profile `english`) | nothing |
+| Many languages (24), no dependencies | `GarbleDetector(Strategy.NGRAM_CLASSIFIER)` | nothing (a 4.2 MB table is in the package) |
+| Many languages, most accurate | `GarbleDetector(Strategy.NEURAL)` | `pip install "pygarble[neural]"`; about 108 MB model downloaded on first use |
 
 ```python
-from pygarble.gibberish import EnsembleDetector
+from pygarble import GarbleDetector, Strategy
 
-detector = EnsembleDetector()
-assert detector.predict("Hello world") is False
-assert detector.predict("asdfghjkl") is True
-assert detector.predict(["Hello world", "qxzjkwpv"]) == [False, True]
+detector = GarbleDetector(Strategy.NGRAM_CLASSIFIER)
+print(detector.predict("नमस्ते दुनिया"))  # False
+print(detector.predict("asdkjh qwpoeiru"))  # True
 ```
 
-`True` means the selected checks flagged the text. `score()` returns the same heuristic value as a float in `[0, 1]`; it is not a calibrated probability.
+```py
+from pygarble import GarbleDetector, Strategy
 
-### Profiles and use cases
+detector = GarbleDetector(Strategy.NEURAL)  # needs pygarble[neural]
+print(detector.predict("Guten Morgen, wie geht es dir?"))  # False
+print(detector.predict("asdkjh qwpoeiru"))  # True
+```
 
-| Profile | Checks and intended use |
-| --- | --- |
-| `english` (default) | Markov, likelihood ratio, word anomaly, mojibake, keyboard adjacency, and control characters; general English text, junk in form fields |
-| `english_extended` | Adds pattern matching, localized anomalies, and repetition; more aggressive, more potential false positives |
-| `legacy` | Former three-member set: Markov, likelihood ratio, and word anomaly |
-| `corruption` | Mojibake and control artifacts, independent of English plausibility; scraped or OCR'd corpora |
-| `spoofing` | Unicode script/confusable heuristic; not a complete phishing detector |
-| `llm_output` | Repetition, control characters, mojibake, local anomaly; degenerate model output, quiet on code and technical prose |
-| `english_fusion` | Opt-in. Word lookup, likelihood ratio, and cross parsing combined with `fisher` voting; English plausibility only |
+Measured on two public English datasets, each method at its default decision
+(Survey Junk: share of junk rows flagged; Tweets vs. Random Strings: precision,
+recall and false-positive rate on the English rows):
 
-Named profiles default to `any` voting, except `english_fusion`, which defaults to `fisher`. With `voting="fisher"` each applicable member's score is read against that strategy's scores on a synthetic English null built from word frequencies, giving a coarse tail p-value; Fisher's method combines them and `fisher_alpha` (default 0.001) sets where the score crosses 0.5. Members are correlated and the null is synthetic, so `fisher_alpha` is not a guaranteed false-positive rate. Like every English-reference check, `english_fusion` can flag meaningful text in other languages written in Latin letters, and it gives no signal on other scripts: Russian or Chinese text reads as clean, which is not evidence that it is meaningful. `pygarble check`, `score` and `analyze` read one text per line (`--field NAME` for JSON lines); `check` exits 1 when any line is garbled. See the [CLI guide](https://brightertiger.github.io/pygarble/cli.html) and [API guide](https://brightertiger.github.io/pygarble/api.html).
+| Method | Survey Junk capture | Precision | Recall | False-positive rate |
+| --- | --- | --- | --- | --- |
+| `english` (default profile) | 0.828 | 0.656 | 0.947 | 0.332 |
+| `english_fusion` profile | 0.895 | 0.907 | 0.991 | 0.068 |
+| `ngram_classifier` | 0.929 | 0.983 | 0.978 | 0.011 |
+| `neural` | 0.939 | 0.992 | 0.991 | 0.006 |
+
+The default English profile is tuned for junk in form fields and flags
+informal text such as tweets more often. See the
+[benchmark guide](https://brightertiger.github.io/pygarble/benchmarks.html) and
+[strategy guide](https://brightertiger.github.io/pygarble/strategy-guide.html)
+for the datasets, intervals and limits. A `subword_classifier` strategy is
+experimental and not recommended over `ngram_classifier`.
+
+## Command line
 
 ```console
 $ printf 'hello world\nasdfghjkl\n' | pygarble check
 clean	hello world
 garbled	asdfghjkl
-$ pygarble check --profile llm_output -t "the the the the the the the the"
-garbled	the the the the the the the the
 ```
 
-### Calibrate, explain, configure
+`check` exits 1 when any line is flagged. `pygarble score -t "some text"` prints
+scores, and `--profile NAME` or `--strategy NAME` picks the detector. See the
+[CLI guide](https://brightertiger.github.io/pygarble/cli.html).
+
+## Common tasks
+
+### Score a batch
 
 ```python
-from pygarble.gibberish import EnsembleDetector, calibrate
+from pygarble import EnsembleDetector
+
+detector = EnsembleDetector()
+print(detector.predict(["Hello world", "qxzjkwpv"]))  # [False, True]
+print(detector.score(["Hello world", "qxzjkwpv"]))  # [0.0, 1.0]
+```
+
+A list in gives a list out, in the same order.
+
+### Allow your own words
+
+```python
+from pygarble import EnsembleDetector
+
+detector = EnsembleDetector(allowlist=["syzygy", "myproductname"])
+print(detector.predict("syzygy"))  # False
+```
+
+The allowlist applies to every strategy.
+
+### See why something was flagged
+
+```python
+from pygarble import EnsembleDetector
+
+result = EnsembleDetector().analyze("hello\x00world")
+print(result.garbled, result.status)  # True garbled
+for signal in result.signals:
+    print(signal.strategy, signal.score, signal.reason)
+```
+
+`analyze()` returns the decision, the score, per-strategy signals and the
+flagged spans. Empty input returns `False` with status `insufficient_evidence`.
+
+### Pick a profile
+
+```python
+from pygarble import EnsembleDetector
+
+detector = EnsembleDetector(profile="corruption")
+print(detector.predict("CafÃ© au lait"))  # True
+```
+
+| Profile | Use it for |
+| --- | --- |
+| `english` (default) | General English text and junk in form fields |
+| `english_fusion` | Survey and form text; fewer false positives on tweets |
+| `english_extended` | More aggressive English checks; more false positives |
+| `corruption` | Encoding damage and control characters in any language |
+| `llm_output` | Repetitive or degenerate model output |
+| `spoofing` | Mixed-script and look-alike characters |
+| `legacy` | The 0.8.0 members, for comparison |
+
+### Tune the threshold on your data
+
+```python
+from pygarble import EnsembleDetector, calibrate
 
 garbled = ["qxzjkwpv bnmqwer", "asdfghjkl"]
 clean = ["hello world", "please send the invoice"]
 report = calibrate(EnsembleDetector(), garbled, clean)
 detector = EnsembleDetector(threshold=report.recommended.threshold)
-assert detector.predict(garbled) == [True, True]
-assert detector.predict(clean) == [False, False]
 ```
 
-`calibrate()` reports precision, recall, F1 and false-positive rate at every observed score and recommends a threshold; `pygarble calibrate --garbled bad.txt --clean good.txt` does the same from files. See the [calibration guide](https://brightertiger.github.io/pygarble/calibration.html).
+`calibrate` reports precision, recall and false-positive rate at every observed
+score and recommends a threshold. See the
+[calibration guide](https://brightertiger.github.io/pygarble/calibration.html).
 
-```python
-import json
-from dataclasses import asdict
-from pygarble.gibberish import GarbleDetector, Strategy
+## Limits
 
-controls = GarbleDetector(Strategy.CONTROL_CHARACTERS)
-assert controls.predict("hello\x00world") is True
-assert controls.predict("hello\nworld") is False
+- The default checks are for English. They can flag other languages and
+  personal names. Use `ngram_classifier` or `neural` for other languages, or
+  pass `allowlist=` for known terms.
+- A clean result does not prove the text is meaningful or correctly written.
+- Scores from the rule-based strategies are heuristics, not probabilities.
+- To find encoding damage in any language, use the `corruption` profile.
 
-text = "Please review qxzjkwpvm before delivery."
-result = GarbleDetector(Strategy.LOCAL_ANOMALY).analyze(text)
-assert result.garbled is True
-assert result.status == "garbled"
-for span in result.spans:
-    print(text[span.start:span.end], span.reason)
-payload = json.dumps(asdict(result))
-```
+## Upgrading
 
-All 32 built-in strategies and the optional `neural` strategy are available through `GarbleDetector` and the `Strategy` enum; see the [strategy guide](https://brightertiger.github.io/pygarble/strategy-guide.html). `analyze()` records the decision, score, status, per-strategy signals and spans (Python string offsets, exclusive end). Empty or wholly inapplicable input returns `False` with status `insufficient_evidence`.
-
-```python
-from pygarble.gibberish import EnsembleDetector
-
-detector = EnsembleDetector(
-    allowlist=["syzygy", "myproductname"],
-    max_input_length=100_000,
-)
-assert detector.predict("syzygy") is False
-```
-
-Allowlists apply to every strategy. Oversized input raises `ValueError`; invalid batch entries raise `TypeError` before processing begins.
-
-### English-specific behavior
-
-Meaningful Hindi and other non-English text may score as gibberish. **This is expected for English-specific checks.** A `False` result does not prove the text is meaningful English; pygarble is not a language identifier or semantic nonsense detector. The `corruption` profile checks encoding and control artifacts without English plausibility scoring:
-
-```python
-from pygarble.gibberish import EnsembleDetector
-
-assert EnsembleDetector().predict("नमस्ते दुनिया") is True
-
-corruption = EnsembleDetector(profile="corruption")
-assert corruption.predict("नमस्ते दुनिया") is False
-assert corruption.predict("CafÃ© au lait") is True
-assert corruption.predict("hello\x00world") is True
-```
-
-### Upgrading and evaluation
-
-Screening (secrets, PII, profanity and redaction) was removed after 0.11; pin
-`pygarble<0.12` to keep using it. Gibberish APIs are unchanged.
-
-This README describes the current source, which is ahead of the 0.11.0
-release on PyPI. 0.11.0 is the first release since 0.8.0 and a breaking
-release: gibberish scores and the default ensemble's decisions
-change, and no setting restores 0.8.0 output exactly. 0.8.0 imports keep
-working, with a `DeprecationWarning` where a name moved. Upgrade with
-`pip install --upgrade pygarble`.
-
-Relative to 0.8.0, 0.11.0 changes gibberish scores and the default ensemble;
-`profile="legacy"` selects the 0.8.0 members but does not reproduce their
-scores. Review the [upgrade guide](https://brightertiger.github.io/pygarble/migration.html) before changing
-versions.
-
-The [preprint](https://doi.org/10.5281/zenodo.23312785) (PDF also in `paper/preprint/`)
-measures the gibberish detector on two public English datasets, Survey Junk and
-Tweets vs. Random Strings, against two CPU baselines, with every method at its
-default decision. The `english_fusion` profile captures 89.5% of the survey junk
-and recalls 99.1% of the random strings at a precision of 0.906, from a 1.05 MB
-install. A Markov-chain baseline flags fewer tweets, a language identifier
-captures more survey junk, and the default `english` profile flags 33.2% of
-tweets. See the [benchmark guide](https://brightertiger.github.io/pygarble/benchmarks.html)
-for every result, interval and limitation.
-
-Run `make benchmark-verify` to recompute every metric from the committed
-per-row predictions; the raw data is never committed. A seeded 600-row sample
-of the Apache-2.0 dataset is committed as the input of the golden corpus that
-CI checks.
-
-- [Changelog](https://github.com/brightertiger/pygarble/blob/main/CHANGELOG.md)
-- [Preprint, benchmark and reproduction](https://github.com/brightertiger/pygarble/blob/main/paper/README.md)
-- [Engineering regression checks](https://github.com/brightertiger/pygarble/blob/main/conformance/README.md)
-- [Golden corpus](https://github.com/brightertiger/pygarble/blob/main/conformance/golden.jsonl) of frozen detector outputs for every profile on that sample and hand-written edge inputs, checked in CI
-- [Data provenance and curation](https://github.com/brightertiger/pygarble/blob/main/tools/data_curation.json)
+0.12.0 removes screening (secrets, PII, profanity and redaction); pin
+`pygarble<0.12` to keep it. It requires Python 3.10 or newer (tested on 3.10
+to 3.14) and adds the
+`ngram_classifier`, `neural` and experimental `subword_classifier` strategies.
+Gibberish scores and the default ensemble changed after 0.8.0. See the
+[upgrade guide](https://brightertiger.github.io/pygarble/migration.html).
 
 ## Citation
 
@@ -191,38 +188,14 @@ Cite the preprint for the benchmark results and the software entry for the libra
 
 @misc{pygarble,
   author       = {Rao, Ujjwal Singh and Singh, Ricky},
-  title        = {pygarble: local screening of text for secrets, {PII}, profanity and gibberish},
+  title        = {pygarble: deterministic detection of garbled text (gibberish)},
   year         = {2026},
   howpublished = {\url{https://github.com/brightertiger/pygarble}},
-  version      = {0.11.0},
-  url          = {https://github.com/brightertiger/pygarble/releases/tag/v0.11.0},
-  note         = {Version 0.11.0}
+  version      = {0.12.0},
+  url          = {https://github.com/brightertiger/pygarble/releases/tag/v0.12.0},
+  note         = {Version 0.12.0}
 }
 ```
-
-## Repository layout and compatibility
-
-Library code is in `pygarble/`, tests in `tests/`, and the website in `docs/`.
-`tools/` holds the scripts that maintain package data and documentation,
-`conformance/` the golden vectors that other-language ports must reproduce, and
-`paper/` only the preprint (`preprint/`), its protocol and results
-(`benchmark/`) and the benchmark code (`scripts/benchmark/`).
-
-```text
-pygarble/
-  gibberish/
-    strategies/    # individual heuristic strategies
-    detector.py    # single-strategy API
-    ensemble.py    # profiles and voting
-    calibration.py # threshold selection
-  data/            # shared tables and portable JSON copies
-  cli/             # pygarble command: input, parser and gibberish commands
-```
-
-Old paths such as `pygarble.core`, `pygarble.detector` and `pygarble.strategies` are compatibility pointers; 0.8.0 names that moved emit a
-`DeprecationWarning` naming their new home. Old and new imports share
-classes, enums, rule tables and caches. See the [architecture guide](https://brightertiger.github.io/pygarble/architecture.html)
-for the full layout, import mappings and lazy-loading behavior.
 
 ## Contributing
 
@@ -233,17 +206,8 @@ python -m pip install -e ".[dev]"
 python -m pytest -q
 ```
 
-See the [contributing guide](https://brightertiger.github.io/pygarble/contributing.html) for quality checks, documentation builds, and data regeneration. Please include your Python version, package version, selected profile, and a minimal input when reporting a problem. Participation is governed by the [Code of Conduct](https://github.com/brightertiger/pygarble/blob/main/CODE_OF_CONDUCT.md).
-
-## Open source and publishing
-
-The repository is public, and releases are distributed on
-[PyPI](https://pypi.org/project/pygarble/). Contributions and synthetic bug
-reports are welcome; see [CONTRIBUTING.md](https://github.com/brightertiger/pygarble/blob/main/CONTRIBUTING.md)
-and [SECURITY.md](https://github.com/brightertiger/pygarble/blob/main/SECURITY.md).
-The [maintainer guide](https://brightertiger.github.io/pygarble/publishing.html)
-covers releases, Google Search Console and documentation discovery.
+See the [contributing guide](https://brightertiger.github.io/pygarble/contributing.html) and the [architecture guide](https://brightertiger.github.io/pygarble/architecture.html). When reporting a problem, include your Python and package versions, the profile and a minimal input. Participation is governed by the [Code of Conduct](https://github.com/brightertiger/pygarble/blob/main/CODE_OF_CONDUCT.md).
 
 ## License
 
-Library code is MIT licensed. Data provenance for the gibberish tables is recorded in the curation manifest linked above.
+MIT. Data provenance for the bundled tables is in [`tools/data_curation.json`](https://github.com/brightertiger/pygarble/blob/main/tools/data_curation.json).

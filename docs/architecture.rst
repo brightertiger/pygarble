@@ -43,7 +43,8 @@ Gibberish detectors extract text features and evaluate the selected
 strategies. Ensembles combine applicable evidence according to their voting
 policy. Strategies and the dictionary load lazily, on first use.
 
-No built-in path calls an LLM or downloads an inference model. Measure the
+No built-in path calls an LLM. The base install downloads nothing; only the
+optional ``neural`` strategy downloads its model, on first use. Measure the
 configurations and input sizes you intend to deploy.
 
 Compatibility pointers

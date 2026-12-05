@@ -1,6 +1,22 @@
 Choosing strategies
 ===================
 
+Start here
+----------
+
+* **English text:** ``EnsembleDetector()``. For survey and form text, try
+  ``EnsembleDetector(profile="english_fusion")``.
+* **Many languages, no dependencies:** ``GarbleDetector(Strategy.NGRAM_CLASSIFIER)``.
+* **Many languages, most accurate:** ``GarbleDetector(Strategy.NEURAL)`` after
+  ``pip install "pygarble[neural]"``.
+
+The rest of this page is for tuning: what the measurements support, how to
+learn weights from your own labelled sample, and the details of each learned
+strategy.
+
+Details
+-------
+
 ``EnsembleDetector()`` selects the default English profile. It combines three English
 language heuristics with mojibake, keyboard adjacency, and control-character
 checks. Meaningful Hindi may be flagged; this is expected behavior.
@@ -324,12 +340,12 @@ that retries or rejects a response before it reaches a user.
 Tune on your own data
 ---------------------
 
-All 32 built-in strategies remain individually available. Check both valid English inputs
+All 35 strategies are individually available. Check both valid English inputs
 and expected corruption, including domain terms, identifiers, and short strings.
 Scores are not calibrated probabilities, and no strategy guarantees zero false
 positives. See :doc:`api` for voting and abstention, and :doc:`migration` for changes
 from the previous default. The earlier conditional-trigram experiment is retained in Git history;
-no additional trigram model is shipped by 0.11.0.
+no additional trigram model is shipped.
 
 N-gram classifier strategy
 --------------------------
