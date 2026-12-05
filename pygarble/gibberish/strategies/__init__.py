@@ -66,6 +66,9 @@ if TYPE_CHECKING:
     )
     from .rare_trigram import RareTrigramStrategy as RareTrigramStrategy
     from .repetition import RepetitionStrategy as RepetitionStrategy
+    from .subword_classifier import (
+        SubwordClassifierStrategy as SubwordClassifierStrategy,
+    )
     from .symbol_ratio import SymbolRatioStrategy as SymbolRatioStrategy
     from .unicode_script import UnicodeScriptStrategy as UnicodeScriptStrategy
     from .vowel_pattern import VowelPatternStrategy as VowelPatternStrategy
@@ -116,6 +119,7 @@ _EXPORTS = {
     "PermutationTestStrategy": "permutation_test",
     "NeuralStrategy": "neural",
     "NGramClassifierStrategy": "ngram_classifier",
+    "SubwordClassifierStrategy": "subword_classifier",
 }
 __all__ = [
     "ControlCharactersStrategy",
@@ -154,6 +158,7 @@ __all__ = [
     "PermutationTestStrategy",
     "NeuralStrategy",
     "NGramClassifierStrategy",
+    "SubwordClassifierStrategy",
 ]
 
 

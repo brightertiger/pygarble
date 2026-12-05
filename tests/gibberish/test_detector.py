@@ -114,7 +114,7 @@ class TestStrategy:
         assert Strategy.VOWEL_RATIO.value == "vowel_ratio"
 
     def test_strategy_enum_size(self):
-        assert len(Strategy) == 34
+        assert len(Strategy) == 35
 
 
 class TestCoreFunctionality:

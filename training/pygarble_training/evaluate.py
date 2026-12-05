@@ -194,7 +194,16 @@ def model_numbers(cfg):
 
 def sizes(cfg):
     out = {}
-    if cfg.get("linear"):
+    kind = model_kind(cfg)
+    if kind == "subword":
+        from .bigfit import zipped_size
+        from .subword import BIN, META, TOKENIZER
+
+        for f in (TOKENIZER, BIN, META):
+            out[f] = os.path.getsize(run_dir(cfg, f))
+        out[TOKENIZER + " (zipped)"] = zipped_size(run_dir(cfg, TOKENIZER))
+        return out
+    if kind == "ngram":
         from .linear import BIN, META
 
         for f in (BIN, META):
@@ -205,6 +214,88 @@ def sizes(cfg):
         if os.path.isdir(p):
             for f in sorted(os.listdir(p)):
                 out[f"{d}/{f}"] = os.path.getsize(os.path.join(p, f))
+    return out
+
+
+def rss():
+    """Resident memory of this process (bytes; Linux), else None."""
+    try:
+        with open("/proc/self/status") as f:
+            for line in f:
+                if line.startswith("VmRSS:"):
+                    return int(line.split()[1]) * 1024
+    except OSError:
+        return None
+
+
+def model_kind(cfg):
+    """ "subword", "ngram" (linear v1 to v3) or "transformer"."""
+    if cfg.get("bigfit"):
+        return cfg["bigfit"]["model"]
+    return "ngram" if cfg.get("linear") else "transformer"
+
+
+def make_scorer(cfg):
+    kind = model_kind(cfg)
+    if kind == "subword":
+        from .subword import Scorer as SubwordScorer
+
+        return SubwordScorer(run_dir(cfg))
+    if kind == "ngram":
+        from .linear import Scorer as LinearScorer
+
+        return LinearScorer(run_dir(cfg))
+    return Scorer(run_dir(cfg, "bundle"), threads=1)
+
+
+def heldout_source(cfg, scorer):
+    """FPR per core language on rows of the language's held-out corpus
+    source (never trained on) next to in-distribution rows (held-out lines
+    of its training sources), for this model and the evaluate.compare
+    tables (scored on the same rows). -> report section or None."""
+    p = cfg["bigfit"].get("test_rows") or run_dir(cfg, "heldout_rows.jsonl")
+    p = resolve(p)
+    if not os.path.exists(p):
+        return None
+    with open(p, encoding="utf-8") as f:
+        rows = [json.loads(line) for line in f]
+    from .linear import Scorer as LinearScorer
+
+    models = {cfg["name"]: scorer.score}
+    for name, d in (cfg.get("evaluate", {}).get("compare") or {}).items():
+        models[name] = LinearScorer(resolve(d)).score
+    out = {"rows": len(rows), "models": {}}
+    for name, score in models.items():
+        flags = [score(r["text"]) >= 0.5 for r in rows]
+        by = collections.defaultdict(lambda: {"heldout": [], "indist": []})
+        for r, x in zip(rows, flags):
+            by[r["lang"]][r["kind"]].append(x)
+        langs = {}
+        for lang in sorted(by):
+            g = by[lang]
+            langs[lang] = {
+                f"{k}_{m}": (
+                    (sum(g[k]) / len(g[k]) if g[k] else None)
+                    if m == "fpr"
+                    else len(g[k])
+                )
+                for k in ("heldout", "indist")
+                for m in ("fpr", "rows")
+            }
+        ho = [x for r, x in zip(rows, flags) if r["kind"] == "heldout"]
+        ind = [x for r, x in zip(rows, flags) if r["kind"] == "indist"]
+        worst = sorted(
+            (lg for lg in langs if langs[lg]["heldout_fpr"] is not None),
+            key=lambda lg: -langs[lg]["heldout_fpr"],
+        )[:5]
+        out["models"][name] = {
+            "heldout_fpr": sum(ho) / max(1, len(ho)),
+            "indist_fpr": sum(ind) / max(1, len(ind)),
+            "heldout_rows": len(ho),
+            "indist_rows": len(ind),
+            "worst5_heldout": {lg: langs[lg]["heldout_fpr"] for lg in worst},
+            "by_language": langs,
+        }
     return out
 
 
@@ -226,13 +317,13 @@ def main():
     a = ap.parse_args()
     cfg = load_config(a.config)
     e = cfg.get("evaluate", {})
-    if cfg.get("linear"):  # the linear n-gram model: pure-Python reference
-        from .linear import Scorer as LinearScorer
-
-        scorer = LinearScorer(run_dir(cfg))
-    else:
-        scorer = Scorer(run_dir(cfg, "bundle"), threads=1)
+    os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
+    os.environ.setdefault("RAYON_NUM_THREADS", "1")
+    kind = model_kind(cfg)
+    rss0 = rss()
+    scorer = make_scorer(cfg)
     scorer.score("warm up")
+    rss1 = rss()
     rows = read_valid(cfg)
     scores, ms = [], []
     for i, r in enumerate(rows):
@@ -243,6 +334,18 @@ def main():
     labels = [r["label"] for r in rows]
     overall = f1_report(labels, [int(s >= 0.5) for s in scores])
     overall["rows"] = len(rows)
+    filtered = None
+    if cfg.get("bigfit"):  # the same rows without benchmark texts
+        from .bigfit import BenchmarkFilter
+
+        bk = BenchmarkFilter(cfg)
+        ok = [bk.key(r["text"]) not in bk.keys for r in rows]
+        filtered = f1_report(
+            [r["label"] for r, k in zip(rows, ok) if k],
+            [int(x >= 0.5) for x, k in zip(scores, ok) if k],
+        )
+        filtered["rows"] = sum(ok)
+        filtered["removed"] = len(rows) - sum(ok)
 
     def clean(f):
         return lambda r: f(r) if r["label"] == 0 else None
@@ -272,8 +375,13 @@ def main():
             "rows": len(ms),
         },
         "bytes": sizes(cfg),
+        "rss_bytes": {"before_load": rss0, "after_load": rss1},
     }
+    if filtered is not None:
+        report["validation_benchmark_filtered"] = filtered
     sa_path = run_dir(cfg, "valid_standalone.jsonl")
+    if cfg.get("bigfit", {}).get("standalone_valid"):
+        sa_path = resolve(cfg["bigfit"]["standalone_valid"])
     if os.path.exists(sa_path):
         with open(sa_path, encoding="utf-8") as f:
             sa = [json.loads(line) for line in f]
@@ -314,7 +422,21 @@ def main():
         },
         "failing": fails,
     }
-    if cfg.get("linear"):
+    if cfg.get("bigfit"):
+        m = scorer.meta
+        report["models"] = {kind: m["metrics"]["fits"]}
+        report[kind] = {
+            k: v
+            for k, v in m.items()
+            if k not in ("metrics", "training", "sha256")
+        }
+        report[kind]["training"] = {
+            k: v for k, v in m["training"].items() if k != "corpus"
+        }
+        report["int8_agree"] = m["metrics"]["int8_agree"]
+        report["reference_check"] = m["metrics"]["reference_check"]
+        report["heldout_source"] = heldout_source(cfg, scorer)
+    elif kind == "ngram":
         m = scorer.meta
         report["models"] = {"linear": m["metrics"]["grid"]}
         report["linear"] = {
@@ -381,6 +503,14 @@ def main():
     if "prune_agree" in report:
         print(f"prune agreement {report['prune_agree']:.4%}")
     print(f"int8 agreement {report['int8_agree']:.4%}")
+    for name, m in (
+        (report.get("heldout_source") or {}).get("models", {}).items()
+    ):
+        print(
+            f"held-out source FPR {name}: {m['heldout_fpr']:.4f} "
+            f"(in-distribution {m['indist_fpr']:.4f}); worst "
+            + json.dumps(m["worst5_heldout"])
+        )
     if "benchmark" in report:
         print("benchmark", json.dumps(report["benchmark"]))
 

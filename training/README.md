@@ -368,6 +368,33 @@ equal to a benchmark text were left out of the Platt fit. Real positives
 are 2.1 percent of positives (every source at the 20x upsample cap). `--compare` scores v1, v2 and v3 on the validation set, the
 short-token slice and the held-out genre per language (`compare.json`).
 
+## The subword model (large clean corpus)
+
+`pygarble_training/bigfit.py` fits the subword classifier of
+PIECE-CONTRACT.md (`subword.py`: the feature function, a batch encoder
+checked against it, the scorer) out of core on the large clean corpus
+(`bigcorpus.py`, `/workspace/bigcorpus` on the box):
+
+```
+PYTHON=/workspace/venv-linear/bin/python THREADS=12 \
+  bash scripts/run_bigfit.sh configs/subword.yaml
+```
+
+One streaming pass over every training shard (held-out source of each
+language and every 1000th line left out) plus the clean store, with
+standalone rows, augmentation and one positive per clean row (real or
+generated from the chunk's own language), counts the exact per-feature
+class statistics for the log-count ratio and keeps a uniform sample, for
+every tokenizer at once (XLM-R, mmBERT-small and XLM-R pruned to 100k,
+50k and 25k pieces). NB-SVM fits: LogisticRegression on the sample, and
+SGDClassifier (log loss, partial_fit over shuffled chunks of a second
+pass) on one variant for comparison. The shipped variant is calibrated
+(Platt), quantised to int8 (99.5 % agreement gate) and written to
+`runs/subword/` with `bigfit.json` (every fit), `report.json`
+(evaluate.py: validation, short-token slice, held-out-source FPR per core
+language next to in-distribution FPR, also for linear v1 and v2,
+expectations, held-out real sets, speed, sizes, resident memory).
+
 ## Tests
 
 `python -m pytest tests` (torch-free): generators are deterministic for a

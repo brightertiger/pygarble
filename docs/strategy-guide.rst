@@ -399,6 +399,65 @@ of frequent standalone tokens are flagged, and the lone word ``a`` scores
 real garbled PDF and OCR text held out of training, precision is 0.98 and
 recall 0.62; a lone UUID or hash is treated as clean.
 
+Subword classifier strategy
+---------------------------
+
+``Strategy.SUBWORD_CLASSIFIER`` (``"subword_classifier"``) is a linear
+classifier over the pieces of a pretrained multilingual subword tokenizer.
+It is experimental and not recommended over ``ngram_classifier`` today. Its
+features are the distinct pieces,
+hashed pairs of adjacent pieces, and two binned shape measures (pieces per
+character and the share of one-character pieces). It needs only the
+tokenizers package: ``python -m pip install 'pygarble[multilingual]'``
+(Python 3.9 or newer); without it, constructing the strategy raises
+``ImportError`` naming the extra. It is in no profile, and
+``voting="fisher"`` does not accept it.
+
+No default model is bundled: the strategy works with a model directory you
+supply, and the default ``model`` raises an error saying the model is not
+bundled.
+
+Only the first 2,000 characters are read; lone surrogates are replaced with
+U+FFFD before tokenizing, because the tokenizer does not accept them. The
+``model`` setting (or ``--model DIR``) loads a model from a directory
+holding ``tokenizer.json``, ``subword_classifier.bin`` and
+``subword_classifier.json``; it is read once per process, on first use.
+
+A trained candidate exists and measured below ``ngram_classifier``, which is
+why it is not bundled. It uses the XLM-R vocabulary pruned to 50,000 pieces,
+all three feature blocks and ``pair_bits`` 18, and was fitted on a 7.5
+percent sample of a 105-million-row corpus because the run was time-boxed.
+Against ``ngram_classifier``:
+
+.. list-table:: Trained subword candidate against ``ngram_classifier``
+   :header-rows: 1
+
+   * - Measure
+     - ``subword_classifier``
+     - ``ngram_classifier``
+   * - Validation F1
+     - 0.923
+     - 0.969
+   * - Hand-written expectations (of 297)
+     - 271
+     - 288
+   * - Survey Junk capture
+     - 0.907
+     - 0.929
+   * - English tweets precision / recall / FPR
+     - 0.843 / 0.976 / 0.121
+     - 0.983 / 0.978 / 0.011
+   * - Arabic FPR
+     - 0.176
+     - 0.076
+   * - Chinese FPR
+     - 0.023
+     - 0.058
+
+Its one clear win is the Chinese false-positive rate. Cost: 0.07 ms per
+text, 87 MB resident memory, 0.36 MB of weights plus a 3.6 MB tokenizer file
+(0.9 MB compressed).
+
 Optional neural strategy
 ------------------------
 

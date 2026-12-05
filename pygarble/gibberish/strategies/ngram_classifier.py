@@ -14,7 +14,6 @@ import json
 import math
 import os
 import sys
-import threading
 import unicodedata
 import zlib
 from array import array
@@ -22,6 +21,7 @@ from functools import lru_cache
 from typing import Any, Callable, Dict, FrozenSet, Optional
 
 from ..analysis import Evidence
+from ..learned import LoadOnce, sigmoid
 from ..preprocessing import TextFeatures
 from .base import BaseStrategy
 
@@ -191,34 +191,17 @@ class Table:
 
     def score(self, text: str) -> float:
         z = self.logit(text)
-        return 0.0 if z is None else _sigmoid(z)
+        return 0.0 if z is None else sigmoid(z)
 
 
-def _sigmoid(z: float) -> float:
-    if z >= 0:
-        return 1.0 / (1.0 + math.exp(-z))
-    e = math.exp(z)  # the same value, without overflow for large -z
-    return e / (1.0 + e)
-
-
-_TABLES: Dict[str, Table] = {}
-_TABLES_LOCK = threading.Lock()
+_TABLES: LoadOnce[Table] = LoadOnce()
 
 
 def load_table(model: str) -> Table:
     """The table for model, read once per process."""
-    table = _TABLES.get(model)
-    if table is None:
-        with _TABLES_LOCK:
-            table = _TABLES.get(model)
-            if table is None:
-                table = (
-                    Table.bundled()
-                    if model == DEFAULT_MODEL
-                    else Table.from_directory(model)
-                )
-                _TABLES[model] = table
-    return table
+    if model == DEFAULT_MODEL:
+        return _TABLES.get(model, Table.bundled)
+    return _TABLES.get(model, lambda: Table.from_directory(model))
 
 
 def _check_model(model: Any) -> str:
@@ -275,7 +258,7 @@ class NGramClassifierStrategy(BaseStrategy):
         z = self.table().logit(text)
         if z is None:
             return Evidence(0.0, False, "insufficient_text")
-        return Evidence(_sigmoid(z), True, "model_score")
+        return Evidence(sigmoid(z), True, "model_score")
 
     def _predict_proba_impl(self, text: str) -> float:
         return self.table().score(text)

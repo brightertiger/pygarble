@@ -1,0 +1,33 @@
+{
+  "bias": -0.532162,
+  "edges_pieces_per_char": [
+    0.2,
+    0.35,
+    0.5
+  ],
+  "edges_single_share": [
+    0.25,
+    0.5,
+    0.75
+  ],
+  "format": 1,
+  "max_chars": 2000,
+  "metrics": {},
+  "pair_bits": 8,
+  "scale": 0.017736,
+  "sha256": {
+    "subword_classifier.bin": "fb3abd10ebc8e7c56559dd8976bd6d52e317e3b7e8420188306ac43e686e6013",
+    "tokenizer.json": "b3044f308e753992618ec236c2911a0a8cc980d891ec95765bcadbfbb9cd665c"
+  },
+  "shape": true,
+  "tokenizer_source": {
+    "license": "MIT",
+    "model": "test fixture (tools/make_subword_fixture.py)",
+    "revision": null
+  },
+  "training": {
+    "script": "tools/make_subword_fixture.py",
+    "seed": 20261204
+  },
+  "vocab_size": 1282
+}

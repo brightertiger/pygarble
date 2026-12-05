@@ -260,5 +260,6 @@ report no spans even when their score is positive.
 ``pygarble.__version__``. Record both, along with configuration, when persisting
 results. It is ``english-v3`` for the statistical strategies; a learned
 strategy reports its own model (``ngram-classifier-`` and the first 8 hex
-digits of the table's sha256, or ``neural-<name>-<version>``), and an
+digits of the table's sha256, ``subword-classifier-`` and the same for its
+weights, or ``neural-<name>-<version>``), and an
 ensemble joins its members' distinct values with ``+``. Determinism assumes fixed package, settings, and Python/Unicode tables.

@@ -42,6 +42,7 @@ class Strategy(Enum):
     PERMUTATION_TEST = "permutation_test"
     NEURAL = "neural"
     NGRAM_CLASSIFIER = "ngram_classifier"
+    SUBWORD_CLASSIFIER = "subword_classifier"
 
 
 _IMPLEMENTATIONS = {
@@ -103,13 +104,17 @@ _IMPLEMENTATIONS = {
         "ngram_classifier",
         "NGramClassifierStrategy",
     ),
+    Strategy.SUBWORD_CLASSIFIER: (
+        "subword_classifier",
+        "SubwordClassifierStrategy",
+    ),
 }
 
 # Learned-model strategies. They are in no profile and no null-score table,
 # and tools that run every statistical strategy (data generation, the
 # preprint study, the all-strategy tests) skip them.
 LEARNED: FrozenSet[Strategy] = frozenset(
-    {Strategy.NEURAL, Strategy.NGRAM_CLASSIFIER}
+    {Strategy.NEURAL, Strategy.NGRAM_CLASSIFIER, Strategy.SUBWORD_CLASSIFIER}
 )
 
 

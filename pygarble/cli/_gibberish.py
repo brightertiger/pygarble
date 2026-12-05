@@ -19,14 +19,14 @@ from ._io import (
 
 def make_detector(args: argparse.Namespace) -> Any:
     from .. import EnsembleDetector, GarbleDetector, Strategy
+    from ..gibberish.registry import LEARNED
 
     allowlist = load_allowlist(args.allowlist) if args.allowlist else None
     options = {}
     if args.model is not None:
-        if args.strategy not in ("neural", "ngram_classifier"):
-            raise CliError(
-                "--model needs --strategy neural or ngram_classifier"
-            )
+        if args.strategy not in {s.value for s in LEARNED}:
+            names = ", ".join(sorted(s.value for s in LEARNED))
+            raise CliError(f"--model needs --strategy {names}")
         options["model"] = args.model
     try:
         if args.strategy:

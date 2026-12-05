@@ -9,9 +9,11 @@ include tests/fixtures/pickled_080.pkl
 recursive-include tests *.py
 recursive-include pygarble *.py *.json
 recursive-include pygarble/data *.bin
+recursive-include pygarble/data/subword *
 global-exclude __pycache__
 global-exclude *.py[co]
 
 include pygarble/py.typed
 recursive-include tests/fixtures/neural_bundle *
 recursive-include tests/fixtures/ngram_table *
+recursive-include tests/fixtures/subword_model *

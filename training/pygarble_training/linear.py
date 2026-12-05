@@ -67,6 +67,122 @@ def buckets(text, bits, ngram_min=1, ngram_max=5, max_chars=2000):
     )
 
 
+CRC_TABLE = None
+_DIGITS = None
+
+
+def crc_table():
+    """The table of zlib's crc32 (reflected polynomial 0xEDB88320)."""
+    global CRC_TABLE
+    if CRC_TABLE is None:
+        t = np.zeros(256, np.uint32)
+        for i in range(256):
+            c = i
+            for _ in range(8):
+                c = (c >> 1) ^ 0xEDB88320 if c & 1 else c >> 1
+            t[i] = c
+        CRC_TABLE = t
+    return CRC_TABLE
+
+
+def crc_step(s, byte, table):
+    """One byte into the running (pre-inverted) crc32 states `s`."""
+    return table[(s ^ byte) & np.uint32(0xFF)] ^ (s >> np.uint32(8))
+
+
+def _digit_table():
+    """str.translate table equal to `"0" if c.isdigit() else c`."""
+    global _DIGITS
+    if _DIGITS is None:
+        _DIGITS = {
+            c: "0"
+            for c in range(0x110000)
+            if c != 0x30 and not 0xD800 <= c < 0xE000 and chr(c).isdigit()
+        }
+    return _DIGITS
+
+
+def sorted_unique(keys):
+    """np.unique of an int64 array: sort, keep the first of each run."""
+    k = np.sort(keys)
+    if len(k) < 2:
+        return k
+    keep = np.empty(len(k), bool)
+    keep[0] = True
+    np.not_equal(k[1:], k[:-1], out=keep[1:])
+    return k[keep]
+
+
+def _utf8(cp):
+    """UTF-8 bytes (n, 4) and lengths of an array of code points."""
+    n = np.where(cp < 0x80, 1, np.where(cp < 0x800, 2, 3))
+    n = np.where(cp >= 0x10000, 4, n).astype(np.int8)
+    b = np.zeros((len(cp), 4), np.uint32)
+    cont = 0x80 | (cp & 0x3F)
+    b[:, 0] = np.select(
+        [n == 1, n == 2, n == 3],
+        [cp, 0xC0 | (cp >> 6), 0xE0 | (cp >> 12)],
+        0xF0 | (cp >> 18),
+    )
+    b[:, 1] = np.select(
+        [n == 2, n == 3],
+        [cont, 0x80 | ((cp >> 6) & 0x3F)],
+        0x80 | ((cp >> 12) & 0x3F),
+    )
+    b[:, 2] = np.where(n == 3, cont, 0x80 | ((cp >> 6) & 0x3F))
+    b[:, 3] = cont
+    return b, n
+
+
+def encode_fast(texts, bits, ngram_min=1, ngram_max=5, max_chars=2000):
+    """`buckets` of every text, vectorised over the batch: -> (row
+    lengths int32, sorted bucket indices int32 back to back). Same
+    normalisation and the same crc32 of the UTF-8 n-grams (a running
+    crc per start position, one character at a time); a text that cannot
+    be encoded (a lone surrogate) gets no buckets."""
+    digits, table = _digit_table(), crc_table()
+    parts, lens = [], np.zeros(len(texts), np.int64)
+    for k, text in enumerate(texts):
+        t = unicodedata.normalize("NFKC", text[:max_chars]).lower()
+        t = " ".join(t.translate(digits).split())
+        if not t:
+            continue
+        try:
+            t.encode("utf-8")
+        except UnicodeEncodeError:
+            continue
+        parts.append(" " + t + " ")
+        lens[k] = len(parts[-1])
+    if not parts:
+        return np.zeros(len(texts), np.int32), np.zeros(0, np.int32)
+    cp = np.frombuffer("".join(parts).encode("utf-32-le"), np.uint32)
+    byte, nbytes = _utf8(cp)
+    rows = np.repeat(np.arange(len(texts)), lens)
+    end = np.repeat(np.cumsum(lens), lens)  # end of each position's row
+    pos = np.arange(len(cp))
+    s = np.full(len(cp), 0xFFFFFFFF, np.uint32)
+    mask, keys = np.uint32((1 << bits) - 1), []
+    N = len(cp)
+    for n in range(1, ngram_max + 1):
+        sh = n - 1  # the character added at this step: position + sh
+        ok = (pos + sh) < end
+        nb = np.zeros(N, np.int8)
+        nb[: N - sh] = nbytes[sh:]
+        for k in range(4):
+            act = ok & (nb > k)
+            if not act.any():
+                break
+            bk = np.zeros(N, np.uint32)
+            bk[: N - sh] = byte[sh:, k]
+            s = np.where(act, crc_step(s, bk, table), s)
+        if n >= ngram_min:
+            h = (s ^ np.uint32(0xFFFFFFFF)) & mask
+            keys.append((rows[ok].astype(np.int64) << bits) | h[ok])
+    key = sorted_unique(np.concatenate(keys))
+    counts = np.bincount(key >> bits, minlength=len(texts))
+    return counts.astype(np.int32), (key & int(mask)).astype(np.int32)
+
+
 class Scorer:
     """The contract's scorer on a directory holding ngram_classifier.bin
     and .json; standard library only."""

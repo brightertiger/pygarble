@@ -15,13 +15,15 @@ module import time; they load when a bundle is first opened.
 
 import json
 import os
-import re
-import sys
-from contextlib import contextmanager
-from importlib import import_module
-from importlib.util import find_spec
 from types import ModuleType
-from typing import Any, Dict, Iterator, List, Optional, Tuple, Union
+from typing import Any, Dict, List, Optional, Tuple, Union
+
+from .learned import (
+    import_package,
+    loading,
+    require_packages,
+    without_surrogates,
+)
 
 FORMAT = 1
 FILES = ["model.onnx", "tokenizer.json", "pygarble_neural.json"]
@@ -42,34 +44,13 @@ MODELS: Dict[str, Tuple[str, Optional[str]]] = {
 PathLike = Union[str, "os.PathLike[str]"]
 
 
-def _hint() -> str:
-    return f"this strategy requires pip install 'pygarble[{EXTRA}]'"
-
-
 def require_extra() -> None:
-    """Raise ImportError, naming the extra, when it cannot be installed or
-    is not installed. Locates the packages without importing them."""
-    if sys.version_info < (3, 9):
-        raise ImportError(
-            f"this strategy requires Python 3.9 or newer and pip install "
-            f"'pygarble[{EXTRA}]'"
-        )
-    if any(find_spec(name) is None for name in EXTRA_MODULES):
-        raise ImportError(_hint())
+    """Raise ImportError, naming the extra, when it is not installed."""
+    require_packages(EXTRA, EXTRA_MODULES)
 
 
 def _module(name: str) -> ModuleType:
-    """Import one of the extra's packages, naming the extra on failure."""
-    try:
-        return import_module(name)
-    except ImportError as error:
-        missing = getattr(error, "name", None) or ""
-        if missing == name or missing.startswith(name + "."):
-            # The package itself is absent; the traceback adds nothing.
-            raise ImportError(_hint()) from None
-        raise ImportError(
-            f"{name} is installed but failed to import ({error}); {_hint()}"
-        ) from error
+    return import_package(name, EXTRA)
 
 
 def check_model(model: Any) -> str:
@@ -187,25 +168,12 @@ def read_meta(path: str) -> Dict[str, Any]:
     return meta
 
 
-_SURROGATES = re.compile("[\ud800-\udfff]")
-
-
 def windows(pieces: List[int], width: int) -> List[Tuple[int, int]]:
     """(start, end) of each window: one, or start, middle and end."""
     if len(pieces) <= width:
         return [(0, len(pieces))]
     starts = (0, (len(pieces) - width) // 2, len(pieces) - width)
     return [(start, start + width) for start in starts]
-
-
-@contextmanager
-def _loading(file: str) -> Iterator[None]:
-    """Turn a library's load failure into a ValueError naming the file.
-    (onnxruntime and tokenizers raise bare Exception subclasses.)"""
-    try:
-        yield
-    except Exception as error:
-        raise ValueError(f"{file}: cannot be loaded ({error})") from error
 
 
 class Runtime:
@@ -225,21 +193,19 @@ class Runtime:
         options.intra_op_num_threads = threads
         options.inter_op_num_threads = 1
         model = os.path.join(path, "model.onnx")
-        with _loading(model):
+        with loading(model):
             self._session = ort.InferenceSession(
                 model, options, providers=["CPUExecutionProvider"]
             )
         tokenizer = os.path.join(path, "tokenizer.json")
-        with _loading(tokenizer):
+        with loading(tokenizer):
             self._tokenizer = tokenizers.Tokenizer.from_file(tokenizer)
         # The contract forbids baked-in truncation or padding; make sure.
         self._tokenizer.no_truncation()
         self._tokenizer.no_padding()
 
     def pieces(self, text: str) -> List[int]:
-        # tokenizers rejects lone surrogates (from surrogateescape decoding);
-        # they become U+FFFD, as a UTF-8 decoder would make them.
-        text = _SURROGATES.sub("\ufffd", text[: self.meta["max_chars"]])
+        text = without_surrogates(text[: self.meta["max_chars"]])
         encoding = self._tokenizer.encode(text, add_special_tokens=False)
         return list(encoding.ids)
 
