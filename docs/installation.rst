@@ -6,7 +6,7 @@ pygarble supports Python 3.10 to 3.14. Users on Python 3.8 or 3.9 pin
 dependencies; its bundled character statistics and dictionary require no
 inference-time downloads.
 
-This documentation describes the current source. ``pip install pygarble``
+This documentation describes the current source, which matches the latest release. ``pip install pygarble``
 installs the latest release. Screening (secrets, PII, profanity and redaction)
 was removed after 0.11; pin ``pygarble<0.12`` to keep using it. See
 :doc:`migration` for the version boundary.

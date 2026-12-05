@@ -1,10 +1,10 @@
 Upgrading
 =========
 
-Screening removed after 0.11
-----------------------------
+Screening removed in 0.12.0
+---------------------------
 
-Screening was removed after pygarble 0.11, and pygarble is a gibberish
+Screening was removed in pygarble 0.12.0, and pygarble is a gibberish
 detector only. These were removed: secrets, PII and profanity detection and
 redaction; ``Scanner``, ``scan``, ``redact``, ``Finding``, ``ScanReport`` and
 ``Redaction``; ``SecretsDetector``, ``PIIDetector`` and ``ProfanityDetector``;
@@ -24,10 +24,10 @@ The gibberish APIs (``GarbleDetector``, ``EnsembleDetector``, ``Strategy``,
 ``calibrate``), the ``check``, ``score``, ``analyze`` and ``calibrate``
 commands, and the 0.8.0 import paths are unchanged.
 
-Python 3.10 and newer after 0.11
---------------------------------
+Python 3.10 and newer from 0.12.0
+---------------------------------
 
-After pygarble 0.11, pygarble supports Python 3.10 to 3.14. Python 3.8 and
+From 0.12.0, pygarble supports Python 3.10 to 3.14. Python 3.8 and
 3.9 are no longer supported; on them, ``pip`` keeps installing 0.11.x, and
 you can pin ``pygarble<0.12`` to make that explicit.
 

@@ -139,17 +139,20 @@ assert corruption.predict("hello\x00world") is True
 
 ### Upgrading and evaluation
 
-Screening (secrets, PII, profanity and redaction) was removed after 0.11; pin
-`pygarble<0.12` to keep using it. Gibberish APIs are unchanged.
+0.12.0 is a breaking release against 0.11.0. Screening (secrets, PII, profanity
+and redaction) was removed, so pygarble is a gibberish detector only; pin
+`pygarble<0.12` to keep using it. Python 3.8 and 3.9 are no longer supported;
+pygarble requires Python 3.10 or newer and is tested on 3.10 to 3.14. The
+gibberish APIs are unchanged. 0.12.0 adds the `ngram_classifier`, `neural` and
+experimental `subword_classifier` strategies.
 
-This README describes the current source, which is ahead of the 0.11.0
-release on PyPI. 0.11.0 is the first release since 0.8.0 and a breaking
-release: gibberish scores and the default ensemble's decisions
-change, and no setting restores 0.8.0 output exactly. 0.8.0 imports keep
-working, with a `DeprecationWarning` where a name moved. Upgrade with
+0.11.0 was the first release since 0.8.0 and was itself a breaking release:
+gibberish scores and the default ensemble's decisions change, and no setting
+restores 0.8.0 output exactly. 0.8.0 imports keep working, with a
+`DeprecationWarning` where a name moved. Upgrade with
 `pip install --upgrade pygarble`.
 
-Relative to 0.8.0, 0.11.0 changes gibberish scores and the default ensemble;
+Relative to 0.8.0, the current release changes gibberish scores and the default ensemble;
 `profile="legacy"` selects the 0.8.0 members but does not reproduce their
 scores. Review the [upgrade guide](https://brightertiger.github.io/pygarble/migration.html) before changing
 versions.
@@ -191,12 +194,12 @@ Cite the preprint for the benchmark results and the software entry for the libra
 
 @misc{pygarble,
   author       = {Rao, Ujjwal Singh and Singh, Ricky},
-  title        = {pygarble: local screening of text for secrets, {PII}, profanity and gibberish},
+  title        = {pygarble: deterministic detection of garbled text (gibberish)},
   year         = {2026},
   howpublished = {\url{https://github.com/brightertiger/pygarble}},
-  version      = {0.11.0},
-  url          = {https://github.com/brightertiger/pygarble/releases/tag/v0.11.0},
-  note         = {Version 0.11.0}
+  version      = {0.12.0},
+  url          = {https://github.com/brightertiger/pygarble/releases/tag/v0.12.0},
+  note         = {Version 0.12.0}
 }
 ```
 

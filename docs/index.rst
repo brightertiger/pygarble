@@ -56,10 +56,10 @@ library. The preprint is archived on Zenodo under DOI
 
    @misc{pygarble,
      author       = {Rao, Ujjwal Singh and Singh, Ricky},
-     title        = {pygarble: local screening of text for secrets, {PII}, profanity and gibberish},
+     title        = {pygarble: deterministic detection of garbled text (gibberish)},
      year         = {2026},
      howpublished = {\url{https://github.com/brightertiger/pygarble}},
-     note         = {Version 0.11.0, https://github.com/brightertiger/pygarble/releases/tag/v0.11.0}
+     note         = {Version 0.12.0, https://github.com/brightertiger/pygarble/releases/tag/v0.12.0}
    }
 
 .. The captions below become the navigation tabs of the Material theme.
