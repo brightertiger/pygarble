@@ -25,7 +25,7 @@ On Windows, activate with ``.venv\Scripts\activate`` instead.
 Validation
 ----------
 
-Run the checks relevant to your change. The CI test matrix covers Python 3.14 and 3.15.
+Run the checks relevant to your change. The CI test matrix covers Python 3.10 to 3.14.
 
 .. code-block:: bash
 
@@ -56,7 +56,7 @@ changing them. ``tests/project/test_module_layout.py`` exercises imports in both
 orders, patching through old paths and pickles created before the move.
 
 The documentation uses the sphinx-immaterial theme (CI builds it on Python
-3.15). Its captioned toctrees in ``docs/index.rst``
+3.14). Its captioned toctrees in ``docs/index.rst``
 become the navigation tabs.
 For documentation changes, build with Sphinx warnings treated as errors,
 check local links, and execute the affected Python examples. Mark unreleased

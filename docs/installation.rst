@@ -1,7 +1,7 @@
 Installation
 ============
 
-pygarble supports Python 3.14 and 3.15. Users on Python 3.8 to 3.13 pin
+pygarble supports Python 3.10 to 3.14. Users on Python 3.8 or 3.9 pin
 ``pygarble<0.12``. The base install has no runtime
 dependencies; its bundled character statistics and dictionary require no
 inference-time downloads.
@@ -53,9 +53,7 @@ Optional learned strategies
 for the ``subword_classifier`` strategy; ``neural`` adds onnxruntime,
 tokenizers, huggingface_hub and numpy for the ``neural`` strategy, and also
 covers ``subword_classifier``. See :doc:`strategy-guide`. The base package,
-including the ``ngram_classifier`` strategy, needs none of them. As of
-December 2026 onnxruntime publishes no Python 3.15 wheels, so install the
-``neural`` extra on Python 3.14.
+including the ``ngram_classifier`` strategy, needs none of them.
 
 Verify the installation
 ------------------------------
@@ -75,7 +73,7 @@ Development tools
 
 The ``dev`` extra installs test, formatting, lint, and typing tools. The
 ``docs`` extra installs Sphinx and the sphinx-immaterial theme. The
-documentation is built on Python 3.15.
+documentation is built on Python 3.14.
 Neither is required to use the package.
 
 .. code-block:: bash

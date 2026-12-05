@@ -475,7 +475,8 @@ command line. ``voting="fisher"`` does not accept it, because it has no
 null-score table.
 
 Install it with ``python -m pip install 'pygarble[neural]'``, which adds
-onnxruntime, tokenizers, huggingface_hub and numpy. ``import pygarble`` and the other strategies load none of them. Without
+onnxruntime, tokenizers, huggingface_hub and numpy. ``import pygarble`` and
+the other strategies load none of them. Without
 the extra, constructing the strategy raises ``ImportError`` naming it.
 
 The default model, ``minilm`` (version 1.0.0, pinned to one Hub revision), is

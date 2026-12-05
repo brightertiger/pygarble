@@ -29,10 +29,9 @@ redaction) are removed. Users who need them should pin `pygarble<0.12`.
   (`conformance/throughput.py`). The gibberish golden corpus is unchanged.
 - Documentation: the screening, standalone screening, secrets, PII and
   profanity pages. See the upgrade guide for the migration note.
-- Python 3.8 to 3.13 are no longer supported: pygarble now requires Python
-  3.14 or newer and is tested on 3.14 and 3.15. Users on older Pythons pin
-  `pygarble<0.12`. The `neural` extra needs onnxruntime, which has no Python
-  3.15 wheels yet; install it on 3.14.
+- Python 3.8 and 3.9 are no longer supported: pygarble now requires Python
+  3.10 or newer and is tested on 3.10 to 3.14. Users on Python 3.8 or 3.9
+  pin `pygarble<0.12`.
 
 ### Added
 

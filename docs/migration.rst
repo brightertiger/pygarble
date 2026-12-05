@@ -24,11 +24,11 @@ The gibberish APIs (``GarbleDetector``, ``EnsembleDetector``, ``Strategy``,
 ``calibrate``), the ``check``, ``score``, ``analyze`` and ``calibrate``
 commands, and the 0.8.0 import paths are unchanged.
 
-Python 3.14 and newer after 0.11
+Python 3.10 and newer after 0.11
 --------------------------------
 
-After pygarble 0.11, pygarble supports only Python 3.14 and 3.15. Python 3.8
-to 3.13 are no longer supported; on them, ``pip`` keeps installing 0.11.x, and
+After pygarble 0.11, pygarble supports Python 3.10 to 3.14. Python 3.8 and
+3.9 are no longer supported; on them, ``pip`` keeps installing 0.11.x, and
 you can pin ``pygarble<0.12`` to make that explicit.
 
 Upgrading from 0.8.0 to 0.11.0

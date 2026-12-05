@@ -77,7 +77,7 @@ def page_context(
                 "url": app.config.html_baseurl,
                 "codeRepository": REPOSITORY,
                 "programmingLanguage": "Python",
-                "runtimePlatform": "Python 3.14+",
+                "runtimePlatform": "Python 3.10+",
                 "license": REPOSITORY + "/blob/main/LICENSE",
                 "sameAs": ["https://pypi.org/project/pygarble/"],
             }
@@ -97,7 +97,7 @@ def last_modified(app: Any, name: str) -> str:
             check=True,
         )
         stamp = result.stdout.strip()
-    except OSError, subprocess.SubprocessError:
+    except (OSError, subprocess.SubprocessError):
         stamp = ""
     # Uncommitted pages and builds outside a git checkout use the build date.
     return stamp or datetime.date.today().isoformat()
