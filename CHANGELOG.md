@@ -29,13 +29,16 @@ redaction) are removed. Users who need them should pin `pygarble<0.12`.
   (`conformance/throughput.py`). The gibberish golden corpus is unchanged.
 - Documentation: the screening, standalone screening, secrets, PII and
   profanity pages. See the upgrade guide for the migration note.
+- Python 3.8 and 3.9 are no longer supported: pygarble now requires Python
+  3.10 or newer and is tested on 3.10 to 3.14. Users on Python 3.8 or 3.9
+  pin `pygarble<0.12`.
 
 ### Added
 
 - Optional `neural` strategy (`Strategy.NEURAL`): a small multilingual
   transformer classifier (24 core languages plus romanised South Asian
   languages and pinyin) run with ONNX Runtime, installed with
-  `pip install 'pygarble[neural]'` (Python 3.9 or newer). The default model,
+  `pip install 'pygarble[neural]'`. The default model,
   `minilm` (version 1.0.0, about 108 MB, pinned Hub revision), downloads from
   the Hugging Face Hub on first use and is cached;
   `model` also takes a local bundle directory, and
@@ -56,7 +59,7 @@ redaction) are removed. Users who need them should pin `pygarble<0.12`.
   experimental: a multilingual linear classifier over the pieces of a
   pretrained multilingual subword tokenizer, their adjacent pairs and two
   shape measures. Needs only tokenizers, through the new `multilingual` extra
-  (`pip install 'pygarble[multilingual]'`, Python 3.9 or newer). No default
+  (`pip install 'pygarble[multilingual]'`). No default
   model is bundled: `model` (or `--model`) takes a model directory you
   supply, and the default raises an error saying the model is not bundled.
   The trained candidate (XLM-R vocabulary pruned to 50,000 pieces, fitted on

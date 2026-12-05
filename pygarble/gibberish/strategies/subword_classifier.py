@@ -2,12 +2,12 @@
 Linear classifier over pretrained multilingual subword pieces.
 
 Needs only the ``tokenizers`` package (``pip install
-'pygarble[multilingual]'``, Python 3.9 or newer). The text is tokenized with
-a pretrained multilingual tokenizer shipped in ``pygarble/data/subword/``;
-the features are the distinct piece ids, hashed adjacent-id pairs and two
-binned shape measures (pieces per character, share of one-character
-pieces). The score is the logistic of a bias plus the scaled sum of their
-signed 8-bit weights, divided by the square root of the feature count.
+'pygarble[multilingual]'``). The text is tokenized with a pretrained
+multilingual tokenizer shipped in ``pygarble/data/subword/``; the features
+are the distinct piece ids, hashed adjacent-id pairs and two binned shape
+measures (pieces per character, share of one-character pieces). The score
+is the logistic of a bias plus the scaled sum of their signed 8-bit
+weights, divided by the square root of the feature count.
 """
 
 import bisect
@@ -16,16 +16,15 @@ import json
 import math
 import os
 import struct
-import sys
 import zlib
 from array import array
+from importlib.resources import files
 from typing import Any, Dict, List, Optional, Set
 
 from ..analysis import Evidence
 from ..learned import (
     LoadOnce,
     import_package,
-    install_hint,
     loading,
     require_packages,
     sigmoid,
@@ -50,11 +49,7 @@ _NOT_BUNDLED = (
 
 
 def _bundled(name: str) -> Any:
-    if sys.version_info >= (3, 9):
-        from importlib.resources import files
-
-        return files("pygarble.data").joinpath(BUNDLED_DIR).joinpath(name)
-    raise ImportError(install_hint(EXTRA))  # the extra needs Python 3.9
+    return files("pygarble.data").joinpath(BUNDLED_DIR).joinpath(name)
 
 
 def _bundled_present() -> bool:

@@ -7,7 +7,6 @@ cache for model files.
 
 import math
 import re
-import sys
 import threading
 from contextlib import contextmanager
 from importlib import import_module
@@ -23,14 +22,8 @@ def install_hint(extra: str) -> str:
 
 
 def require_packages(extra: str, modules: Sequence[str]) -> None:
-    """Raise ImportError, naming the extra, when its packages cannot be
-    installed (Python 3.8) or are not installed. Locates the packages
-    without importing them."""
-    if sys.version_info < (3, 9):
-        raise ImportError(
-            f"this strategy requires Python 3.9 or newer and pip install "
-            f"'pygarble[{extra}]'"
-        )
+    """Raise ImportError, naming the extra, when its packages are not
+    installed. Locates the packages without importing them."""
     if any(find_spec(name) is None for name in modules):
         raise ImportError(install_hint(extra))
 

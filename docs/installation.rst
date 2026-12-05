@@ -1,7 +1,8 @@
 Installation
 ============
 
-pygarble requires Python 3.8 or later. The base install has no runtime
+pygarble supports Python 3.10 to 3.14. Users on Python 3.8 or 3.9 pin
+``pygarble<0.12``. The base install has no runtime
 dependencies; its bundled character statistics and dictionary require no
 inference-time downloads.
 
@@ -48,7 +49,7 @@ Optional learned strategies
    python -m pip install 'pygarble[neural]'        # neural
    python -m pip install -e ".[neural]"            # from a source checkout
 
-Both extras need Python 3.9 or newer. ``multilingual`` adds only tokenizers,
+``multilingual`` adds only tokenizers,
 for the ``subword_classifier`` strategy; ``neural`` adds onnxruntime,
 tokenizers, huggingface_hub and numpy for the ``neural`` strategy, and also
 covers ``subword_classifier``. See :doc:`strategy-guide`. The base package,
@@ -71,8 +72,8 @@ Development tools
 -----------------
 
 The ``dev`` extra installs test, formatting, lint, and typing tools. The
-``docs`` extra installs Sphinx and the sphinx-immaterial theme. The theme
-needs Python 3.10 or newer; the documentation is built on Python 3.12.
+``docs`` extra installs Sphinx and the sphinx-immaterial theme. The
+documentation is built on Python 3.14.
 Neither is required to use the package.
 
 .. code-block:: bash

@@ -111,10 +111,10 @@ Publish a new package version
   ``X.Y.Z.devN``, where ``N`` is the run number, and publishes that to
   TestPyPI only.
 
-Both paths run the tests on Python 3.8 and 3.12, lint and the golden checks.
+Both paths run the tests on Python 3.10 and 3.14, lint and the golden checks.
 They build the sdist and wheel once, check them with ``twine check
 --strict``, record GitHub build provenance for them and smoke-test the wheel
-alone on Python 3.8. Every later job publishes those same files. Uploads use
+alone on Python 3.10. Every later job publishes those same files. Uploads use
 PyPI Trusted Publishing through GitHub OIDC, so no API token is stored
 anywhere. The PyPI upload also carries PEP 740 attestations, which
 ``pypa/gh-action-pypi-publish`` produces by default.
@@ -238,7 +238,7 @@ Verify the release
 
 .. code-block:: bash
 
-   python3.12 -m venv /tmp/pg && /tmp/pg/bin/pip install --no-cache-dir pygarble==X.Y.Z
+   python3.14 -m venv /tmp/pg && /tmp/pg/bin/pip install --no-cache-dir pygarble==X.Y.Z
    /tmp/pg/bin/pygarble --version && /tmp/pg/bin/pygarble check -t "qxzjkwpv bnmqwer"
    gh release download vX.Y.Z -D /tmp/pg-dl
    gh attestation verify /tmp/pg-dl/*.whl -R brightertiger/pygarble

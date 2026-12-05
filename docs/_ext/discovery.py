@@ -77,7 +77,7 @@ def page_context(
                 "url": app.config.html_baseurl,
                 "codeRepository": REPOSITORY,
                 "programmingLanguage": "Python",
-                "runtimePlatform": "Python 3.8+",
+                "runtimePlatform": "Python 3.10+",
                 "license": REPOSITORY + "/blob/main/LICENSE",
                 "sameAs": ["https://pypi.org/project/pygarble/"],
             }

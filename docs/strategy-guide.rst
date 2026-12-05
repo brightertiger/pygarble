@@ -408,8 +408,8 @@ It is experimental and not recommended over ``ngram_classifier`` today. Its
 features are the distinct pieces,
 hashed pairs of adjacent pieces, and two binned shape measures (pieces per
 character and the share of one-character pieces). It needs only the
-tokenizers package: ``python -m pip install 'pygarble[multilingual]'``
-(Python 3.9 or newer); without it, constructing the strategy raises
+tokenizers package: ``python -m pip install 'pygarble[multilingual]'``;
+without it, constructing the strategy raises
 ``ImportError`` naming the extra. It is in no profile, and
 ``voting="fisher"`` does not accept it.
 
@@ -475,8 +475,8 @@ command line. ``voting="fisher"`` does not accept it, because it has no
 null-score table.
 
 Install it with ``python -m pip install 'pygarble[neural]'``, which adds
-onnxruntime, tokenizers, huggingface_hub and numpy and needs Python 3.9 or
-newer. ``import pygarble`` and the other strategies load none of them. Without
+onnxruntime, tokenizers, huggingface_hub and numpy. ``import pygarble`` and
+the other strategies load none of them. Without
 the extra, constructing the strategy raises ``ImportError`` naming it.
 
 The default model, ``minilm`` (version 1.0.0, pinned to one Hub revision), is
