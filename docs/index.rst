@@ -103,6 +103,7 @@ library. The preprint is archived on Zenodo under DOI
 
    installation
    quickstart
+   detect-gibberish-python
    cli
    examples
    migration
