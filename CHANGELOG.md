@@ -5,6 +5,21 @@ All notable changes to pygarble are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-14
+
+### Changed
+
+- The `neural` strategy now also fetches `config.json` from the pinned model
+  revision so the Hugging Face Hub can count downloads. The model weights and
+  results are unchanged: `model.onnx` is byte-identical at the new revision.
+
+### Added
+
+- Documentation: a new page, "How to detect gibberish text in Python".
+- A link to the browser demo,
+  <https://huggingface.co/spaces/brightertiger/pygarble-demo>, in the README
+  and the documentation home page.
+
 ## [0.12.0] - 2026-12-05
 
 ### Removed
@@ -469,7 +484,8 @@ strategies as a 0.9.0 change; all of that shipped in 0.8.0.
 ## [0.8.0] - 2026-07-04
 - Previous release; see git history.
 
-[Unreleased]: https://github.com/brightertiger/pygarble/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/brightertiger/pygarble/compare/v0.12.1...HEAD
+[0.12.1]: https://github.com/brightertiger/pygarble/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/brightertiger/pygarble/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/brightertiger/pygarble/compare/v0.8.0...v0.11.0
 [0.8.0]: https://github.com/brightertiger/pygarble/compare/v0.7.0...v0.8.0
