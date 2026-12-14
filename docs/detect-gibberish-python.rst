@@ -37,6 +37,9 @@ resembles.
 
 .. code-block:: python
 
+   from pygarble import EnsembleDetector
+
+   detector = EnsembleDetector()
    for text in ["qzxjkvwpfhtr", "bkqwzxvjmpl rtfgh"]:
        print(repr(text), detector.predict(text), detector.score(text))
 
@@ -50,6 +53,9 @@ Latin-1.
 
 .. code-block:: python
 
+   from pygarble import EnsembleDetector
+
+   detector = EnsembleDetector()
    for text in ["Ã©lÃ¨ve cafÃ© naÃ¯ve", "Hello wÃ¶rld"]:
        print(repr(text), detector.predict(text), detector.score(text))
 
@@ -62,6 +68,9 @@ Ordinary text scores low:
 
 .. code-block:: python
 
+   from pygarble import EnsembleDetector
+
+   detector = EnsembleDetector()
    print(detector.score("Thanks, the delivery arrived on time."))  # 0.0
 
 The default checks are not exhaustive. A random string that mixes digits and
@@ -77,6 +86,9 @@ the range are where the choice matters:
 
 .. code-block:: python
 
+   from pygarble import EnsembleDetector
+
+   detector = EnsembleDetector()
    texts = ["asdf jkl", "Hello wÃ¶rld", "qwerty uiop", "n/a",
             "My name is Xiomara Quispe"]
    for text in texts:
@@ -157,32 +169,33 @@ text.
    send: Summarise this contract clause.
    skipped: jkl;jkl;jkl; qwpoeiru
 
-Filter a pandas column or a list
+Filter a list or a pandas column
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Detectors take Python strings, so pass the column as a list. pandas is not a
-pygarble dependency.
+``predict`` takes a list and returns one boolean per text, so filtering is a
+comprehension.
 
 .. code-block:: python
 
-   import pandas as pd
    from pygarble import EnsembleDetector
 
    detector = EnsembleDetector()
-   df = pd.DataFrame({"answer": [
+   answers = [
        "The checkout page was slow.",
        "asdfgh jkl",
        "qwpoeiru zmxn",
        "Support fixed it quickly.",
-   ]})
-   df["gibberish"] = detector.predict(df["answer"].tolist())
-   print(df[~df["gibberish"]])
+   ]
+   flags = detector.predict(answers)
+   print([text for text, junk in zip(answers, flags) if not junk])
 
 .. code-block:: text
 
-                           answer  gibberish
-   0  The checkout page was slow.      False
-   3    Support fixed it quickly.      False
+   ['The checkout page was slow.', 'Support fixed it quickly.']
+
+With pandas, pass the column as a list and store the result as a new column:
+``df["gibberish"] = detector.predict(df["answer"].tolist())``, then keep the
+clean rows with ``df[~df["gibberish"]]``. pandas is not a pygarble dependency.
 
 How it compares
 ---------------
