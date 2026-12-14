@@ -7,7 +7,7 @@
 [![Tests](https://github.com/brightertiger/pygarble/actions/workflows/test.yml/badge.svg)](https://github.com/brightertiger/pygarble/actions/workflows/test.yml)
 [![License](https://img.shields.io/pypi/l/pygarble.svg)](https://github.com/brightertiger/pygarble/blob/main/LICENSE)
 
-[Documentation](https://brightertiger.github.io/pygarble/) · [Changelog](https://github.com/brightertiger/pygarble/blob/main/CHANGELOG.md) · [Issues](https://github.com/brightertiger/pygarble/issues)
+[Documentation](https://brightertiger.github.io/pygarble/) · [Demo](https://huggingface.co/spaces/brightertiger/pygarble-demo) · [Changelog](https://github.com/brightertiger/pygarble/blob/main/CHANGELOG.md) · [Issues](https://github.com/brightertiger/pygarble/issues)
 
 ## Install and first check
 
@@ -191,9 +191,9 @@ Cite the preprint for the benchmark results and the software entry for the libra
   title        = {pygarble: deterministic detection of garbled text (gibberish)},
   year         = {2026},
   howpublished = {\url{https://github.com/brightertiger/pygarble}},
-  version      = {0.12.0},
-  url          = {https://github.com/brightertiger/pygarble/releases/tag/v0.12.0},
-  note         = {Version 0.12.0}
+  version      = {0.12.1},
+  url          = {https://github.com/brightertiger/pygarble/releases/tag/v0.12.1},
+  note         = {Version 0.12.1}
 }
 ```
 

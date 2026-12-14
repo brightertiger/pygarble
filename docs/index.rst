@@ -20,6 +20,8 @@ locally, with no API calls. The base install has no dependencies.**
 ``predict`` returns ``True`` when the text is flagged as gibberish. ``score`` is
 a number from 0 to 1; it is not a probability.
 
+`Try it in the browser <https://huggingface.co/spaces/brightertiger/pygarble-demo>`_.
+
 Which detector should I use?
 ----------------------------
 
@@ -87,7 +89,7 @@ library. The preprint is archived on Zenodo under DOI
      title        = {pygarble: deterministic detection of garbled text (gibberish)},
      year         = {2026},
      howpublished = {\url{https://github.com/brightertiger/pygarble}},
-     note         = {Version 0.12.0, https://github.com/brightertiger/pygarble/releases/tag/v0.12.0}
+     note         = {Version 0.12.1, https://github.com/brightertiger/pygarble/releases/tag/v0.12.1}
    }
 
 .. The captions below become the navigation tabs of the Material theme.

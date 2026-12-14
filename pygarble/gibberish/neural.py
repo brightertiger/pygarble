@@ -27,6 +27,9 @@ from .learned import (
 
 FORMAT = 1
 FILES = ["model.onnx", "tokenizer.json", "pygarble_neural.json"]
+# Also fetched from the Hub, not read: config.json is the file the Hub counts
+# downloads by.
+HUB_FILES = FILES + ["config.json"]
 META = "pygarble_neural.json"
 EXTRA = "neural"
 EXTRA_MODULES = ("onnxruntime", "tokenizers", "huggingface_hub", "numpy")
@@ -34,7 +37,7 @@ EXTRA_MODULES = ("onnxruntime", "tokenizers", "huggingface_hub", "numpy")
 DEFAULT_MODEL = "minilm"
 # The Hub commit the minilm name is pinned to (model version 1.0.0), so an
 # installed pygarble always runs the same weights.
-MINILM_REVISION: Optional[str] = "c09374446a9385f0b7c6d8f0aa6068c44c6291cb"
+MINILM_REVISION: Optional[str] = "9c7161c1aab359e471ca9bde17fc02201f213aa6"
 
 # Model name -> (Hugging Face Hub repository, pinned revision).
 MODELS: Dict[str, Tuple[str, Optional[str]]] = {
@@ -106,7 +109,7 @@ def resolve(model: PathLike, cache_dir: Optional[PathLike] = None) -> str:
     options: Dict[str, Any] = {
         "revision": revision,
         "cache_dir": cache,
-        "allow_patterns": FILES,
+        "allow_patterns": HUB_FILES,
     }
     try:
         # A complete cached snapshot needs no network.
