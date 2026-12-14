@@ -22,6 +22,8 @@ DESCRIPTIONS = {
     "Understand released versions, source installs and extras.",
     "quickstart": "Check text for gibberish with pygarble: detectors, scores, "
     "explanations and ensembles. Runnable Python examples.",
+    "detect-gibberish-python": "How to detect gibberish in Python: keyboard "
+    "mashing, random strings and mojibake, thresholds, recipes, comparison.",
     "cli": "Run line-based gibberish checks from the command line with "
     "pygarble check, score, analyze and calibrate. Options and exit codes.",
     "strategy-guide": "Choose pygarble gibberish detection profiles and "
