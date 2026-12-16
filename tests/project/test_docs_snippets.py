@@ -34,10 +34,15 @@ def rst_blocks(path):
         if not match:
             continue
         indent = len(match.group(1))
-        # Skip directive options and the blank line before the body.
+        # Skip directive options and the blank line before the body. A
+        # ``:class: continued`` option marks a snippet that builds on the
+        # earlier snippets of the same page.
+        continued = False
         while i < len(lines) and (
             not lines[i].strip() or lines[i].strip().startswith(":")
         ):
+            if lines[i].strip() == ":class: continued":
+                continued = True
             i += 1
         body = []
         while i < len(lines):
@@ -46,7 +51,10 @@ def rst_blocks(path):
                 break
             body.append(line)
             i += 1
-        blocks.append(textwrap.dedent("\n".join(body)).strip() + "\n")
+        code = textwrap.dedent("\n".join(body)).strip() + "\n"
+        if continued and blocks:
+            code = blocks[-1] + code
+        blocks.append(code)
     return blocks
 
 
@@ -59,6 +67,9 @@ def collect():
             cases.append(pytest.param(code, id=f"docs/{path.name}:{index}"))
     return cases
 
+
+# Third-party packages that some tutorials use but pygarble does not require.
+OPTIONAL_MODULES = ("pandas", "pydantic")
 
 CASES = collect()
 
@@ -76,4 +87,7 @@ def test_snippet_runs(code):
         text=True,
         timeout=300,
     )
+    for optional in OPTIONAL_MODULES:
+        if f"No module named '{optional}'" in result.stderr:
+            pytest.skip(f"{optional} is not installed")
     assert result.returncode == 0, result.stderr

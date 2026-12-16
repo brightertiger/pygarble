@@ -24,6 +24,15 @@ DESCRIPTIONS = {
     "explanations and ensembles. Runnable Python examples.",
     "detect-gibberish-python": "How to detect gibberish in Python: keyboard "
     "mashing, random strings and mojibake, thresholds, recipes, comparison.",
+    "remove-gibberish-rows-pandas": "How to remove gibberish rows from a "
+    "pandas DataFrame: flag keyboard mashing and random strings in survey, "
+    "ticket and form columns, review them, then drop.",
+    "validate-user-input-before-llm-gibberish": "How to reject gibberish user "
+    "input before it reaches an LLM: a local validation function and a "
+    "pydantic validator, with no network calls.",
+    "find-mojibake-encoding-errors-python": "How to find mojibake and "
+    "encoding errors in scraped or exported data, see which check fired, "
+    "and repair single wrong decodes.",
     "cli": "Run line-based gibberish checks from the command line with "
     "pygarble check, score, analyze and calibrate. Options and exit codes.",
     "strategy-guide": "Choose pygarble gibberish detection profiles and "
