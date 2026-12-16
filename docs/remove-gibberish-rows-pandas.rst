@@ -49,6 +49,7 @@ Flag the rows
 strings and returns ``False`` for the rest.
 
 .. code-block:: python
+   :class: continued
 
    detector = EnsembleDetector()
 
@@ -87,6 +88,7 @@ Look at what would be dropped before dropping it. A flagged row is a
 heuristic result, not a verdict.
 
 .. code-block:: python
+   :class: continued
 
    junk = df["subject_junk"] | df["comment_junk"]
    print(df.loc[junk, ["subject", "comment"]])
@@ -115,6 +117,7 @@ beside the text if you want to review borderline rows instead of dropping
 them. See :doc:`calibration` to choose a threshold from labelled rows.
 
 .. code-block:: python
+   :class: continued
 
    df["comment_score"] = [
        detector.score(v) if isinstance(v, str) else None for v in df["comment"]

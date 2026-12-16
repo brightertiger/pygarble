@@ -43,6 +43,7 @@ only. It does not judge whether the text is plausible English, so it does not
 penalise names or other languages.
 
 .. code-block:: python
+   :class: continued
 
    from pygarble import EnsembleDetector
 
@@ -71,6 +72,7 @@ See which check fired
 control character.
 
 .. code-block:: python
+   :class: continued
 
    for text in df.loc[df["damaged"], "name"]:
        result = detector.analyze(text)
@@ -95,6 +97,7 @@ decode, undo it by encoding with the wrong codec and decoding as UTF-8. Keep
 the original when that fails, then check that the result is clean.
 
 .. code-block:: python
+   :class: continued
 
    def repair(text: str) -> str:
        for wrong in ("latin-1", "cp1252"):

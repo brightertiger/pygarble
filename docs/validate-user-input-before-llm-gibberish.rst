@@ -67,6 +67,7 @@ Put it in front of the model call
 no request is made.
 
 .. code-block:: python
+   :class: continued
 
    def send_to_llm(prompt: str) -> str:
        return f"(model reply to: {prompt})"
@@ -93,6 +94,7 @@ when it is parsed. In a web framework that uses pydantic models, this turns
 into a validation error for the client.
 
 .. code-block:: python
+   :class: continued
 
    from pydantic import BaseModel, ValidationError, field_validator
 
@@ -126,6 +128,7 @@ languages. Here is what they did with three inputs that are not plain English
 prose:
 
 .. code-block:: python
+   :class: continued
 
    samples = [
        "Bonjour, pouvez-vous résumer ce document ?",
