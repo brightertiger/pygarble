@@ -44,6 +44,8 @@ def reference_score(text):
     meta = json.loads((FIXTURE / "subword_classifier.json").read_text())
     raw = (FIXTURE / "subword_classifier.bin").read_bytes()
     tokenizer = Tokenizer.from_file(str(FIXTURE / "tokenizer.json"))
+    if hasattr(tokenizer, "compile"):  # tokenizers 1.0 encodes here
+        tokenizer = tokenizer.compile()
     p0 = meta["vocab_size"]
     s0 = p0 + 2 ** meta["pair_bits"]
     edges1 = meta["edges_pieces_per_char"]

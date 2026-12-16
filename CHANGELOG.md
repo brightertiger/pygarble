@@ -5,6 +5,14 @@ All notable changes to pygarble are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.12.2] - 2026-12-16
+
+### Fixed
+
+- The `neural` and `subword_classifier` strategies work with `tokenizers` 1.0,
+  which removed `Tokenizer.no_truncation`, `no_padding` and `encode`. Scores
+  are identical under `tokenizers` 0.x and 1.0.
+
 ## [0.12.1] - 2026-12-14
 
 ### Changed
@@ -484,7 +492,8 @@ strategies as a 0.9.0 change; all of that shipped in 0.8.0.
 ## [0.8.0] - 2026-07-04
 - Previous release; see git history.
 
-[Unreleased]: https://github.com/brightertiger/pygarble/compare/v0.12.1...HEAD
+[Unreleased]: https://github.com/brightertiger/pygarble/compare/v0.12.2...HEAD
+[0.12.2]: https://github.com/brightertiger/pygarble/compare/v0.12.1...v0.12.2
 [0.12.1]: https://github.com/brightertiger/pygarble/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/brightertiger/pygarble/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/brightertiger/pygarble/compare/v0.8.0...v0.11.0

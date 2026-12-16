@@ -21,6 +21,7 @@ from typing import Any, Dict, List, Optional, Tuple, Union
 from .learned import (
     import_package,
     loading,
+    plain_tokenizer,
     require_packages,
     without_surrogates,
 )
@@ -202,10 +203,9 @@ class Runtime:
             )
         tokenizer = os.path.join(path, "tokenizer.json")
         with loading(tokenizer):
-            self._tokenizer = tokenizers.Tokenizer.from_file(tokenizer)
-        # The contract forbids baked-in truncation or padding; make sure.
-        self._tokenizer.no_truncation()
-        self._tokenizer.no_padding()
+            self._tokenizer = plain_tokenizer(
+                tokenizers.Tokenizer.from_file(tokenizer)
+            )
 
     def pieces(self, text: str) -> List[int]:
         text = without_surrogates(text[: self.meta["max_chars"]])

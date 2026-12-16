@@ -26,6 +26,7 @@ from ..learned import (
     LoadOnce,
     import_package,
     loading,
+    plain_tokenizer,
     require_packages,
     sigmoid,
     without_surrogates,
@@ -134,12 +135,10 @@ class Model:
         self.single = weights[size:]
         tokenizers = import_package("tokenizers", EXTRA)
         with loading(TOKENIZER):
-            self.tokenizer = tokenizers.Tokenizer.from_str(
-                tokenizer_json.decode("utf-8")
+            # The contract forbids baked-in truncation or padding.
+            self.tokenizer = plain_tokenizer(
+                tokenizers.Tokenizer.from_str(tokenizer_json.decode("utf-8"))
             )
-        # The contract forbids baked-in truncation or padding; make sure.
-        self.tokenizer.no_truncation()
-        self.tokenizer.no_padding()
         if self.tokenizer.get_vocab_size() > self.vocab_size:
             raise ValueError(f"{TOKENIZER} has more pieces than vocab_size")
 
