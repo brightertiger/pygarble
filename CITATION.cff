@@ -12,8 +12,8 @@ authors:
     family-names: Rao
   - given-names: Ricky
     family-names: Singh
-version: 0.12.1
-date-released: '2026-12-14'
+version: 0.12.2
+date-released: '2026-12-16'
 license: MIT
 repository-code: 'https://github.com/brightertiger/pygarble'
 url: 'https://brightertiger.github.io/pygarble/'

@@ -89,7 +89,7 @@ library. The preprint is archived on Zenodo under DOI
      title        = {pygarble: deterministic detection of garbled text (gibberish)},
      year         = {2026},
      howpublished = {\url{https://github.com/brightertiger/pygarble}},
-     note         = {Version 0.12.1, https://github.com/brightertiger/pygarble/releases/tag/v0.12.1}
+     note         = {Version 0.12.2, https://github.com/brightertiger/pygarble/releases/tag/v0.12.2}
    }
 
 .. The captions below become the navigation tabs of the Material theme.

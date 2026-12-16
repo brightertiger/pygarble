@@ -61,6 +61,8 @@ def test_scoring_follows_the_contract(monkeypatch):
     meta = strategy.runtime().meta
     text = " ".join([SENTENCE, MASH] * 12)
     tokenizer = Tokenizer.from_file(os.path.join(FIXTURE, "tokenizer.json"))
+    if hasattr(tokenizer, "compile"):  # tokenizers 1.0 encodes here
+        tokenizer = tokenizer.compile()
     ids = tokenizer.encode(text, add_special_tokens=False).ids
     width = meta["max_length"] - 2
     assert len(ids) > width

@@ -191,9 +191,9 @@ Cite the preprint for the benchmark results and the software entry for the libra
   title        = {pygarble: deterministic detection of garbled text (gibberish)},
   year         = {2026},
   howpublished = {\url{https://github.com/brightertiger/pygarble}},
-  version      = {0.12.1},
-  url          = {https://github.com/brightertiger/pygarble/releases/tag/v0.12.1},
-  note         = {Version 0.12.1}
+  version      = {0.12.2},
+  url          = {https://github.com/brightertiger/pygarble/releases/tag/v0.12.2},
+  note         = {Version 0.12.2}
 }
 ```
 

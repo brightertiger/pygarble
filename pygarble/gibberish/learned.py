@@ -12,7 +12,7 @@ from contextlib import contextmanager
 from importlib import import_module
 from importlib.util import find_spec
 from types import ModuleType
-from typing import Callable, Dict, Generic, Iterator, Sequence, TypeVar
+from typing import Any, Callable, Dict, Generic, Iterator, Sequence, TypeVar
 
 T = TypeVar("T")
 
@@ -51,6 +51,22 @@ def loading(file: str) -> Iterator[None]:
         yield
     except Exception as error:
         raise ValueError(f"{file}: cannot be loaded ({error})") from error
+
+
+def plain_tokenizer(tokenizer: Any) -> Any:
+    """The tokenizer with truncation and padding off, ready to encode.
+
+    tokenizers 0.x edits the Tokenizer in place. tokenizers 1.0 removed
+    no_truncation/no_padding and moved encode to the result of compile().
+    Both give the same ids.
+    """
+    if hasattr(tokenizer, "no_truncation"):
+        tokenizer.no_truncation()
+        tokenizer.no_padding()
+        return tokenizer
+    tokenizer.truncation = None
+    tokenizer.padding = None
+    return tokenizer.compile()
 
 
 _SURROGATES = re.compile("[\ud800-\udfff]")
