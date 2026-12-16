@@ -154,6 +154,12 @@ detector = EnsembleDetector(threshold=report.recommended.threshold)
 score and recommends a threshold. See the
 [calibration guide](https://brightertiger.github.io/pygarble/calibration.html).
 
+## Tutorials
+
+- [Remove gibberish rows from a pandas DataFrame](https://brightertiger.github.io/pygarble/remove-gibberish-rows-pandas.html) ([notebook](https://github.com/brightertiger/pygarble/blob/main/examples/notebooks/remove-gibberish-rows-pandas.ipynb))
+- [Reject gibberish user input before it reaches an LLM](https://brightertiger.github.io/pygarble/validate-user-input-before-llm-gibberish.html) ([notebook](https://github.com/brightertiger/pygarble/blob/main/examples/notebooks/validate-user-input-before-llm-gibberish.ipynb))
+- [Find mojibake and encoding errors in scraped or exported data](https://brightertiger.github.io/pygarble/find-mojibake-encoding-errors-python.html) ([notebook](https://github.com/brightertiger/pygarble/blob/main/examples/notebooks/find-mojibake-encoding-errors-python.ipynb))
+
 ## Limits
 
 - The default checks are for English. They can flag other languages and

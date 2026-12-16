@@ -112,6 +112,14 @@ library. The preprint is archived on Zenodo under DOI
 
 .. toctree::
    :maxdepth: 2
+   :caption: Tutorials
+
+   remove-gibberish-rows-pandas
+   validate-user-input-before-llm-gibberish
+   find-mojibake-encoding-errors-python
+
+.. toctree::
+   :maxdepth: 2
    :caption: Gibberish
 
    strategy-guide
