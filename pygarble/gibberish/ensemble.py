@@ -273,9 +273,8 @@ def _mean(
 ) -> float:
     """Weighted mean, never outside the scores' own range by rounding.
 
-    Keep the built-in sum, which adds plainly before Python 3.12 and with
-    error compensation since: the benchmark code reproduces the 3.12 result
-    bit for bit, so only the clamp may differ.
+    Keep the built-in sum: the golden files pin its results. It adds plainly
+    before Python 3.12 and with error compensation since.
     """
     if weights is None:
         mean = sum(scores) / len(scores)
@@ -378,16 +377,38 @@ class EnsembleDetector(_TextMethods):
                 if key not in vars(instance):
                     setattr(instance, key, value)
 
-    def _aggregate(
-        self, pairs: List[Tuple[Signal, float]]
-    ) -> Tuple[float, float]:
+    def combine(self, scores: Sequence[Optional[float]]) -> Tuple[bool, float]:
+        """Decision and score from one score per member, in member order.
+
+        ``None`` marks a member that abstains. This is the vote ``analyze``
+        takes, for scores computed earlier; with no voters it returns
+        ``(False, 0.0)``.
+        """
+        if len(scores) != len(self.strategies):
+            raise ValueError(
+                "scores must have one entry per strategy "
+                f"(got {len(scores)} for {len(self.strategies)})"
+            )
+        given = [None if score is None else float(score) for score in scores]
+        if not all(score is None or 0.0 <= score <= 1.0 for score in given):
+            raise ValueError("scores must be between 0 and 1, or None")
+        value, score = self._vote(given)
+        return value >= self.threshold, score
+
+    def _vote(self, given: Sequence[Optional[float]]) -> Tuple[float, float]:
         """What predict compares with the threshold, and the score."""
-        if not pairs:
+        voters = [
+            (score, weight, strategy)
+            for score, weight, strategy in zip(
+                given, self.weights, self.strategies
+            )
+            if score is not None and (self.voting != "weighted" or weight > 0)
+        ]
+        if not voters:
             return -math.inf, 0.0
-        scores = [signal.score for signal, _ in pairs]
+        scores = [score for score, _, _ in voters]
         if self.voting == "weighted":
-            # Pairs only hold positive weights here.
-            score = _mean(scores, [weight for _, weight in pairs])
+            score = _mean(scores, [weight for _, weight, _ in voters])
         elif self.voting == "any":
             score = max(scores)
         elif self.voting == "all":
@@ -396,11 +417,9 @@ class EnsembleDetector(_TextMethods):
             p = combined_p_value(
                 [
                     tail_p_value(
-                        signal.score,
-                        self._tails[signal.strategy],
-                        self._tail_grid,
+                        score, self._tails[strategy.value], self._tail_grid
                     )
-                    for signal, _ in pairs
+                    for score, _, strategy in voters
                 ]
             )
             score = fisher_score(p, self.fisher_alpha)
@@ -415,38 +434,33 @@ class EnsembleDetector(_TextMethods):
         """The highest threshold more than half of the scores reach."""
         return sorted(scores, reverse=True)[len(scores) // 2]
 
-    def _signals(
-        self, text: str
-    ) -> Tuple[Tuple[Signal, ...], List[Tuple[Signal, float]]]:
-        """Every member's signal, and the voting ones with their weights."""
+    def _signals(self, text: str) -> Tuple[Signal, ...]:
         features = TextFeatures(text, self.allowlist)
-        signals = tuple(
+        return tuple(
             detector._signal(features) for detector in self._detectors
         )
-        pairs = [
-            (signal, weight)
-            for signal, weight in zip(signals, self.weights)
-            if signal.applicable and (self.voting != "weighted" or weight > 0)
-        ]
-        return signals, pairs
+
+    def _signal_vote(self, signals: Sequence[Signal]) -> Tuple[float, float]:
+        return self._vote([s.score if s.applicable else None for s in signals])
 
     def _decision_score(self, text: str) -> float:
-        return self._aggregate(self._signals(text)[1])[0]
+        return self._signal_vote(self._signals(text))[0]
 
     def _score_single(self, text: str) -> float:
         return self._analyze_single(text).score
 
     def _analyze_single(self, text: str) -> Analysis:
-        signals, pairs = self._signals(text)
-        value, score = self._aggregate(pairs)
+        signals = self._signals(text)
+        value, score = self._signal_vote(signals)
         decision = value >= self.threshold
+        abstained = value == -math.inf
         return Analysis(
             decision,
             score,
             (
                 "garbled"
                 if decision
-                else ("clean" if pairs else "insufficient_evidence")
+                else ("insufficient_evidence" if abstained else "clean")
             ),
             signals,
             self.profile,

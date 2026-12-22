@@ -110,7 +110,7 @@ class TuneTests(unittest.TestCase):
                 "weights": dict(zip(names, map(float, weights))),
                 "threshold": 0.4,
             }
-            got, decided = tune.weighted((scores, flags), weights, 0.4)
+            got, decided = tune.vote((scores, flags), params)
             detector = tune.ensemble(params)
             self.assertEqual(list(got), detector.predict_proba(texts))
             self.assertEqual(list(decided), detector.predict(texts))

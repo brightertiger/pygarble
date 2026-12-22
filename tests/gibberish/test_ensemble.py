@@ -6,7 +6,7 @@ import warnings
 import pytest
 
 from pygarble import EnsembleDetector, GarbleDetector, Strategy
-from pygarble.ensemble import PROFILES
+from pygarble.ensemble import PROFILES, VOTING_MODES
 
 
 def test_unknown_setting_is_a_future_warning_at_the_call_site():
@@ -125,6 +125,22 @@ def test_every_profile_constructs_with_its_default_voting(profile):
         "fisher" if profile == "english_fusion" else "any"
     )
     assert [d.strategy for d in detector._detectors] == list(PROFILES[profile])
+
+
+@pytest.mark.parametrize("voting", VOTING_MODES)
+def test_combine_takes_the_vote_analyze_takes(voting):
+    detector = EnsembleDetector(
+        ["markov_chain", "word_lookup", "affix_detection", "hex_string"],
+        voting=voting,
+        weights=[0.7, 0.2, 0.4, 0.0] if voting == "weighted" else None,
+    )
+    texts = ["qxzjkwpv bnmqwer", "please send the invoice", "x", "", "你好"]
+    for result in detector.analyze(texts):
+        scores = [s.score if s.applicable else None for s in result.signals]
+        assert detector.combine(scores) == (result.garbled, result.score)
+    for bad in ([0.5] * 3, [0.5, 0.5, 0.5, 1.5], [float("nan")] * 4):
+        with pytest.raises(ValueError, match="scores must"):
+            detector.combine(bad)
 
 
 def test_custom_strategy_list_votes_majority():
