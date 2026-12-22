@@ -389,7 +389,10 @@ class EnsembleDetector(_TextMethods):
                 "scores must have one entry per strategy "
                 f"(got {len(scores)} for {len(self.strategies)})"
             )
-        given = [None if score is None else float(score) for score in scores]
+        given = [
+            None if score is None else finite_number("scores", score)
+            for score in scores
+        ]
         if not all(score is None or 0.0 <= score <= 1.0 for score in given):
             raise ValueError("scores must be between 0 and 1, or None")
         value, score = self._vote(given)
