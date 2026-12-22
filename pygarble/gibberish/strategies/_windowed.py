@@ -10,7 +10,7 @@ from ..analysis import Evidence
 from ..measures import bucket, standardised, windows
 from ..preprocessing import TextFeatures
 from ..scoring import sigmoid
-from .base import BaseStrategy
+from .base import BaseStrategy, EvidenceStrategy  # noqa: F401
 
 
 @lru_cache(maxsize=None)
@@ -21,7 +21,7 @@ def reference_text() -> str:
     return " ".join(reversed(REFERENCE_WORDS))
 
 
-class WindowedStrategy(BaseStrategy):
+class WindowedStrategy(EvidenceStrategy):
     """Score a raw statistic against the synthetic English null.
 
     The normalised text (lowercase ASCII words, structured and allowlisted
@@ -48,10 +48,6 @@ class WindowedStrategy(BaseStrategy):
     def _raw(self, window: str) -> float:
         """The statistic on one window; higher is less like English."""
 
-    def applicable(self, text: str) -> bool:
-        self._validate_input(text)
-        return len(" ".join(TextFeatures(text).ascii_words)) >= self.min_length
-
     def _evaluate_features(self, features: TextFeatures) -> Evidence:
         from ...data import STATISTIC_NULL
 
@@ -66,6 +62,3 @@ class WindowedStrategy(BaseStrategy):
         return Evidence(
             sigmoid(self.scale * (z - self.midpoint)), True, self.reason
         )
-
-    def _predict_proba_impl(self, text: str) -> float:
-        return self._evaluate_features(TextFeatures(text)).score

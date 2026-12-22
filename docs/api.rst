@@ -116,6 +116,23 @@ generators, tuples, and nonstring batch members are not accepted by these method
 ``GarbleDetector.applicable(text)`` accepts one string and reports whether its
 strategy supplies evidence; applicability does not mean the input is garbled.
 
+``EnsembleDetector.combine(scores)`` takes one score per member, in the order of
+``strategies``, with ``None`` for a member that abstains, and returns the
+``(garbled, score)`` pair ``analyze`` would report. Use it to try weights,
+thresholds or voting modes on scores you have already computed. A wrong number
+of scores, or one outside 0 to 1, raises ``ValueError``.
+
+.. code-block:: python
+
+   from pygarble.gibberish import EnsembleDetector
+
+   ensemble = EnsembleDetector(
+       ["markov_chain", "word_lookup", "hex_string"],
+       voting="weighted",
+       weights=[0.5, 0.25, 1.0],
+   )
+   assert ensemble.combine([1.0, 0.25, None]) == (True, 0.75)
+
 Profiles and aggregation
 ------------------------
 

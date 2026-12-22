@@ -108,7 +108,7 @@ class NeuralStrategy(BaseStrategy):
         self._runtime = None
 
     def _evaluate_features(self, features: TextFeatures) -> Evidence:
-        text = features.scrubbed if self.scrub_allowlist else features.text
+        text = self._subject(features)
         if not text.strip():
             return Evidence(0.0, False, "insufficient_evidence")
         values = self.runtime().probabilities(text)

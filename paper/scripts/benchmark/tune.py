@@ -119,58 +119,36 @@ def read_scores(manifest: Dict, names: Sequence[str]) -> Dict[str, Matrix]:
     return out
 
 
-# --- weighted voting, as EnsembleDetector computes it -----------------
+# --- the tuned ensemble on cached scores ------------------------------
 
 
-class Sum:
-    """Row-wise float sum in the order and arithmetic of Python's sum().
+def ensemble(params: Dict[str, Any]) -> Any:
+    from pygarble import EnsembleDetector
 
-    Python 3.12 sums floats with Neumaier compensation; adding 0.0 for a
-    dropped member leaves both the sum and the compensation unchanged.
-    """
-
-    def __init__(self, rows: int) -> None:
-        self.total = np.zeros(rows)
-        self.carry = np.zeros(rows)
-
-    def add(self, x: np.ndarray) -> None:
-        t = self.total + x
-        big = np.abs(self.total) >= np.abs(x)
-        self.carry = self.carry + np.where(
-            big, (self.total - t) + x, (x - t) + self.total
-        )
-        self.total = t
-
-    def value(self) -> np.ndarray:
-        fix = (self.carry != 0) & np.isfinite(self.carry)
-        return np.where(fix, self.total + self.carry, self.total)
+    chosen = [n for n, w in params["weights"].items() if w > 0]
+    return EnsembleDetector(
+        strategies=chosen,
+        weights=[params["weights"][n] for n in chosen],
+        voting="weighted",
+        threshold=params["threshold"],
+        threads=1,
+    )
 
 
-def weighted(
-    matrix: Matrix, weights: Sequence[float], threshold: float
+def vote(
+    matrix: Matrix, params: Dict[str, Any]
 ) -> Tuple[np.ndarray, np.ndarray]:
-    """Scores and decisions of EnsembleDetector(voting="weighted").
-
-    Members that are inapplicable or weighted 0 are dropped; the score is
-    the weighted mean of the rest, with weights divided by the largest
-    remaining weight and summed in member order, exactly as
-    `EnsembleDetector._aggregate` does on Python 3.12, so scores agree bit
-    for bit. A row with no remaining member scores 0 and is clean.
-    """
+    """Scores and decisions of the tuned ensemble; the matrix columns are
+    the strategies of params["weights"], in order."""
     scores, applicable = matrix
-    w = np.asarray(weights, dtype=float)
-    active = applicable & (w > 0)
-    scale = np.where(active, w, 0.0).max(axis=1)
-    any_member = scale > 0
-    safe = np.where(any_member, scale, 1.0)
-    total, numerator = Sum(len(scores)), Sum(len(scores))
-    for j in np.flatnonzero(w > 0):
-        member = active[:, j]
-        total.add(np.where(member, w[j] / safe, 0.0))
-        numerator.add(np.where(member, scores[:, j] * w[j] / safe, 0.0))
-    denominator = np.where(any_member, total.value(), 1.0)
-    score = np.where(any_member, numerator.value() / denominator, 0.0)
-    return score, any_member & (score >= threshold)
+    chosen = [j for j, w in enumerate(params["weights"].values()) if w > 0]
+    members = np.where(applicable, scores, None)[:, chosen].tolist()
+    combine = ensemble(params).combine
+    results = [combine(row) for row in members]
+    return (
+        np.array([score for _, score in results]),
+        np.array([decision for decision, _ in results]),
+    )
 
 
 def f1(flags: np.ndarray, labels: np.ndarray) -> float:
@@ -264,16 +242,17 @@ def search(
     optuna.logging.set_verbosity(optuna.logging.WARNING)
 
     def objective(trial: Any) -> float:
-        weights = [
-            trial.suggest_float(name, 0.0, 1.0, step=WEIGHT_STEP)
+        weights = {
+            name: trial.suggest_float(name, 0.0, 1.0, step=WEIGHT_STEP)
             for name in names
-        ]
+        }
         threshold = trial.suggest_float(
             "threshold", *THRESHOLDS, step=THRESHOLD_STEP
         )
-        if not any(weights):
+        if not any(weights.values()):
             return 0.0
-        return f1(weighted(matrix, weights, threshold)[1], labels)
+        params = {"weights": weights, "threshold": threshold}
+        return f1(vote(matrix, params)[1], labels)
 
     study = optuna.create_study(
         direction="maximize", sampler=optuna.samplers.TPESampler(seed=seed)
@@ -302,8 +281,6 @@ def heldout_metrics(
     sample: Dict[str, List[str]],
 ) -> Dict[str, Any]:
     keep = {p: ~m for p, m in masks(manifest, sample).items()}
-    names = list(params["weights"])
-    weights = [params["weights"][n] for n in names]
     held = {
         "A_ids": [i for i, k in zip(manifest["A_ids"], keep["A"]) if k],
         "B_ids": [i for i, k in zip(manifest["B_ids"], keep["B"]) if k],
@@ -314,10 +291,9 @@ def heldout_metrics(
         for name, sets in profiles.items()
     }
     predictions["tuned"] = {
-        part: weighted(
+        part: vote(
             (matrices[part][0][keep[part]], matrices[part][1][keep[part]]),
-            weights,
-            params["threshold"],
+            params,
         )
         for part in metrics.SETS
     }
@@ -338,16 +314,8 @@ def compute(
     primary: Dict[str, Any] = {}
     for params in draws:
         sample = samples[str(params["seed"])]
-        names = list(params["weights"])
         matrix, labels = pooled(manifest, matrices, masks(manifest, sample))
-        tuning_f1 = f1(
-            weighted(
-                matrix,
-                [params["weights"][n] for n in names],
-                params["threshold"],
-            )[1],
-            labels,
-        )
+        tuning_f1 = f1(vote(matrix, params)[1], labels)
         result = heldout_metrics(manifest, matrices, profiles, params, sample)
         if params["seed"] == PRIMARY:
             primary = result
@@ -414,20 +382,7 @@ def recompute() -> Dict[str, Any]:
     return compute(manifest, matrices, profiles, draws, samples)
 
 
-# --- the real ensemble ------------------------------------------------
-
-
-def ensemble(params: Dict[str, Any]) -> Any:
-    from pygarble import EnsembleDetector
-
-    chosen = [n for n, w in params["weights"].items() if w > 0]
-    return EnsembleDetector(
-        strategies=chosen,
-        weights=[params["weights"][n] for n in chosen],
-        voting="weighted",
-        threshold=params["threshold"],
-        threads=1,
-    )
+# --- check against real texts ----------------------------------------
 
 
 def check_ensemble(
@@ -439,17 +394,13 @@ def check_ensemble(
 ) -> int:
     """Re-score held-out rows with EnsembleDetector; decisions must match."""
     detector = ensemble(params)
-    names = list(params["weights"])
-    weights = [params["weights"][n] for n in names]
     checked = 0
     for part, chosen in masks(manifest, sample).items():
         keep = ~chosen
         texts = [row.text for row, k in zip(rows[part], keep) if k]
         real = np.array(detector.predict(texts))
-        cached = weighted(
-            (matrices[part][0][keep], matrices[part][1][keep]),
-            weights,
-            params["threshold"],
+        cached = vote(
+            (matrices[part][0][keep], matrices[part][1][keep]), params
         )[1]
         if not np.array_equal(real, cached):
             bad = int((real != cached).sum())

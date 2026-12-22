@@ -10,7 +10,7 @@ from typing import Any
 from ...data import COMMON_TRIGRAMS
 from ...validation import parameter_value
 from .base import BaseStrategy
-from .pronounceability import has_latin, only_other_scripts
+from .pronounceability import has_latin, only_other_scripts  # noqa: F401
 
 
 class NGramFrequencyStrategy(BaseStrategy):
@@ -42,6 +42,8 @@ class NGramFrequencyStrategy(BaseStrategy):
     True
     """
 
+    needs_latin = True
+
     def __init__(self, **kwargs: Any):
         super().__init__(**kwargs)
         self.common_ratio_threshold: float = parameter_value(
@@ -57,11 +59,6 @@ class NGramFrequencyStrategy(BaseStrategy):
             raise ValueError(
                 "common_ratio_threshold must be between 0.0 and 1.0"
             )
-
-    def applicable(self, text: str) -> bool:
-        """Text written only in other scripts is no evidence either way."""
-        self._validate_input(text)
-        return not only_other_scripts(text)
 
     def _extract_trigrams(self, text: str) -> list:
         """Extract alphabetic trigrams from words the dictionary can't

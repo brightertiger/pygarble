@@ -2,7 +2,7 @@ import re
 from typing import List, Set
 
 from .base import BaseStrategy
-from .pronounceability import has_latin, only_other_scripts
+from .pronounceability import has_latin, only_other_scripts  # noqa: F401
 
 KEYBOARD_ROWS = [
     "qwertyuiop",
@@ -73,6 +73,8 @@ _REPEATED_BIGRAM = re.compile(r"(..)\1{2,}")
 
 
 class KeyboardPatternStrategy(BaseStrategy):
+    needs_latin = True
+
     @staticmethod
     def _trigrams(words: List[str]) -> List[str]:
         # Per word so trigrams never span word boundaries.
@@ -103,11 +105,6 @@ class KeyboardPatternStrategy(BaseStrategy):
         return any(
             len(word) >= 6 and _REPEATED_BIGRAM.search(word) for word in words
         )
-
-    def applicable(self, text: str) -> bool:
-        """Text written only in other scripts is no evidence either way."""
-        self._validate_input(text)
-        return not only_other_scripts(text)
 
     def _predict_proba_impl(self, text: str) -> float:
         words = [w for w in self._novel_words(text) if has_latin(w)]

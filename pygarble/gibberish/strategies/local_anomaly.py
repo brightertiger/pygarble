@@ -6,13 +6,13 @@ from ...validation import finite_number, positive_int
 from ..analysis import Evidence, Span
 from ..preprocessing import TextFeatures, Token
 from ..scoring import word_log_probability
-from .base import BaseStrategy
+from .base import BaseStrategy, EvidenceStrategy  # noqa: F401
 
 # Shorter tokens have too few bigrams to judge.
 _MIN_SCOREABLE = 4
 
 
-class LocalAnomalyStrategy(BaseStrategy):
+class LocalAnomalyStrategy(EvidenceStrategy):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.min_word_length = positive_int(
@@ -29,10 +29,6 @@ class LocalAnomalyStrategy(BaseStrategy):
             raise ValueError("window_words must be at most 32")
         if self.word_log_prob_threshold >= 0:
             raise ValueError("word_log_prob_threshold must be negative")
-
-    def applicable(self, text: str) -> bool:
-        self._validate_input(text)
-        return bool(self._scoreable_tokens(TextFeatures(text)))
 
     def _scoreable_tokens(self, features: TextFeatures) -> List[Token]:
         return [
@@ -90,6 +86,3 @@ class LocalAnomalyStrategy(BaseStrategy):
             "localized_english_anomaly",
             tuple(spans),
         )
-
-    def _predict_proba_impl(self, text: str) -> float:
-        return self._evaluate_features(TextFeatures(text)).score

@@ -8,21 +8,13 @@ Analyzes if character sequences follow English phonotactic rules
 from typing import Any, Set
 
 from ...validation import parameter_value
-from ..preprocessing import TextFeatures
+from ..preprocessing import TextFeatures, has_latin
 from .base import BaseStrategy
-
-
-def has_latin(word: str) -> bool:
-    """Whether a folded word has a letter English letter statistics cover."""
-    return any("a" <= c <= "z" for c in word)
 
 
 def only_other_scripts(text: str) -> bool:
     """Whether the text has words, none of them with a Latin letter."""
-    if text.isascii():
-        return False
-    tokens = TextFeatures(text).tokens
-    return bool(tokens) and not any(has_latin(t.folded) for t in tokens)
+    return TextFeatures(text).only_other_scripts
 
 
 # Valid English consonant clusters at word START
@@ -527,6 +519,8 @@ class PronouncabilityStrategy(BaseStrategy):
     False
     """
 
+    needs_latin = True
+
     def __init__(self, **kwargs: Any):
         super().__init__(**kwargs)
         self.forbidden_cluster_threshold: int = parameter_value(
@@ -547,11 +541,6 @@ class PronouncabilityStrategy(BaseStrategy):
             raise ValueError("min_word_length must be at least 2")
         if not 0.0 <= self.vowel_min_ratio <= 1.0:
             raise ValueError("vowel_min_ratio must be between 0.0 and 1.0")
-
-    def applicable(self, text: str) -> bool:
-        """Text written only in other scripts is no evidence either way."""
-        self._validate_input(text)
-        return not only_other_scripts(text)
 
     @staticmethod
     def _is_vowel(char: str, position: int) -> bool:

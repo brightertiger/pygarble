@@ -40,3 +40,35 @@ class _OutOfRangeStrategy(BaseStrategy):
 def test_legacy_predict_proba_rejects_out_of_range_score():
     with pytest.raises(ValueError, match="between 0.0 and 1.0"):
         _OutOfRangeStrategy().predict_proba("hello")
+
+
+class _TextOnlyStrategy(BaseStrategy):
+    """Third-party style: the text hooks and nothing else."""
+
+    def applicable(self, text: str) -> bool:
+        return "skip" not in text
+
+    def _predict_proba_impl(self, text: str) -> float:
+        return min(1.0, len(self._novel_words(text)) / 4)
+
+
+class _HalvedPronounceability(PronounceabilityStrategy):
+    def _predict_proba_impl(self, text: str) -> float:
+        return super()._predict_proba_impl(text) / 2
+
+
+def test_text_only_subclasses_keep_working():
+    from pygarble.preprocessing import TextFeatures
+
+    text = "fooBar-xkcdqz hello"
+    strategy = _TextOnlyStrategy()
+    assert strategy.predict_proba(text) == 0.0
+    # The hooks see the text with allowlisted words blanked, which leaves
+    # "xkcdqz" as a plain word.
+    allowed = TextFeatures(text, frozenset({"foobar"}))
+    assert strategy.evaluate(allowed).score == 0.25
+    assert not strategy.evaluate(TextFeatures("skip xkcdqz")).applicable
+    mash = "xkcdq qwfpg zxcvb"
+    whole = PronounceabilityStrategy().predict_proba(mash)
+    assert whole > 0
+    assert _HalvedPronounceability().predict_proba(mash) == whole / 2

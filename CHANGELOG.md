@@ -5,6 +5,11 @@ All notable changes to pygarble are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `EnsembleDetector.combine(scores)` votes on one precomputed score per
+  member, in member order; `None` abstains.
+
 ### Changed
 
 - Unexpected CLI errors now exit with code 2. They used to exit with 1, the
@@ -34,6 +39,10 @@ All notable changes to pygarble are documented here. The format follows
 - For contributors: the superseded linear v1/v2 training pipeline is removed,
   and `run_linear_v3.sh` no longer needs its outputs. The training pipelines
   share one rule for keeping benchmark texts out of training.
+- `control_characters`: `applicable()` raises `TypeError` for a value that is
+  not a string. It used to return `True`.
+- For contributors: the benchmark's tuning code calls
+  `EnsembleDetector.combine` instead of its own copy of weighted voting.
 
 ### Fixed
 

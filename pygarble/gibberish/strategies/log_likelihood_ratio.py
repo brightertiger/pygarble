@@ -8,10 +8,10 @@ from ...validation import finite_number, positive_int
 from ..analysis import Evidence
 from ..preprocessing import TextFeatures
 from ..scoring import sigmoid
-from .base import BaseStrategy
+from .base import BaseStrategy, EvidenceStrategy  # noqa: F401
 
 
-class LogLikelihoodRatioStrategy(BaseStrategy):
+class LogLikelihoodRatioStrategy(EvidenceStrategy):
     """English-versus-uniform bigram likelihood ratio (a heuristic score).
 
     With ``skip_known_words=True`` a text whose every scored word (two or
@@ -43,10 +43,6 @@ class LogLikelihoodRatioStrategy(BaseStrategy):
         if self.llr_scale <= 0:
             raise ValueError("llr_scale must be positive")
 
-    def applicable(self, text: str) -> bool:
-        self._validate_input(text)
-        return TextFeatures(text).bigram_stats[1] >= self.min_bigrams
-
     def _average_llr(self, text: str) -> float:
         total, count = TextFeatures(text).bigram_stats
         return (
@@ -67,9 +63,6 @@ class LogLikelihoodRatioStrategy(BaseStrategy):
             True,
             "english_uniform_likelihood_ratio",
         )
-
-    def _predict_proba_impl(self, text: str) -> float:
-        return self._evaluate_features(TextFeatures(text)).score
 
 
 def _all_words_known(features: TextFeatures) -> bool:
