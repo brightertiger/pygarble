@@ -399,7 +399,7 @@ expectations, held-out real sets, speed, sizes, resident memory).
 
 ## Tests
 
-`python -m pytest tests` (torch-free): generators are deterministic for a
+`make test-training` from the repository root (torch-free, run by CI): generators are deterministic for a
 seed and respect the policy; the window and scoring logic of
 `reference.py`; the CER rule of the real sources; the real-positive share
 caps; benchmark exclusion and the `--benchmark-dir` report on the fake

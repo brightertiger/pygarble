@@ -28,8 +28,6 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Dict, List, Sequence, Set, Tuple
 
-# URLs for data sources
-NORVIG_WORD_FREQ_URL = "https://norvig.com/ngrams/count_1w.txt"
 DOWNLOAD_ATTEMPTS = 2
 DOWNLOAD_RETRY_SECONDS = 5.0
 
@@ -103,27 +101,6 @@ def fetch_source(url: str) -> bytes:
         f"network fault downloading {url} after {DOWNLOAD_ATTEMPTS} "
         f"attempts ({error}); the pinned data was not checked"
     )
-
-
-def download_word_frequencies(url: str) -> Dict[str, int]:
-    """Download word frequency data from Norvig's site."""
-    print(f"Downloading word frequencies from {url}...")
-
-    with urllib.request.urlopen(url, timeout=30) as response:
-        content = response.read().decode("utf-8")
-
-    word_freq = {}
-    for line in content.strip().split("\n"):
-        parts = line.strip().split("\t")
-        if len(parts) == 2:
-            word, count = parts
-            word = word.lower().strip()
-            # Only include alphabetic words
-            if word.isalpha() and len(word) >= 2:
-                word_freq[word] = int(count)
-
-    print(f"  Downloaded {len(word_freq)} words")
-    return word_freq
 
 
 def generate_english_words(

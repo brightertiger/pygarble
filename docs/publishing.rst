@@ -111,7 +111,8 @@ Publish a new package version
   ``X.Y.Z.devN``, where ``N`` is the run number, and publishes that to
   TestPyPI only.
 
-Both paths run the tests on Python 3.10 and 3.14, lint and the golden checks.
+Both paths run the tests on Python 3.10 and 3.14, lint, the golden checks and the strategy
+reference check.
 They build the sdist and wheel once, check them with ``twine check
 --strict``, record GitHub build provenance for them and smoke-test the wheel
 alone on Python 3.10. Every later job publishes those same files. Uploads use
@@ -181,8 +182,7 @@ Release checklist
    exist under exactly that heading. Update ``version`` and
    ``date-released`` in ``CITATION.cff`` and the version in the README's
    software citation.
-2. **Check and merge.** Run ``make lint``, ``pytest``, the golden checks and
-   the strict documentation build below. Open a PR, resolve CI failures and
+2. **Check and merge.** Run ``make check``. Open a PR, resolve CI failures and
    merge it.
 3. **Dry run.** Run the workflow from ``main`` and install the result from
    TestPyPI:
@@ -273,8 +273,7 @@ Validation and maintenance
 
 .. code-block:: bash
 
-   python -m sphinx -n -W --keep-going -b html docs /tmp/pygarble-docs
-   python tools/check_discovery.py /tmp/pygarble-docs
+   make check-docs
 
 The discovery check validates sitemap coverage and ``lastmod`` dates, the
 project-path ``robots.txt``, canonical URLs, descriptions,

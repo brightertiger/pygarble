@@ -14,6 +14,12 @@ def test_golden_corpus_reproduces():
     assert golden.render() == golden.OUTPUT.read_text(encoding="utf-8")
 
 
+def test_golden_strategies_reproduce(capsys):
+    golden = pytest.importorskip("conformance.golden")
+    corpus = list(golden.corpora())[1]
+    assert golden.check_corpus(*corpus) == 0, capsys.readouterr().err
+
+
 def test_golden_rows_cover_every_profile_and_edge_input():
     golden = pytest.importorskip("conformance.golden")
     from pygarble.ensemble import PROFILES

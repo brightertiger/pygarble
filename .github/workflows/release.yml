@@ -36,10 +36,10 @@ jobs:
       - run: pip install -e ".[dev]"
       - if: matrix.python-version == '3.14'
         run: make lint
-      - run: pytest -q
+      - run: make test PYTEST_ARGS=-q
       - if: matrix.python-version == '3.14'
-        name: Golden corpus reproduces
-        run: python conformance/golden.py --check
+        name: Strategy docs and golden corpus reproduce
+        run: make check-generated
 
   # Build once; every later job publishes these exact files.
   build:

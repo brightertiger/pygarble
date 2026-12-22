@@ -30,14 +30,19 @@ Run the checks relevant to your change. The CI test matrix covers Python 3.10 to
 
 .. code-block:: bash
 
-   python -m pytest -q
-   black --check pygarble tests tools conformance paper/scripts docs/_ext training
-   isort --check-only pygarble tests tools conformance paper/scripts docs/_ext training
-   flake8 pygarble tests tools conformance paper/scripts docs/_ext training
-   mypy pygarble
-   pre-commit run --all-files
-   python tools/update_strategy_docs.py --check
-   python -m sphinx -n -W --keep-going -b html docs /tmp/pygarble-docs
+   python -m pytest -q   # the package tests
+   make lint             # black, isort, flake8 and mypy
+   make check            # what CI runs, except the wheel build
+
+``make check`` needs the ``dev``, ``docs`` and ``neural`` extras, the packages the
+``training`` job in ``.github/workflows/test.yml`` installs (the training code
+needs tokenizers below 1.0), uv (for the Python 3.10 run) and network access: it
+downloads the pinned word list, or takes a copy from
+``WORDLIST=/path/to/count_1w.txt``. CI also tests the Python versions in between,
+macOS and Windows. CI calls the same targets, and
+``make help`` lists them for running one at a time. Pass ``PYTHON=`` to choose
+the interpreter. ``pre-commit run --all-files`` adds the YAML, TOML, file-size
+and merge-conflict checks.
 
 The strategy reference is generated from ``pygarble/gibberish/registry.py`` and
 ``pygarble/gibberish/options.py``. Update those sources when supported settings
@@ -77,7 +82,7 @@ Neither replaces the committed results; report a new run as a new version.
 .. code-block:: bash
 
    make benchmark-verify PYTHON=/path/to/venv/bin/python
-   python tools/generate_data.py --check
+   make check-data
 
 Data generation downloads a pinned source and verifies its checksum. For offline
 verification, supply ``--source /path/to/count_1w.txt``. Curated exclusions and additions (``exclude_words`` and ``include_words``) live in
@@ -102,6 +107,11 @@ drawn and needs the raw dataset; the golden check does not. CI runs
 intended, and review the diff. Any port must reproduce it exactly; span offsets
 are Unicode code points.
 
+``conformance/golden_strategies.jsonl`` is checked and written by the same
+command. It freezes the scores the profiles do not reach: each strategy alone,
+the remaining voting modes and allowlists. It is a regression check for this
+package, not part of the port contract.
+
 Package validation
 ------------------
 
@@ -109,7 +119,7 @@ Package validation
 
    python -m pip install build twine
    python -m build
-   python -m twine check dist/*
+   python -m twine check --strict dist/*
 
 Also verify the wheel in a fresh environment with ``pip install --no-deps``.
 Building artifacts does not publish them. Publishing is a separate maintainer

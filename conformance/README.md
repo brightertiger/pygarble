@@ -18,6 +18,10 @@ regressions and keep ports comparable, and do not measure accuracy.
 - `golden.py`, `golden.jsonl` and checksum: expected gibberish API outputs
   (garbled, score, status and spans) under every profile, for the golden
   inputs followed by the hand-written edge inputs in `golden.py`.
+- `golden_strategies.jsonl` and checksum: scores the profiles do not reach,
+  as `[configuration, input number, garbled, score]` rows. It is a
+  regression check for this package, not part of the port contract.
+  `golden.py` lists the configurations and what is left out.
 
 ```bash
 python conformance/golden.py --check

@@ -26,6 +26,9 @@ All notable changes to pygarble are documented here. The format follows
   Greek or Arabic text.
 - CLI: `-t` with file inputs, and `--field` with `--format tsv` or
   `--format text`, are now usage errors.
+- For contributors: `make check` runs the checks CI runs, except the wheel
+  build and the other Python versions and platforms. The golden check now
+  also covers each strategy on its own, every voting mode and allowlists.
 
 ### Fixed
 
