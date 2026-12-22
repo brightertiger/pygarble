@@ -8,7 +8,7 @@ predictions hold row ids, hashes, scores and decisions only.
 
 ## Check the committed results
 
-Needs Python 3.12 with numpy and this checkout of pygarble. It does not
+Needs Python 3.12 or newer with numpy and this checkout of pygarble. It does not
 need the raw data or the baselines.
 
 ```

@@ -1,6 +1,6 @@
 PYTHON ?= python
 
-.PHONY: benchmark-verify preprint help install install-dev test lint format clean build docs docs-clean docs-serve
+.PHONY: check check-generated check-data check-docs test-oldest test-neural test-training benchmark-verify preprint help install install-dev test lint format clean build docs docs-clean docs-serve
 
 help:
 	@echo "Available commands:"
@@ -9,6 +9,13 @@ help:
 	@echo "  install      Install the package"
 	@echo "  install-dev  Install development dependencies"
 	@echo "  test         Run tests"
+	@echo "  check        Run the checks CI runs, except the wheel build"
+	@echo "  check-generated  Strategy docs and golden outputs match the code"
+	@echo "  check-data       Generated data tables match their pinned source"
+	@echo "  check-docs       Strict documentation build and discovery checks"
+	@echo "  test-oldest      Run tests on Python 3.10 (needs uv)"
+	@echo "  test-neural      Run the tests that need the neural extra"
+	@echo "  test-training    Run the training/ tests"
 	@echo "  lint         Run linting"
 	@echo "  format       Format code"
 	@echo "  clean        Clean build artifacts"
@@ -23,21 +30,47 @@ install:
 install-dev:
 	pip install -e ".[dev,docs]"
 
-test:
-	pytest
+# CI calls these targets, so each argument list lives here only.
+check: lint check-generated check-data test test-oldest test-neural test-training benchmark-verify check-docs
 
-# training/ arrives with the training pipeline; lint it once present.
-LINT_PATHS = pygarble tests tools conformance paper/scripts docs/_ext $(wildcard training)
+test:
+	$(PYTHON) -m pytest $(PYTEST_ARGS)
+
+test-oldest:
+	uv run -q --no-project --python 3.10 --with pytest python -m pytest -q
+
+# No network: the tests use fixtures.
+test-neural:
+	HF_HUB_OFFLINE=1 $(PYTHON) -m pytest $(PYTEST_ARGS) tests/gibberish/strategies/test_neural.py tests/gibberish/strategies/test_subword_classifier.py
+
+# PYTHONPATH: the training scorers are compared with this checkout's package.
+test-training:
+	cd training && PYTHONPATH="$(CURDIR)" $(PYTHON) -m pytest $(PYTEST_ARGS) tests
+
+check-generated:
+	$(PYTHON) tools/update_strategy_docs.py --check
+	$(PYTHON) conformance/golden.py --check
+
+# Downloads the pinned word list unless WORDLIST names a copy of it.
+check-data:
+	$(PYTHON) tools/generate_data.py --check $(if $(WORDLIST),--source "$(WORDLIST)")
+
+check-docs:
+	rm -rf docs/_build
+	$(PYTHON) -m sphinx -n -W --keep-going -b html docs docs/_build/html
+	$(PYTHON) tools/check_discovery.py docs/_build/html
+
+LINT_PATHS = pygarble tests tools conformance paper/scripts docs/_ext training
 
 lint:
-	black --check $(LINT_PATHS)
-	isort --check-only $(LINT_PATHS)
-	flake8 $(LINT_PATHS)
-	mypy pygarble
+	$(PYTHON) -m black --check $(LINT_PATHS)
+	$(PYTHON) -m isort --check-only $(LINT_PATHS)
+	$(PYTHON) -m flake8 $(LINT_PATHS)
+	$(PYTHON) -m mypy pygarble
 
 format:
-	isort $(LINT_PATHS)
-	black $(LINT_PATHS)
+	$(PYTHON) -m isort $(LINT_PATHS)
+	$(PYTHON) -m black $(LINT_PATHS)
 
 clean:
 	rm -rf build/

@@ -38,7 +38,7 @@ jobs:
 
     - name: Run tests
       run: |
-        pytest tests/ -v --tb=short --cov=pygarble --cov-report=xml
+        make test PYTEST_ARGS="-v --tb=short --cov=pygarble --cov-report=xml"
 
     - name: Run installed console scripts
       if: matrix.python-version == '3.14'
@@ -98,7 +98,7 @@ jobs:
       with:
         python-version: '3.14'
     - name: Install numpy
-      run: python -m pip install numpy==2.5.4
+      run: python -m pip install "$(grep ^numpy== paper/scripts/benchmark/requirements.txt)"
     - name: Recompute the preprint metrics from the saved predictions
       run: make benchmark-verify
 
@@ -115,16 +115,7 @@ jobs:
         cache: pip
         cache-dependency-path: pyproject.toml
     - run: pip install -e ".[dev]"
-    - name: Lint
-      run: |
-        paths="pygarble tests tools conformance paper/scripts docs/_ext"
-        # training/ arrives with the training pipeline; lint it once present.
-        if [ -d training ]; then paths="$paths training"; fi
-        black --check $paths
-        isort --check-only $paths
-        flake8 $paths
-    - run: mypy pygarble
-    - run: python tools/update_strategy_docs.py --check
+    - run: make lint
     - name: Read the pinned word-list source
       id: wordlist
       run: |
@@ -150,9 +141,9 @@ jobs:
         curl -fsSL --retry 3 --retry-all-errors --retry-delay 5 -o "$WORDLIST" "$URL"
         echo "$SHA256  $WORDLIST" | sha256sum --check
     - name: Verify generated data
-      run: python tools/generate_data.py --check --source "$WORDLIST"
-    - name: Golden corpus reproduces
-      run: python conformance/golden.py --check
+      run: make check-data
+    - name: Strategy docs and golden corpus reproduce
+      run: make check-generated
 
   neural:
     runs-on: ubuntu-latest
@@ -166,14 +157,28 @@ jobs:
         cache-dependency-path: pyproject.toml
     - run: pip install -e ".[neural]" pytest
     - name: Learned strategies that need tokenizers, on fixtures (no network)
-      env:
-        HF_HUB_OFFLINE: '1'
-      run: pytest tests/gibberish/strategies/test_neural.py tests/gibberish/strategies/test_subword_classifier.py -v --tb=short
+      run: make test-neural PYTEST_ARGS="-v --tb=short"
+
+  training:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: '3.12'
+        cache: pip
+        cache-dependency-path: training/requirements.txt
+    - name: Install what the tests import, without torch
+      run: |
+        grep -E '^(numpy|scipy|scikit-learn|PyYAML|tokenizers|onnxruntime)==' training/requirements.txt > "$RUNNER_TEMP/requirements.txt"
+        pip install -r "$RUNNER_TEMP/requirements.txt" pytest
+    - run: make test-training PYTEST_ARGS="-v --tb=short"
 
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    needs: [test, test-os, quality, benchmark, neural]
+    needs: [test, test-os, quality, benchmark, neural, training]
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -193,7 +198,7 @@ jobs:
 
     - name: Check package
       run: |
-        twine check dist/*
+        twine check --strict dist/*
     - name: Check installed wheel without runtime dependencies
       run: |
         python -m venv /tmp/pygarble-wheel

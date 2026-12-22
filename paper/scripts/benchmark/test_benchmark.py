@@ -105,7 +105,7 @@ class TuneTests(unittest.TestCase):
         self.assertFalse(flags.all())  # some members are inapplicable
         rng = np.random.default_rng(1)
         for _ in range(5):
-            weights = rng.choice(np.arange(0, 1.05, 0.05).round(2), 32)
+            weights = rng.choice(np.arange(0, 1.05, 0.05).round(2), len(names))
             params = {
                 "weights": dict(zip(names, map(float, weights))),
                 "threshold": 0.4,

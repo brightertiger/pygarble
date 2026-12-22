@@ -1,5 +1,6 @@
 # Baselines for the preprint benchmark. Install into a Python 3.12 venv
 # outside the repository; pygarble itself is installed from the checkout.
+numpy==2.5.4
 gibberish-detector==0.1.1
 lingua-language-detector==2.2.0
 # Figures for the preprint (make preprint).

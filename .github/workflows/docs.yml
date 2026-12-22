@@ -43,13 +43,7 @@ jobs:
       env:
         GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
         GOOGLE_ANALYTICS_KEY: ${{ vars.GOOGLE_ANALYTICS_KEY }}
-      run: |
-        cd docs
-        make clean
-        make html SPHINXOPTS="-n -W --keep-going"
-
-    - name: Validate search discovery files
-      run: python tools/check_discovery.py docs/_build/html
+      run: make check-docs
     
     - name: Check documentation build
       run: |
