@@ -2,14 +2,14 @@
 corpus (corpus.py), fitted out of core.
 
   python -m pygarble_training.linear_v3 CONFIG [--set key=value ...]
-  python -m pygarble_training.linear_v3 CONFIG --compare   # v1, v2, v3
+  python -m pygarble_training.linear_v3 CONFIG --compare
 
 Chunks. The corpus training rows (every shard's train.npy, shuffled) are
 cut into K chunks of about linear.chunk_clean clean rows; chunk k takes the
 k-th slice of every shard, so each chunk is a uniform mix of the corpus.
-Each chunk adds rows of the v1/v2 clean store (DATA/store: informal text,
+Each chunk adds rows of the clean store (DATA/store: informal text,
 short answers, hard negatives, romanised sets; linear.store_share of clean
-rows) and standalone frequent-token rows (standalone.py, v2's tables;
+rows) and standalone frequent-token rows (standalone.py;
 train.standalone.share of clean rows); half of the corpus and store rows
 are augmented (generators.augment). Positives: one per clean row, of the
 same language (a generator context per language from the chunk's own
@@ -38,7 +38,7 @@ then one Platt fit, int8, the agreement gate and the reference check as in
 linear.py. Writes RUN/ngram_classifier.{bin,json}, RUN/fit.json (plan,
 counts, pilot, every fit), RUN/shares.json.
 
---compare: v1 (runs/linear), v2 (runs/linear_v2) and this run on the
+--compare: the table the package ships (pygarble/data) and this run on the
 validation set, the short-token slice (RUN/valid_standalone.jsonl) and the
 corpus checks (CORPUS/eval: per core language, rows of the held-out source
 and in-distribution rows of the training sources) -> RUN/compare.json.
@@ -577,7 +577,7 @@ def valid_features(cfg, rows, path):
 def main_fit(cfg):
     from .dataset import real_mix
     from .evaluate import read_valid
-    from .standalone import valid_rows
+    from .standalone import ensure_tables, valid_rows
 
     L = cfg["linear"]
     out = run_dir(cfg)
@@ -593,10 +593,7 @@ def main_fit(cfg):
     shares, mix = real_mix(
         data_dir(cfg, "positives"), cfg["train"].get("real") or {}, n_pos, 2
     )
-    st = cfg["train"].get("standalone") or {}
-    sa = None
-    if st.get("share"):
-        sa = {"path": resolve(st["tokens"]), "p": st["share"]}
+    sa = ensure_tables(cfg, L.get("workers", 8))
     print(
         "plan:",
         json.dumps(
@@ -792,14 +789,8 @@ def main_fit(cfg):
         "best_f1": {"nbsvm-sgd": best},
     }
     print("int8:", json.dumps({**qrec, "agree": agree}), flush=True)
-    sa_rows = None
     if sa:
-        src = L.get("standalone_valid")
-        if src and os.path.exists(resolve(src)):
-            with open(resolve(src), encoding="utf-8") as f:
-                sa_rows = [json.loads(line) for line in f]
-        else:
-            sa_rows = valid_rows(sa["path"], 1000, cfg["seed"])
+        sa_rows = valid_rows(sa["path"], 1000, cfg["seed"])
         with open(os.path.join(out, "valid_standalone.jsonl"), "w") as f:
             for r in sa_rows:
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
@@ -921,8 +912,7 @@ def compare(cfg):
     root = resolve(cfg["corpus"]["dir"])
     workers = cfg["linear"].get("heldout_workers", 8)
     models = {
-        "v1": resolve("runs/linear"),
-        "v2": resolve("runs/linear_v2"),
+        "shipped": resolve("../pygarble/data"),
         "v3": run_dir(cfg),
     }
     valid = read_valid(cfg)
@@ -980,13 +970,11 @@ def compare(cfg):
             gaps.append((r["heldout"]["v3"] - r["indist"]["v3"], g))
     out["worst_heldout_gap_v3"] = [g for _d, g in sorted(gaps, reverse=True)]
     out["notes"] = [
-        "v1 and v2 as released were fitted without a benchmark redraw "
-        "filter (linear.py has one since); v3 drew no row equal to a "
-        "benchmark text",
-        "validation: the original 20,000 rows for all three; v3 left the "
-        "rows equal to a benchmark text out of its selection and Platt fit",
+        "shipped: the table in pygarble/data; v3: this run",
+        "validation: every row, also those equal to a benchmark text, "
+        "which the fit left out of its selection and Platt fit",
         "held-out genre: Leipzig news per core language (th: Wikipedia), "
-        "never in v3's training; v1 and v2 never saw the corpus at all",
+        "never in training",
     ]
     with open(run_dir(cfg, "compare.json"), "w") as f:
         json.dump(out, f, indent=1, ensure_ascii=False)

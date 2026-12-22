@@ -722,9 +722,6 @@ REAL_SOURCES = {
     ]
 }
 
-# Texts of these must enter the caller's exclusion filter for training.
-HOLDOUT_EXCLUDE = ("pan_wvc10", "pdfbench", "ftfy_wild")
-
 
 def real_rows(sid, raw_dir, vocab=None, seed=0, max_rows=None):
     """Yield dicts {"text", "label" (0 clean / 1 gibberish / None
@@ -740,7 +737,6 @@ def real_rows(sid, raw_dir, vocab=None, seed=0, max_rows=None):
 
 __all__ = [
     "REAL_SOURCES",
-    "HOLDOUT_EXCLUDE",
     "RealSource",
     "real_rows",
     "cer",

@@ -2,7 +2,7 @@
 
 Store: a directory holding text.bin (UTF-8 rows back to back), offsets.npy
 (int64, rows + 1), role.npy / lang.npy / source.npy (small ints into
-vocab.json) and nonlatin.npy (bool). Memory-mapped, so DataLoader workers
+vocab.json). Memory-mapped, so DataLoader workers
 share it.
 
 Batches: half clean rows (augmented with probability p_augment), half
@@ -38,11 +38,11 @@ class Store:
             if os.path.getsize(os.path.join(path, "text.bin"))
             else None
         )
-        for k in ("role", "lang", "source", "nonlatin"):
+        for k in ("role", "lang", "source"):
             setattr(self, k, np.load(os.path.join(path, f"{k}.npy"), "r"))
         with open(os.path.join(path, "vocab.json"), encoding="utf-8") as f:
             self.vocab = json.load(f)
-        self._nonlatin_idx = self._lang_idx = None
+        self._lang_idx = None
 
     def __len__(self):
         return len(self.offsets) - 1
@@ -73,18 +73,13 @@ class Store:
             }
         return self._lang_idx
 
-    def nonlatin_index(self):
-        if self._nonlatin_idx is None:
-            self._nonlatin_idx = np.flatnonzero(np.asarray(self.nonlatin))
-        return self._nonlatin_idx
-
 
 def write_store(path, rows):
     """rows: iterable of dicts with text, role, lang, source."""
     os.makedirs(path, exist_ok=True)
     vocab = {"role": list(ROLES), "lang": [], "source": []}
     index = {k: {v: i for i, v in enumerate(vocab[k])} for k in vocab}
-    offsets, meta = [0], {"role": [], "lang": [], "source": [], "nonlatin": []}
+    offsets, meta = [0], {"role": [], "lang": [], "source": []}
     with open(os.path.join(path, "text.bin"), "wb") as f:
         for r in rows:
             data = r["text"].encode("utf-8")
@@ -95,22 +90,12 @@ def write_store(path, rows):
                     index[k][r[k]] = len(vocab[k])
                     vocab[k].append(r[k])
                 meta[k].append(index[k][r[k]])
-            meta["nonlatin"].append(not generators.is_latin(r["text"]))
     np.save(os.path.join(path, "offsets.npy"), np.array(offsets, np.int64))
     for k in ("role", "lang", "source"):
         np.save(os.path.join(path, f"{k}.npy"), np.array(meta[k], np.uint16))
-    np.save(os.path.join(path, "nonlatin.npy"), np.array(meta["nonlatin"]))
     with open(os.path.join(path, "vocab.json"), "w", encoding="utf-8") as f:
         json.dump(vocab, f, ensure_ascii=False)
     return len(offsets) - 1
-
-
-def build_context(rng, rows):
-    """generators.build_context, or a compatible shim over list_context
-    while an older generators module is in place."""
-    if hasattr(generators, "build_context"):
-        return generators.build_context(rng, rows)
-    return generators.list_context(rng, [t for t, _ in rows])
 
 
 def store_context(store, rng, n_rows=3000):
@@ -118,7 +103,7 @@ def store_context(store, rng, n_rows=3000):
     half drawn uniformly, half spread evenly over the languages."""
     n = len(store)
     if not n:
-        return build_context(rng, [])
+        return generators.build_context(rng, [])
     by_lang = store.lang_index()
     idx = [rng.randrange(n) for _ in range(n_rows // 2)]
     langs = sorted(by_lang)
@@ -126,7 +111,7 @@ def store_context(store, rng, n_rows=3000):
         pool = by_lang[langs[k % len(langs)]]
         idx.append(int(pool[rng.randrange(len(pool))]))
     rows = [(store.text(i), store.lang_of(i)) for i in idx]
-    return build_context(rng, rows)
+    return generators.build_context(rng, rows)
 
 
 MAX_REDRAWS = 50

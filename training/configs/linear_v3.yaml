@@ -1,18 +1,13 @@
-# Linear v3: the v2 model (linear_v2.yaml: NB-SVM, standalone frequent-token
-# rows) on a much larger clean corpus (corpus.py), fitted out of core
+# Linear v3, the shipped n-gram table: NB-SVM over character n-grams on a
+# large clean corpus (corpus.py), fitted out of core
 # (linear_v3.py: exact streaming counts for the log-count ratio, then
 # SGDClassifier log loss with partial_fit over shuffled chunks).
 #   bash scripts/run_linear_v3.sh configs/linear_v3.yaml
 # Held out for the generalisation check, never trained on: the news genre
 # of every core language (one Leipzig news file each; Thai, which has no
 # Leipzig corpus, holds out Wikipedia instead).
-inherit: linear_v2.yaml
+inherit: minilm12.yaml
 name: linear_v3
-
-train:
-  standalone:
-    share: 0.1
-    tokens: runs/linear_v3/standalone_tokens.json   # copied from linear_v2
 
 corpus:
   dir: data/corpus_v3
@@ -129,10 +124,17 @@ corpus:
 
 linear:
   bits: [20, 22, 24]
-  methods: [nbsvm]
+  ngram_min: 1
+  ngram_max: 5
+  max_chars: 2000
+  nb_alpha: 1.0             # smoothing of the NB-SVM log-count ratio
+  f1_tolerance: 0.003       # ship the smallest width this close to the best
+  clip_percentiles: [100, 99.999, 99.99, 99.9]
+  min_agree: 0.995          # int8 vs float validation decisions
+  check_rows: 2000          # pure-Python scorer vs numpy on the files
   workers: 8
   chunk_clean: 50000        # clean rows per chunk (as many positives)
-  store_share: 0.1          # of clean rows: rows of the v1/v2 store (DATA/store)
+  store_share: 0.1          # of clean rows: rows of the clean store (DATA/store)
   # The fit uses a stratified subsample of the 83M-row corpus (time box on
   # a shared box): 660k rows of every core language but English, 4.75M of
   # English (about 20M; the held-out genre stays held out)
@@ -152,5 +154,4 @@ linear:
     eval_every: 100
   shm_dir: /dev/shm/linear_v3
   chunk_dir: data/corpus_v3/chunks
-  standalone_valid: runs/linear_v2/valid_standalone.jsonl   # v2's slice
   heldout_workers: 8

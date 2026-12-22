@@ -1,6 +1,6 @@
 #!/bin/bash
 # Linear v3: corpus (corpus.py) -> out-of-core fit (linear_v3.py) ->
-# evaluate -> v1/v2/v3 comparison.
+# evaluate -> comparison with the shipped table.
 #
 #   PYTHON=/path/to/python bash scripts/run_linear_v3.sh configs/linear_v3.yaml
 #
@@ -27,7 +27,6 @@ print(c)" "$1" "$2"; }
 NAME=$(cfg "$CFG" name)
 DATA=$(cfg "$CFG" data.dir)
 BENCH=$(cfg "$CFG" benchmark_dir)
-TOKENS=$(cfg "$CFG" train.standalone.tokens)
 RUN=runs/$NAME
 mkdir -p "$RUN"
 rm -f "$RUN/DONE" "$RUN/FAILED"
@@ -47,7 +46,6 @@ trap finish EXIT
 
 echo "== $(date -u +%FT%TZ) config $CFG, python $PY, run $RUN"
 [ -e "$DATA/DONE" ] || { echo "no finished data build in $DATA"; exit 1; }
-[ -e "$TOKENS" ] || cp runs/linear_v2/standalone_tokens.json "$TOKENS"
 mapfile -t FILES < <(find -L "$BENCH" -type f | sort)
 [ ${#FILES[@]} -gt 0 ] || { echo "no benchmark files in $BENCH"; exit 1; }
 echo "== $(date -u +%FT%TZ) corpus"

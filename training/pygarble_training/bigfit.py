@@ -1,7 +1,5 @@
 """Out-of-core fits on the large clean corpus (BIGCORPUS-PLAN): the subword
-classifier (PIECE-CONTRACT.md, subword.py; configs/subword.yaml). A
-character n-gram table (LINEAR-CONTRACT.md, linear.py) fits the same way
-with `bigfit.model: ngram` and `bits`.
+classifier (PIECE-CONTRACT.md, subword.py; configs/subword.yaml).
 
   python -m pygarble_training.bigfit CONFIG [--set key=value ...]
 
@@ -13,7 +11,7 @@ line is kept out of training (the in-distribution test rows) and so is
 every row equal to a validation, held-out-store, real-check or
 short-token-slice text or to a sentence of one (corpus.validation_keys).
 Of the clean rows, train.standalone.share become standalone frequent-token rows
-(standalone.py, the v2 augmentation) and half of the others are augmented
+(standalone.py) and half of the others are augmented
 (generators.augment). Positives: one per clean row, chunk by chunk, so the
 volume matches the clean side per language: a real positive (the real
 store, at the share dataset.real_mix gives under train.real's caps) or a
@@ -34,7 +32,7 @@ on, the better validation F1 is used for every variant.
 Variants: subword (tokenizer, pair_bits, shape) per the contract's
 comparisons, including XLM-R vocabularies pruned to bigfit.prune.sizes
 pieces (single-character pieces, then the most frequent in the clean
-rows; sizes and resident memory recorded); ngram a bits sweep. Every
+rows; sizes and resident memory recorded). Every
 tokenizer is encoded in the same pass, so all are fitted on the same
 rows. Shipped: the smallest design within f1_tolerance of the best
 validation F1 (or bigfit.ship; --reship VARIANT re-ships a saved fit),
@@ -329,7 +327,7 @@ class Rows:
         for c, clean in enumerate(self._clean(job)):
             rng = random.Random(f"{self.cfg['seed']}:bigfit:{job['id']}:{c}")
             own = rng.sample(clean, min(len(clean), 1500))
-            ctx = dataset.build_context(rng, own + self.ctx_rows)
+            ctx = generators.build_context(rng, own + self.ctx_rows)
             texts, langs, bf = [], [], self.bench
             for t, lang in clean:
                 if self.sa is not None and rng.random() < self.sa.p:
@@ -363,50 +361,7 @@ class Rows:
 # --- models: featurisers and designs ---------------------------------------
 
 
-class NgramModel:
-    kind = "ngram"
-
-    def __init__(self, cfg):
-        L = cfg["bigfit"]
-        self.bits = sorted(L["bits"])
-        self.base = self.bits[-1]
-        self.lo, self.hi = L.get("ngram_min", 1), L.get("ngram_max", 5)
-        self.mc = L.get("max_chars", 2000)
-
-    def encode(self, texts):
-        from .linear import encode_fast
-
-        return encode_fast(texts, self.base, self.lo, self.hi, self.mc)
-
-    def cache_parts(self):
-        """What the features depend on, besides the width."""
-        return {"enc": [self.lo, self.hi, self.mc]}
-
-    def reference(self, text):
-        from .linear import buckets
-
-        return buckets(text, self.base, self.lo, self.hi, self.mc)
-
-    def count_specs(self):
-        """name -> (index map, dim) counted in pass 1."""
-        return {
-            f"bits{b}": (self._mask(b), 1 << b, b == self.base)
-            for b in self.bits
-        }
-
-    def _mask(self, b):
-        m = (1 << b) - 1
-        return lambda idx: idx.astype(np.int64) & m
-
-    def design(self, v):
-        """variant -> (index map, dim, counts from the pass-1 counts)."""
-        b = v["bits"]
-        return self._mask(b), 1 << b, (lambda c: c[f"bits{b}"])
-
-
 class SubwordModel:
-    kind = "subword"
-
     def __init__(self, cfg, tok_name, edges):
         from .subword import Featuriser
 
@@ -983,26 +938,6 @@ def calibrate_quantise(B, valid, fmap, dim, w, b):
 def ship_files(cfg, model, v, q, s, b_cal, extra, out):
     """Write the model files of `model` (variant v) to `out`."""
     os.makedirs(out, exist_ok=True)
-    if model.kind == "ngram":
-        from .linear import BIN, META
-
-        data = q.tobytes()
-        with open(os.path.join(out, BIN), "wb") as f:
-            f.write(data)
-        meta = {
-            "format": 1,
-            "bits": v["bits"],
-            "ngram_min": model.lo,
-            "ngram_max": model.hi,
-            "max_chars": model.mc,
-            "scale": s,
-            "bias": b_cal,
-            "sha256": hashlib.sha256(data).hexdigest(),
-            **extra,
-        }
-        with open(os.path.join(out, META), "w", encoding="utf-8") as f:
-            json.dump(meta, f, indent=1)
-        return meta
     from .subword import BIN, META, TOKENIZER
 
     tok_src = resolve(model.tok_cfg["path"])
@@ -1040,12 +975,10 @@ def ship_files(cfg, model, v, q, s, b_cal, extra, out):
     return meta
 
 
-def reference_check(model, out, rows, zq, k=2000):
+def reference_check(out, rows, zq, k=2000):
     """The package-style scorer on the written files against numpy."""
-    if model.kind == "ngram":
-        from .linear import Scorer
-    else:
-        from .subword import Scorer
+    from .subword import Scorer
+
     sc = Scorer(out)
     k = min(k, len(rows))
     ref = np.array([sc.score(r["text"]) for r in rows[:k]])
@@ -1139,7 +1072,7 @@ def prune_key(cfg, jobs, store_drop):
         files=[file_id(p) for p in sorted(files)],
         store_drop=sorted(store_drop),
         test_every=int(B.get("test_every", 1000)),
-        standalone_valid=B.get("standalone_valid"),
+        standalone=(cfg.get("train") or {}).get("standalone"),
     )
 
 
@@ -1263,12 +1196,17 @@ def valid_sets(cfg, bench=None):
     """Validation rows (and the short-token slice) for fit selection and
     calibration, benchmark texts removed (`bench`: BenchmarkFilter)."""
     from .evaluate import read_valid
+    from .standalone import ensure_tables, valid_rows
 
     out = {"valid": read_valid(cfg)}
-    p = cfg["bigfit"].get("standalone_valid")
-    if p:
-        with open(resolve(p), encoding="utf-8") as f:
-            out["standalone"] = [json.loads(x) for x in f]
+    sa = ensure_tables(cfg, int(cfg["bigfit"].get("workers", 4)))
+    if sa:
+        rows = out["standalone"] = valid_rows(sa["path"], 1000, cfg["seed"])
+        with open(
+            run_dir(cfg, "valid_standalone.jsonl"), "w", encoding="utf-8"
+        ) as f:
+            for r in rows:
+                f.write(json.dumps(r, ensure_ascii=False) + "\n")
     if bench is not None:
         out = {k: bench.rows(v, k) for k, v in out.items()}
     return out
@@ -1303,7 +1241,6 @@ def cache_keys(cfg, jobs, models, groups, mix, sa, store_drop, sample_p):
         test_every=int(B.get("test_every", 1000)),
         chunk_rows=int(B.get("chunk_rows", 50_000)),
         ctx_store_rows=int(B.get("ctx_store_rows", 1500)),
-        standalone_valid=B.get("standalone_valid"),
         sample_p=sample_p,
     )
     pass1_keys, fit_keys = {}, {}
@@ -1312,7 +1249,7 @@ def cache_keys(cfg, jobs, models, groups, mix, sa, store_drop, sample_p):
         pass1_keys[g] = cache_key(
             **parts, base=model.base, counts=sorted(model.count_specs())
         )
-        for name, v in groups[g][1].items():
+        for name, v in groups[g].items():
             fit_keys[name] = cache_key(
                 **parts,
                 variant=v,
@@ -1371,13 +1308,9 @@ def reship(cfg, variant):
     results = {}
     for r in rec["fits"]:
         v = B["variants"][r["variant"]]
-        g = "ngram" if B["model"] == "ngram" else v["tokenizer"]
+        g = v["tokenizer"]
         if ("_counts", g) not in results:
-            model = (
-                NgramModel(cfg)
-                if B["model"] == "ngram"
-                else SubwordModel(cfg, g, rec["edges"][g])
-            )
+            model = SubwordModel(cfg, g, rec["edges"][g])
             results[("_counts", g)] = (model, None, encode_sets(model, sets))
         z = np.load(
             os.path.join(out, "fits", f"{r['variant']}_{r['method']}.npz")
@@ -1391,6 +1324,7 @@ def reship(cfg, variant):
 def run(cfg):
     from . import dataset
     from .standalone import ensure_tables
+    from .subword import Featuriser
 
     B = cfg["bigfit"]
     out = run_dir(cfg)
@@ -1442,56 +1376,41 @@ def run(cfg):
     rec["positives"] = shares
     rows_fn = lambda: Rows(cfg, exclude, mix, sa, store_drop)  # noqa: E731
     sample_p = min(1.0, B["sample_rows"] / max(1, 2 * n_clean))
-    if B["model"] == "subword" and B.get("prune"):
+    if B.get("prune"):
         prune_step(cfg, rec, rows_fn, jobs, out, W)
 
-    if B["model"] == "ngram":
-        groups = {"ngram": (lambda: NgramModel(cfg), B["variants"])}
-    else:
-        groups = {}
-        for tname in B["tokenizers"]:
-            vs = {
-                k: v
-                for k, v in B["variants"].items()
-                if v["tokenizer"] == tname
-            }
-            if vs:
-                groups[tname] = (tname, vs)
+    groups = {}
+    for tname in B["tokenizers"]:
+        vs = {
+            k: v for k, v in B["variants"].items() if v["tokenizer"] == tname
+        }
+        if vs:
+            groups[tname] = vs
 
     # shape edges per tokenizer from a sample of chunks
     edges = {}
-    if B["model"] == "subword":
-        from .subword import Featuriser
+    rng = random.Random(f"{cfg['seed']}:edges")
+    rsrc = rows_fn()
+    texts = []
+    for j in rng.sample(jobs, min(len(jobs), 40)):
+        jj = dict(j, b=min(j["b"], j["a"] + 3000))
+        for tx, _y, _l in rsrc.chunks(jj):
+            texts.extend(tx)
+    for tname in groups:
+        f = Featuriser(
+            resolve(B["tokenizers"][tname]["path"]),
+            0,
+            [],
+            [],
+            B.get("max_chars", 2000),
+        )
+        edges[tname] = shape_edges(f.shape_q, texts, int(B.get("n_edges", 15)))
+        print(f"edges {tname}: {edges[tname]}", flush=True)
+    rec["edges"] = edges
 
-        rng = random.Random(f"{cfg['seed']}:edges")
-        rsrc = rows_fn()
-        texts = []
-        for j in rng.sample(jobs, min(len(jobs), 40)):
-            jj = dict(j, b=min(j["b"], j["a"] + 3000))
-            for tx, _y, _l in rsrc.chunks(jj):
-                texts.extend(tx)
-        for tname in groups:
-            f = Featuriser(
-                resolve(B["tokenizers"][tname]["path"]),
-                0,
-                [],
-                [],
-                B.get("max_chars", 2000),
-            )
-            edges[tname] = shape_edges(
-                f.shape_q, texts, int(B.get("n_edges", 15))
-            )
-            print(f"edges {tname}: {edges[tname]}", flush=True)
-        rec["edges"] = edges
-
-    model_fns = {}
-    for g, (mk, _vs) in groups.items():
-        if B["model"] == "ngram":
-            model_fns[g] = mk
-        else:
-            model_fns[g] = (
-                lambda t: (lambda: SubwordModel(cfg, t, edges[t]))
-            )(mk)
+    model_fns = {
+        g: (lambda t=g: SubwordModel(cfg, t, edges[t])) for g in groups
+    }
     models = {g: fn() for g, fn in model_fns.items()}
     texts = next(rows_fn().chunks(jobs[len(jobs) // 2]))[0][:3000]
     rec["encoder_check"] = {}
@@ -1537,13 +1456,11 @@ def run(cfg):
         counts, sample, _stats = res[g]
         G[g] = (model, sample, counts, encode_sets(model, sets))
     del res
-    jobs_fit = [
-        (g, k, v) for g, (_m, vs) in groups.items() for k, v in vs.items()
-    ]
+    jobs_fit = [(g, k, v) for g, vs in groups.items() for k, v in vs.items()]
     _G.update(out=out, fit_keys=fit_keys)
     fits = fit_logreg(G, jobs_fit, B, int(B.get("fit_workers", W)))
     cmp_v = B.get("compare_methods")
-    for g, (_mk, vs) in groups.items():
+    for g, vs in groups.items():
         if cmp_v in vs:
             model, _s, counts, valid = G[g]
             fits.append(
@@ -1638,14 +1555,11 @@ def choose_and_ship(cfg, rec, results, sets, out):
         "metrics": metrics,
     }
     meta = ship_files(cfg, model, v, q, s, b_cal, extra, out)
-    chk = reference_check(model, out, sets["valid"], zq)
+    chk = reference_check(out, sets["valid"], zq)
     meta["metrics"]["reference_check"] = chk
-    from .linear import META as NMETA
-    from .subword import META as SMETA
+    from .subword import META
 
-    with open(
-        os.path.join(out, NMETA if model.kind == "ngram" else SMETA), "w"
-    ) as f:
+    with open(os.path.join(out, META), "w") as f:
         json.dump(meta, f, indent=1)
     rec["shipped"] = {
         "variant": ship,

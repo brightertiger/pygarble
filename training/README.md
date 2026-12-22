@@ -31,7 +31,7 @@ On a single-GPU Ubuntu box with CUDA (an RTX 3090 here), over ssh, no
 credentials needed:
 
 ```
-git clone -b feature/neural-training https://github.com/brightertiger/pygarble.git
+git clone https://github.com/brightertiger/pygarble.git
 bash pygarble/training/scripts/bootstrap.sh
 # copy the benchmark files to pygarble/training/data/benchmark/ (see below)
 cd pygarble/training
@@ -278,43 +278,31 @@ every language of B).
 
 ## The linear n-gram model
 
-`pygarble_training/linear.py` trains the linear character n-gram classifier
-of the package's `ngram_classifier` strategy on the CPU, from the same data
-build and validation set:
+The character n-gram classifier of the package's `ngram_classifier`
+strategy, trained on the CPU. `linear.py` defines the model: `buckets`, the
+pure-Python reference of the scoring definition (NFKC, lower case, digits to
+0, whitespace collapsed, binary crc32 buckets of character 1- to 5-grams,
+rows scaled by 1 / sqrt(|S|)), and the scorer. `linear_v3.py` fits it out of
+core on a large clean corpus as an NB-SVM (features scaled by the log-count
+ratio, folded into the weights after the fit):
 
 ```
-PYTHON=.venv/bin/python bash scripts/run_linear.sh configs/linear.yaml
+PYTHON=.venv/bin/python bash scripts/run_linear_v3.sh configs/linear_v3.yaml
 ```
 
-It materialises `linear.rows` rows with a fixed seed exactly as the batch
-stream draws them (clean rows, half augmented; generated and real
-positives at the shares and caps of `train.real`), hashes them with
-`linear.buckets` (the pure-Python reference of the scoring definition:
-NFKC, lower case, digits to 0, whitespace collapsed, binary crc32 buckets
-of character 1- to 5-grams, rows scaled by 1 / sqrt(|S|)) in
-`linear.workers` processes, and fits plain logistic regression and NB-SVM
-(features scaled by the log-count ratio, folded into the weights after
-the fit) with scikit-learn at 18, 20 and 22 bits. The method with the
-better validation F1 is kept, and the smallest width within 0.3 F1 points
-of its best is shipped. One Platt fit on the validation logits goes into
-`scale` and `bias`; the weights are quantised to int8 (one scale, the clip
-percentile with the best agreement) and the run fails unless 99.5 % of
-validation decisions match the float model. Outputs in `runs/<name>/`:
-`ngram_classifier.bin` (`2**bits` signed bytes), `ngram_classifier.json`
-(the fits, Platt and quantisation in `training` and `metrics`),
-`shares.json`, `report.json` (evaluate.py through `linear.Scorer`, the same
-tables as the transformer), `run.log` and `DONE` or `FAILED`. Features are
-cached under `linear.cache_dir`, in directories named by a hash of the
-settings they depend on (`cache_key`): a changed setting builds new ones.
+It needs the finished data build of the transformer (`data/full/DONE`,
+"Running" above) and the benchmark files, and counts the standalone
+frequent-token tables from the clean store on first use. One Platt fit on
+the validation logits goes into `scale` and `bias`; the weights are
+quantised to int8 (one scale, the clip percentile with the best agreement)
+and the run fails unless 99.5 % of validation decisions match the float
+model. Outputs in `runs/linear_v3/`: `ngram_classifier.bin` (`2**bits`
+signed bytes), `ngram_classifier.json` (the fits, Platt and quantisation in
+`training` and `metrics`), `fit.json`, `shares.json`, `report.json`
+(evaluate.py through `linear.Scorer`, the same tables as the transformer),
+`compare.json`, `run.log` and `DONE` or `FAILED`.
 
-### Linear v3: a large clean corpus, fitted out of core
-
-```
-PYTHON=/workspace/venv-linear/bin/python bash scripts/run_linear_v3.sh configs/linear_v3.yaml
-```
-
-The same model (NB-SVM over the contract's features, Platt, int8) on a
-much larger clean side. `corpus.py` builds the corpus of `corpus` in the
+`corpus.py` builds the corpus of `corpus` in the
 config: Leipzig Corpora Collection sentence files (CC BY, read from the
 2024 Wayback copy of its terms page; not verified against the live page,
 which blocks automated fetches), Wikipedia
@@ -330,7 +318,7 @@ sources. `CORPUS/manifest.json` lists every source with licence, language,
 genre and rows.
 
 `linear_v3.py` cuts the corpus into chunks (a slice of every source each),
-adds rows of the v1/v2 store, the v2 standalone frequent-token rows and
+adds rows of the clean store, standalone frequent-token rows and
 augmentations, and one positive per clean row of the same language
 (generated from a per-language context of the chunk, or real). Every drawn
 row (augmented, standalone, generated, real) equal to a benchmark text is
@@ -367,18 +355,28 @@ only (`linear.fit_bits: [22]`; the 20 and 24 bit fits were not run).
 Redrawn because they equalled a benchmark text: 82,544 generated
 positives, 6,087 augmentations, 5,822 standalone rows; 32 validation rows
 equal to a benchmark text were left out of the Platt fit. Real positives
-are 2.1 percent of positives (every source at the 20x upsample cap). `--compare` scores v1, v2 and v3 on the validation set, the
-short-token slice and the held-out genre per language (`compare.json`).
+are 2.1 percent of positives (every source at the 20x upsample cap).
+`--compare` scores the table shipped in `pygarble/data` and this run on the
+validation set, the short-token slice and the held-out genre per language
+(`compare.json`).
 
 ## The subword model (large clean corpus)
 
 `pygarble_training/bigfit.py` fits the subword classifier of
 PIECE-CONTRACT.md (`subword.py`: the feature function, a batch encoder
 checked against it, the scorer) out of core on the large clean corpus
-(`bigcorpus.py`, `/workspace/bigcorpus` on the box):
+(`bigcorpus.py`, `/workspace/bigcorpus` on the box). The configs expect the
+repository in `/workspace/pygarble`, with its data build finished:
 
 ```
-PYTHON=/workspace/venv-linear/bin/python THREADS=12 \
+PY=.venv/bin/python
+$PY -m pygarble_training.bigcorpus configs/bigcorpus.yaml
+fetch() { mkdir -p "/workspace/subword_tok/$1" && curl -fL \
+  "https://huggingface.co/$2/tokenizer.json" \
+  -o "/workspace/subword_tok/$1/tokenizer.json"; }
+fetch xlmr FacebookAI/xlm-roberta-base/resolve/e73636d4f797dec63c3081bb6ed5c7b0bb3f2089
+fetch mmbert jhu-clsp/mmBERT-small/resolve/abc32620dd4f6ab06f5fbe905dc25f310618e09f
+PYTHON=.venv/bin/python THREADS=12 \
   bash scripts/run_bigfit.sh configs/subword.yaml
 ```
 
@@ -394,7 +392,7 @@ pass) on one variant for comparison. The shipped variant is calibrated
 (Platt), quantised to int8 (99.5 % agreement gate) and written to
 `runs/subword/` with `bigfit.json` (every fit), `report.json`
 (evaluate.py: validation, short-token slice, held-out-source FPR per core
-language next to in-distribution FPR, also for linear v1 and v2,
+language next to in-distribution FPR, also for the shipped n-gram table,
 expectations, held-out real sets, speed, sizes, resident memory).
 
 ## Tests
