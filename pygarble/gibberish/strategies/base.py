@@ -21,6 +21,9 @@ class BaseStrategy(ABC):
     # Strategies whose allowlisted letters can only lower their score read
     # the raw text instead of the allowlist-scrubbed text.
     scrub_allowlist: bool = True
+    # Strategies built on English letter statistics abstain on text written
+    # only in other scripts: it is no evidence either way.
+    needs_latin: bool = False
 
     def __init__(self, **kwargs: Any):
         self.kwargs: Dict[str, Any] = kwargs
@@ -50,6 +53,9 @@ class BaseStrategy(ABC):
         statistics) override this. EnsembleDetector only counts votes from
         applicable strategies.
         """
+        if self.needs_latin:
+            self._validate_input(text)
+            return not TextFeatures(text).only_other_scripts
         return True
 
     @staticmethod
@@ -107,8 +113,13 @@ class BaseStrategy(ABC):
             raise ValueError("strategy score must be between 0.0 and 1.0")
         return result
 
+    def _subject(self, features: TextFeatures) -> str:
+        """The text this strategy judges: allowlisted words blanked out
+        unless the class opts out."""
+        return features.scrubbed if self.scrub_allowlist else features.text
+
     def _evaluate_features(self, features: TextFeatures) -> Evidence:
-        text = features.scrubbed if self.scrub_allowlist else features.text
+        text = self._subject(features)
         if not text.strip():
             return Evidence(0.0, False, "insufficient_evidence")
         if not self.applicable(text):
@@ -118,6 +129,27 @@ class BaseStrategy(ABC):
     @abstractmethod
     def _predict_proba_impl(self, text: str) -> float:
         pass
+
+
+class EvidenceStrategy(BaseStrategy):
+    """Base for strategies that build their own Evidence.
+
+    A subclass implements ``_evaluate_features`` only; the text methods
+    follow from it, so they cannot disagree with the evidence.
+    """
+
+    def applicable(self, text: str) -> bool:
+        # Not evaluate(): max_string_length decides a score, not whether
+        # the strategy has enough text to judge.
+        self._validate_input(text)
+        return self._evaluate_features(TextFeatures(text)).applicable
+
+    @abstractmethod
+    def _evaluate_features(self, features: TextFeatures) -> Evidence:
+        pass
+
+    def _predict_proba_impl(self, text: str) -> float:
+        return self._evaluate_features(TextFeatures(text)).score
 
 
 def __getattr__(name: str) -> Any:

@@ -5,10 +5,10 @@ from ...validation import finite_number, positive_int
 from ..analysis import Evidence, Span
 from ..preprocessing import TextFeatures, Token
 from ..scoring import word_log_probability
-from .base import BaseStrategy
+from .base import BaseStrategy, EvidenceStrategy  # noqa: F401
 
 
-class WordAnomalyStrategy(BaseStrategy):
+class WordAnomalyStrategy(EvidenceStrategy):
     """Per-word anomaly scoring: flag text by its fraction of garbled tokens.
 
     Text-level averaging dilutes a single garbage token inside an otherwise
@@ -49,10 +49,6 @@ class WordAnomalyStrategy(BaseStrategy):
         if self.anomaly_weight <= 0:
             raise ValueError("anomaly_weight must be positive")
 
-    def applicable(self, text: str) -> bool:
-        self._validate_input(text)
-        return bool(self._scoreable_tokens(TextFeatures(text)))
-
     def _scoreable_tokens(self, features: TextFeatures) -> List[Token]:
         return [
             token
@@ -87,9 +83,6 @@ class WordAnomalyStrategy(BaseStrategy):
             Span(token.start, token.end, "anomalous_word") for token in bad
         )
         return Evidence(score, True, "anomalous_word_fraction", spans)
-
-    def _predict_proba_impl(self, text: str) -> float:
-        return self._evaluate_features(TextFeatures(text)).score
 
 
 # Names this module exported in 0.8.0.

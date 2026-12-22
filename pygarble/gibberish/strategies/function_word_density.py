@@ -5,12 +5,12 @@ Natural English text contains ~40-60% function/stop words (the, a, is, etc.).
 Garbled text almost never contains these common short words.
 """
 
-import re
+import re  # noqa: F401
 from typing import Any, List
 
 from ...data import FUNCTION_WORDS
 from ...validation import parameter_value
-from ..preprocessing import title_case_ratio
+from ..preprocessing import ascii_alpha_words, title_case_ratio
 from .base import BaseStrategy
 
 
@@ -65,10 +65,9 @@ class FunctionWordDensityStrategy(BaseStrategy):
         """Lowercase alphabetic words; function words are kept at any
         length so "a" and "I" count. Diacritics are folded first so an
         accented word stays one word."""
-        words = re.findall(r"[a-z]+", self._fold_diacritics(text).lower())
         return [
             w
-            for w in words
+            for w in ascii_alpha_words(text)
             if len(w) >= self.min_word_length or w in self.FUNCTION_WORDS
         ]
 

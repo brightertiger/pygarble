@@ -11,7 +11,7 @@ from typing import Any
 
 from ...validation import finite_number, positive_int
 from .base import BaseStrategy
-from .pronounceability import has_latin, only_other_scripts
+from .pronounceability import has_latin, only_other_scripts  # noqa: F401
 
 
 class LetterFrequencyStrategy(BaseStrategy):
@@ -64,6 +64,8 @@ class LetterFrequencyStrategy(BaseStrategy):
     # Rare letters - if these dominate, text is suspicious
     RARE_LETTERS = frozenset("jxqz")
 
+    needs_latin = True
+
     def __init__(
         self,
         deviation_threshold: float = 2.0,
@@ -87,11 +89,6 @@ class LetterFrequencyStrategy(BaseStrategy):
         if self.deviation_threshold <= 0:
             raise ValueError("deviation_threshold must be positive")
         self.min_length = positive_int("min_length", min_length)
-
-    def applicable(self, text: str) -> bool:
-        """Text written only in other scripts is no evidence either way."""
-        self._validate_input(text)
-        return not only_other_scripts(text)
 
     def _calculate_chi_squared(self, alpha_text: str) -> float:
         """Chi-squared statistic for the letters of the novel words."""

@@ -6,10 +6,11 @@ essentially never occur in English. Uses a curated list of impossible
 combinations for high precision.
 """
 
-import re
+import re  # noqa: F401
 from typing import Any
 
 from ...validation import positive_int, unit_interval
+from ..preprocessing import ascii_alpha_words
 from .base import BaseStrategy
 
 
@@ -245,7 +246,7 @@ class RareTrigramStrategy(BaseStrategy):
         # Tokenize into words: trigrams must not cross word boundaries,
         # otherwise adjacent innocent words form phantom "impossible"
         # trigrams (e.g. "visit www" -> "tww").
-        words = re.findall(r"[a-z]+", self._fold_diacritics(text).lower())
+        words = ascii_alpha_words(text)
 
         alpha_length = sum(len(w) for w in words)
         if alpha_length < self.min_length:

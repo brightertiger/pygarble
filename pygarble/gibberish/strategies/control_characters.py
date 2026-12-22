@@ -6,7 +6,7 @@ from typing import Any, List
 from ...validation import positive_int
 from ..analysis import Evidence, Span
 from ..preprocessing import TextFeatures
-from .base import BaseStrategy
+from .base import BaseStrategy, EvidenceStrategy  # noqa: F401
 
 
 def _is_artifact(char: str) -> bool:
@@ -18,7 +18,7 @@ def _is_artifact(char: str) -> bool:
     )
 
 
-class ControlCharactersStrategy(BaseStrategy):
+class ControlCharactersStrategy(EvidenceStrategy):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.max_combining_run = positive_int(
@@ -63,6 +63,3 @@ class ControlCharactersStrategy(BaseStrategy):
         return Evidence(
             0.9 if spans else 0.0, True, "raw_unicode_artifacts", tuple(spans)
         )
-
-    def _predict_proba_impl(self, text: str) -> float:
-        return self._evaluate_features(TextFeatures(text)).score

@@ -60,6 +60,11 @@ def ascii_alpha_words(text: str) -> List[str]:
     return _ASCII_ALPHA.findall(fold_diacritics(text).lower())
 
 
+def has_latin(word: str) -> bool:
+    """Whether a folded word has a letter English letter statistics cover."""
+    return any("a" <= c <= "z" for c in word)
+
+
 def title_case_ratio(text: str) -> float:
     """Fraction of alphabetic tokens that are Capitalized but not ALL-CAPS.
 
@@ -218,6 +223,15 @@ class TextFeatures:
                 for index in range(token.start, token.end):
                     chars[index] = " "
         return "".join(chars)
+
+    @cached_property
+    def only_other_scripts(self) -> bool:
+        """Whether the text has words, none of them with a Latin letter."""
+        if self.text.isascii():
+            return False
+        return bool(self.tokens) and not any(
+            has_latin(token.folded) for token in self.tokens
+        )
 
     @cached_property
     def ascii_words(self) -> Tuple[str, ...]:

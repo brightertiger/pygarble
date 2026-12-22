@@ -12,10 +12,10 @@ from ...validation import finite_number, parameter_value
 from ..analysis import Evidence
 from ..preprocessing import TextFeatures
 from ..scoring import bigram_stats, sigmoid
-from .base import BaseStrategy
+from .base import BaseStrategy, EvidenceStrategy  # noqa: F401
 
 
-class MarkovChainStrategy(BaseStrategy):
+class MarkovChainStrategy(EvidenceStrategy):
     """
     Detect garbled text using a character-level Markov chain.
 
@@ -66,6 +66,11 @@ class MarkovChainStrategy(BaseStrategy):
                 )
             )
 
+    def applicable(self, text: str) -> bool:
+        # Kept as released: a direct call says True even for text without
+        # words, where the evidence abstains.
+        return True
+
     def _mean(self, features: TextFeatures) -> Optional[float]:
         cleaned = " ".join(token.folded for token in features.novel)
         if len(cleaned) < self.min_length:
@@ -85,9 +90,6 @@ class MarkovChainStrategy(BaseStrategy):
         return Evidence(
             sigmoid((self.threshold_per_char - mean) * 2.0), True, reason
         )
-
-    def _predict_proba_impl(self, text: str) -> float:
-        return self._evaluate_features(TextFeatures(text)).score
 
 
 # Names this module exported in 0.8.0.
