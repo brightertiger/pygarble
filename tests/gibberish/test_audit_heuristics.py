@@ -43,6 +43,9 @@ def test_vowel_ratio_exempts_punctuated_acronyms():
     for text in ("HTML CSS", "HTML, CSS", "(HTTP)"):
         assert score(Strategy.VOWEL_RATIO, text) == 0.0
     assert score(Strategy.VOWEL_RATIO, "(QWRTPZXCV)") >= 0.5
+    # Dropping "NL" and "ISO" must not leave a vowelless "nl" to flag
+    locale = "'nl_nl': 'nl_NL.ISO8859-1',"
+    assert score(Strategy.VOWEL_RATIO, locale) == 0.0
 
 
 @pytest.mark.parametrize("length", [9, 12, 20, 40])

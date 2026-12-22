@@ -265,13 +265,22 @@ def _merged_options(
     }
 
 
-def _mean(scores: Sequence[float], weights: Sequence[float]) -> float:
-    """Weighted mean, never outside the scores' own range by rounding."""
-    # Scaling by the largest weight keeps huge finite weights from
-    # overflowing the sum.
-    scale = max(weights)
-    shares = [weight / scale for weight in weights]
-    mean = math.fsum(s * w for s, w in zip(scores, shares)) / math.fsum(shares)
+def _mean(
+    scores: Sequence[float], weights: Optional[Sequence[float]] = None
+) -> float:
+    """Weighted mean, never outside the scores' own range by rounding.
+
+    The sums are plain left-to-right sums on purpose: the benchmark code
+    reproduces these scores bit for bit, so only the clamp may differ.
+    """
+    if weights is None:
+        mean = sum(scores) / len(scores)
+    else:
+        # Scaling by the largest weight keeps huge finite weights from
+        # overflowing the sum.
+        scale = max(weights)
+        total = sum(weight / scale for weight in weights)
+        mean = sum(s * w / scale for s, w in zip(scores, weights)) / total
     return min(max(mean, min(scores)), max(scores))
 
 
@@ -391,7 +400,7 @@ class EnsembleDetector:
             )
             score = fisher_score(p, self.fisher_alpha)
         else:
-            score = _mean(scores, [1.0] * len(scores))
+            score = _mean(scores)
         if self.voting == "majority":
             return self._majority_score(scores) >= self.threshold, score
         return score >= self.threshold, score

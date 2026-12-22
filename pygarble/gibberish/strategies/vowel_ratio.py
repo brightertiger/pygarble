@@ -61,6 +61,16 @@ class VowelRatioStrategy(BaseStrategy):
         self._validate_input(text)
         return self._letters(self._ascii_text(text)) >= self.min_length
 
+    @staticmethod
+    def _filter_bare_acronyms(text: str) -> str:
+        """Skip only acronyms that stand alone between spaces."""
+        return " ".join(
+            w
+            for w in text.split()
+            if not (1 < len(w) <= MAX_ACRONYM_LENGTH)
+            or not (w.isalpha() and w.isupper())
+        )
+
     def _filter_acronyms(self, text: str) -> str:
         """Skip short all-uppercase words (likely acronyms).
 
@@ -116,7 +126,16 @@ class VowelRatioStrategy(BaseStrategy):
         return max_run
 
     def _predict_proba_impl(self, text: str) -> float:
-        text = self._filter_acronyms(self._ascii_text(text))
+        text = self._ascii_text(text)
+        # Dropping an acronym inside punctuation may only remove evidence
+        # of garble. "nl_NL.ISO8859-1" without "NL" and "ISO" is a
+        # vowelless "nl", so the text with them kept bounds the score.
+        score = self._score(self._filter_acronyms(text))
+        if score > 0.0:
+            score = min(score, self._score(self._filter_bare_acronyms(text)))
+        return score
+
+    def _score(self, text: str) -> float:
         if self._letters(text) < self.min_length:
             return 0.0
         ratio = self._get_vowel_ratio(text)

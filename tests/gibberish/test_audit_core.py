@@ -78,6 +78,13 @@ def test_allowlist_lookup_does_not_scale_with_shared_first_words():
     assert time.perf_counter() - start < 1
 
 
+@pytest.mark.parametrize("mark", ["`", "\u00b4", "\u02bc"])
+def test_allowlist_treats_every_typed_apostrophe_alike(mark):
+    typed = f"asdfgh{mark}s"
+    assert EnsembleDetector(allowlist=["asdfgh's"]).predict(typed) is False
+    assert EnsembleDetector(allowlist=[typed]).predict("asdfgh's") is False
+
+
 GARBLED = [
     "qxzjkwpv bnmqwer",
     "asdfghjkl",

@@ -10,10 +10,9 @@ from typing import Any, List
 
 from ...data import ENGLISH_WORDS
 from ...validation import parameter_value
+from ..preprocessing import APOSTROPHES
 from .base import BaseStrategy
 
-# Characters typed for an apostrophe: curly, backtick, acute, modifier letter.
-_APOSTROPHES = str.maketrans(dict.fromkeys("’`\u00b4\u02bc", "'"))
 # A word with its contraction endings ("we've", "couldn't've"), or an ending
 # whose word is missing because the allowlist blanked it.
 _ENDING = r"'(?:t|s|d|m|ll|re|ve)\b"
@@ -74,7 +73,7 @@ class WordLookupStrategy(BaseStrategy):
 
     def _normalize(self, text: str) -> str:
         # Apostrophes first: folding turns the acute accent into a space.
-        return self._fold_diacritics(text.translate(_APOSTROPHES))
+        return self._fold_diacritics(text.translate(APOSTROPHES))
 
     def _tokenize(self, text: str) -> List[str]:
         """Extract words from text, preserving case.

@@ -36,6 +36,11 @@ _LATIN_TRANSLITERATION = str.maketrans(
 _LATIN_TRANSLITERATION.update(dict.fromkeys(range(0xFE00, 0xFE10), ""))
 
 
+# Characters typed for an apostrophe: curly, backtick, acute, modifier letter.
+# Apply it before fold_diacritics, which turns the acute accent into a space.
+APOSTROPHES = str.maketrans(dict.fromkeys("\u2019`\u00b4\u02bc", "'"))
+
+
 def fold_diacritics(text: str) -> str:
     return "".join(
         c
@@ -87,7 +92,7 @@ def allowlist_entries(words: List[str]) -> FrozenSet[str]:
     """The normalized allowlist TextFeatures matches text against."""
     entries = set()
     for word in words:
-        folded = fold_diacritics(word).lower()
+        folded = fold_diacritics(word.translate(APOSTROPHES)).lower()
         entries.add(folded)
         if folded.isalpha() and not word.isalpha():
             # Folding hid a symbol ("Foo\u2122" gives "footm"). The space keeps
@@ -96,12 +101,12 @@ def allowlist_entries(words: List[str]) -> FrozenSet[str]:
     return frozenset(entries)
 
 
-_APOSTROPHES = str.maketrans("\u2018\u2019", "''")
-
-
 @lru_cache(maxsize=4096)
 def _literal_char(char: str) -> str:
-    return fold_diacritics(char).casefold().translate(_APOSTROPHES)
+    # An opening quote is also typed for an apostrophe. It stays out of the
+    # shared table, where word_lookup would read quoted words as endings.
+    char = "'" if char == "\u2018" else char.translate(APOSTROPHES)
+    return fold_diacritics(char).casefold()
 
 
 def _literal(text: str) -> Tuple[str, List[int]]:

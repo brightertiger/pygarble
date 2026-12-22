@@ -43,7 +43,8 @@ All notable changes to pygarble are documented here. The format follows
   `voting="majority"`. Abstentions count as never flagged, and a plain string
   is rejected as either corpus.
 - `timeout_per_text` now returns on timeout without waiting, cancels queued
-  texts and raises the builtin `TimeoutError` on every Python version. A text
+  texts and raises an error that `except TimeoutError` catches on every Python
+  version (`concurrent.futures.TimeoutError` still catches it too). A text
   already being scored cannot be interrupted.
 - `word_lookup` looks up English contractions and possessives by their base
   word, knows "a" and "i", and abstains when the text has no Latin word.

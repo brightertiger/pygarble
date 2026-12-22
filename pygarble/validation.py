@@ -8,6 +8,19 @@ from typing import Any, Callable, List, Optional, TypeVar, Union
 
 T = TypeVar("T")
 
+if FutureTimeoutError is TimeoutError:  # Python 3.11 and later
+    BatchTimeoutError = TimeoutError
+else:
+
+    class BatchTimeoutError(  # type: ignore[no-redef]
+        FutureTimeoutError, TimeoutError
+    ):
+        """Both timeout classes, which are separate before Python 3.11."""
+
+    BatchTimeoutError.__name__ = BatchTimeoutError.__qualname__ = (
+        "TimeoutError"
+    )
+
 
 class NamesError(TypeError, ValueError):
     """A single string was passed where a list of names belongs.
@@ -119,8 +132,8 @@ def process_input(
                     if future.done() and future.exception() is not None:
                         raise  # the function's own error, not our deadline
                     timed_out = True
-                    # The builtin: a separate class before Python 3.11.
-                    raise TimeoutError(
+                    # Caught as the builtin and as the futures class alike.
+                    raise BatchTimeoutError(
                         f"no result within timeout_per_text={timeout} seconds"
                     ) from None
     finally:
