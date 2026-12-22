@@ -216,11 +216,14 @@ def strategy_configurations():
         weights = [0.7, 0.2] if voting == "weighted" else None
         detector = EnsembleDetector(pair, voting=voting, weights=weights)
         yield f"voting:{voting}", detector, everything
+    # primed_compression depends on the zlib build, which would move every
+    # row of a vote it takes part in.
+    portable = [s for s in pinned if s is not Strategy.PRIMED_COMPRESSION]
     for voting in ("majority", "average", "weighted"):
         weights = None
         if voting == "weighted":
-            weights = [(i % 7 + 1) / 10 for i in range(len(pinned))]
-        detector = EnsembleDetector(pinned, voting=voting, weights=weights)
+            weights = [(i % 7 + 1) / 10 for i in range(len(portable))]
+        detector = EnsembleDetector(portable, voting=voting, weights=weights)
         yield f"voting:{voting}:every", detector, everything
     for strategy in pinned:
         detector = GarbleDetector(strategy, allowlist=ALLOWLIST)
