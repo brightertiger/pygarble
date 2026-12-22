@@ -541,9 +541,11 @@ def build_valid(cfg, out):
         r["tag"] = "none"
         if rng.random() < t["p_augment"]:
             text = r["text"]
-            r["text"], r["tag"] = ex.draw(
-                lambda: dataset.generators.augment(rng, text)
+            got = ex.draw(
+                lambda: dataset.generators.augment(rng, text), "augmented"
             )
+            if got is not None:  # else the row stays unaugmented
+                r["text"], r["tag"] = got
         r["label"] = 0
         out_rows.append(r)
     n_gib = d["valid_rows"] - len(chosen)
@@ -557,7 +559,9 @@ def build_valid(cfg, out):
         out_rows.append(r)
     ctx = dataset.store_context(store, rng)
     for _ in range(n_gib - len(real)):
-        text, gen, lang = ex.draw(lambda: dataset.gibberish(rng, ctx))
+        text, gen, lang = ex.draw(
+            lambda: dataset.gibberish(rng, ctx), "generated", required=True
+        )
         out_rows.append(
             {
                 "text": text,

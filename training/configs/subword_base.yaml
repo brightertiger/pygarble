@@ -3,7 +3,6 @@
 inherit: bigfit.yaml
 
 bigfit:
-  model: subword
   pair_bits_base: 18       # every variant of the time-boxed runs uses 18
   n_edges: 15              # quantile edges of each shape statistic
   compare_methods: null    # the SGD comparison: skipped for time

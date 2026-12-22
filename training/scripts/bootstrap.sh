@@ -2,7 +2,7 @@
 # Set up a rented Ubuntu + CUDA box for training, in the checkout this file
 # is in. Safe to rerun.
 #
-#   git clone -b feature/neural-training https://github.com/brightertiger/pygarble.git
+#   git clone https://github.com/brightertiger/pygarble.git
 #   bash pygarble/training/scripts/bootstrap.sh
 #
 # Reuses /workspace/venv when it exists (a prepared box), else creates

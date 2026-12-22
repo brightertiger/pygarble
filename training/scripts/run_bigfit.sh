@@ -1,7 +1,6 @@
 #!/bin/bash
 # Out-of-core fits on the large clean corpus (bigfit.py) -> evaluate:
-# the subword classifier (configs/subword.yaml) or n-gram v3
-# (configs/linear_v3.yaml).
+# the subword classifier (configs/subword.yaml).
 #
 #   PYTHON=/path/to/python bash scripts/run_bigfit.sh configs/subword.yaml
 #
@@ -10,7 +9,7 @@
 # about THREADS (default 4) processes at a time.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-CFG=${1:?usage: run_linear.sh CONFIG}
+CFG=${1:?usage: run_bigfit.sh CONFIG}
 PY=${PYTHON:-$(command -v python3)}
 THREADS=${THREADS:-4}
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \

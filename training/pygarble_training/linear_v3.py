@@ -2,14 +2,14 @@
 corpus (corpus.py), fitted out of core.
 
   python -m pygarble_training.linear_v3 CONFIG [--set key=value ...]
-  python -m pygarble_training.linear_v3 CONFIG --compare   # v1, v2, v3
+  python -m pygarble_training.linear_v3 CONFIG --compare
 
 Chunks. The corpus training rows (every shard's train.npy, shuffled) are
 cut into K chunks of about linear.chunk_clean clean rows; chunk k takes the
 k-th slice of every shard, so each chunk is a uniform mix of the corpus.
-Each chunk adds rows of the v1/v2 clean store (DATA/store: informal text,
+Each chunk adds rows of the clean store (DATA/store: informal text,
 short answers, hard negatives, romanised sets; linear.store_share of clean
-rows) and standalone frequent-token rows (standalone.py, v2's tables;
+rows) and standalone frequent-token rows (standalone.py;
 train.standalone.share of clean rows); half of the corpus and store rows
 are augmented (generators.augment). Positives: one per clean row, of the
 same language (a generator context per language from the chunk's own
@@ -38,7 +38,7 @@ then one Platt fit, int8, the agreement gate and the reference check as in
 linear.py. Writes RUN/ngram_classifier.{bin,json}, RUN/fit.json (plan,
 counts, pilot, every fit), RUN/shares.json.
 
---compare: v1 (runs/linear), v2 (runs/linear_v2) and this run on the
+--compare: the table the package ships (pygarble/data) and this run on the
 validation set, the short-token slice (RUN/valid_standalone.jsonl) and the
 corpus checks (CORPUS/eval: per core language, rows of the held-out source
 and in-distribution rows of the training sources) -> RUN/compare.json.
@@ -160,20 +160,6 @@ def excluded_keys(cfg):
     return keys
 
 
-def _redraw(draw, excluded, redrawn, kind, tries=20):
-    """draw() until its text's normalised key (build_data.key) is not a
-    benchmark text; every rejected draw is counted under `kind`. None if
-    every try matched."""
-    from .build_data import key
-
-    for _ in range(tries):
-        out = draw()
-        if key(out[0]) not in excluded:
-            return out
-        redrawn[kind] += 1
-    return None
-
-
 def chunk_key(cfg, plan, mix, sa):
     """Key of the chunk files: everything their rows depend on."""
     return cache_key(
@@ -194,7 +180,7 @@ def build_chunk(k):
     """The rows of chunk k: [(text, label, lang, tag)] and the count of
     drawn rows (augmented, standalone, generated, real) redrawn because
     they equal a benchmark text."""
-    from . import generators
+    from . import dataset, generators
 
     cfg, plan = _W["cfg"], _W["plan"]
     K = plan["chunks"]
@@ -212,21 +198,17 @@ def build_chunk(k):
     for t, lang, _tag in clean:
         by_lang[lang].append(t)
     p_aug = cfg["train"]["p_augment"]
-    excl, redrawn = _W["excluded"], collections.Counter()
+    excl = dataset.Exclusion(_W["excluded"])
     rows = []
     for t, lang, tag in clean:
         if rng.random() < p_aug:
-            got = _redraw(
-                lambda: generators.augment(rng, t), excl, redrawn, "augmented"
-            )
+            got = excl.draw(lambda: generators.augment(rng, t), "augmented")
             if got is not None:  # else the row stays unaugmented
                 t, tag = got[0], f"{tag}+{got[1].split('+')[0]}"
         rows.append((t, 0, lang, tag))
     if _W["sa"] is not None:
         for _ in range(plan["standalone_per_chunk"]):
-            got = _redraw(
-                lambda: _W["sa"].draw(rng), excl, redrawn, "standalone"
-            )
+            got = excl.draw(lambda: _W["sa"].draw(rng), "standalone")
             if got is not None:
                 rows.append((got[0], 0, got[2], got[1]))
     # positives: as many as clean rows, language by language
@@ -250,21 +232,19 @@ def build_chunk(k):
         ctx = ctxs.get(lang, mixed)
         for _ in range(counts[lang]):
             if mix is not None and mix.sources and rng.random() < mix.p:
-                got = _redraw(lambda: mix.draw(rng), excl, redrawn, "real")
+                got = excl.draw(lambda: mix.draw(rng), "real")
                 if got is not None:
                     rows.append((got[0], 1, lang, got[1]))
                 continue
-            got = _redraw(
+            got = excl.draw(
                 lambda: generators.gibberish(rng, ctx),
-                excl,
-                redrawn,
                 "generated",
             )
             if got is not None:
                 t, gen, g_lang = got
                 rows.append((t, 1, g_lang if lang not in ctxs else lang, gen))
     rng.shuffle(rows)
-    return rows, redrawn
+    return rows, excl.counts
 
 
 def write_chunk(path, rows, redrawn):
@@ -575,9 +555,9 @@ def valid_features(cfg, rows, path):
 
 
 def main_fit(cfg):
-    from .dataset import real_mix
+    from .dataset import Exclusion, real_mix
     from .evaluate import read_valid
-    from .standalone import valid_rows
+    from .standalone import ensure_tables, valid_rows
 
     L = cfg["linear"]
     out = run_dir(cfg)
@@ -593,10 +573,7 @@ def main_fit(cfg):
     shares, mix = real_mix(
         data_dir(cfg, "positives"), cfg["train"].get("real") or {}, n_pos, 2
     )
-    st = cfg["train"].get("standalone") or {}
-    sa = None
-    if st.get("share"):
-        sa = {"path": resolve(st["tokens"]), "p": st["share"]}
+    sa = ensure_tables(cfg, L.get("workers", 8))
     print(
         "plan:",
         json.dumps(
@@ -656,11 +633,8 @@ def main_fit(cfg):
 
     # validation rows equal to a benchmark text (generated or augmented
     # rows of the shared set) never reach selection or calibration
-    from .build_data import key
-
-    excl = excluded_keys(cfg)
     all_rows = read_valid(cfg)
-    rows = [r for r in all_rows if key(r["text"]) not in excl]
+    rows = Exclusion(excluded_keys(cfg)).rows(all_rows, "valid")
     valid_dropped = len(all_rows) - len(rows)
     print(
         f"validation: {valid_dropped} rows equal a benchmark text, left out"
@@ -792,14 +766,8 @@ def main_fit(cfg):
         "best_f1": {"nbsvm-sgd": best},
     }
     print("int8:", json.dumps({**qrec, "agree": agree}), flush=True)
-    sa_rows = None
     if sa:
-        src = L.get("standalone_valid")
-        if src and os.path.exists(resolve(src)):
-            with open(resolve(src), encoding="utf-8") as f:
-                sa_rows = [json.loads(line) for line in f]
-        else:
-            sa_rows = valid_rows(sa["path"], 1000, cfg["seed"])
+        sa_rows = valid_rows(sa["path"], 1000, cfg["seed"])
         with open(os.path.join(out, "valid_standalone.jsonl"), "w") as f:
             for r in sa_rows:
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
@@ -838,7 +806,7 @@ def main_fit(cfg):
             "nonzero_weights": int(np.count_nonzero(q)),
             "positives_seen": shares,
             "benchmark_redrawn": drawn["benchmark_redrawn"],
-            "benchmark_filter": "linear_v3.build_chunk / _redraw: drawn "
+            "benchmark_filter": "dataset.Exclusion: drawn "
             "rows equal to a benchmark text (build_data.key) are redrawn",
             "validation_rows_left_out": valid_dropped,
             "chunks_fitted": len(order),
@@ -921,8 +889,7 @@ def compare(cfg):
     root = resolve(cfg["corpus"]["dir"])
     workers = cfg["linear"].get("heldout_workers", 8)
     models = {
-        "v1": resolve("runs/linear"),
-        "v2": resolve("runs/linear_v2"),
+        "shipped": resolve("../pygarble/data"),
         "v3": run_dir(cfg),
     }
     valid = read_valid(cfg)
@@ -980,13 +947,11 @@ def compare(cfg):
             gaps.append((r["heldout"]["v3"] - r["indist"]["v3"], g))
     out["worst_heldout_gap_v3"] = [g for _d, g in sorted(gaps, reverse=True)]
     out["notes"] = [
-        "v1 and v2 as released were fitted without a benchmark redraw "
-        "filter (linear.py has one since); v3 drew no row equal to a "
-        "benchmark text",
-        "validation: the original 20,000 rows for all three; v3 left the "
-        "rows equal to a benchmark text out of its selection and Platt fit",
+        "shipped: the table in pygarble/data; v3: this run",
+        "validation: every row, also those equal to a benchmark text, "
+        "which the fit left out of its selection and Platt fit",
         "held-out genre: Leipzig news per core language (th: Wikipedia), "
-        "never in v3's training; v1 and v2 never saw the corpus at all",
+        "never in training",
     ]
     with open(run_dir(cfg, "compare.json"), "w") as f:
         json.dump(out, f, indent=1, ensure_ascii=False)

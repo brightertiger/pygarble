@@ -229,9 +229,9 @@ def rss():
 
 
 def model_kind(cfg):
-    """ "subword", "ngram" (linear v1 to v3) or "transformer"."""
+    """ "subword", "ngram" (linear_v3.py) or "transformer"."""
     if cfg.get("bigfit"):
-        return cfg["bigfit"]["model"]
+        return "subword"
     return "ngram" if cfg.get("linear") else "transformer"
 
 
@@ -340,10 +340,10 @@ def main():
     overall["rows"] = len(rows)
     filtered = None
     if cfg.get("bigfit"):  # the same rows without benchmark texts
-        from .bigfit import BenchmarkFilter
+        from .bigfit import benchmark_filter
 
-        bk = BenchmarkFilter(cfg)
-        ok = [bk.key(r["text"]) not in bk.keys for r in rows]
+        bench = benchmark_filter(cfg)
+        ok = [not bench.hit(r["text"]) for r in rows]
         filtered = f1_report(
             [r["label"] for r, k in zip(rows, ok) if k],
             [int(x >= 0.5) for x, k in zip(scores, ok) if k],
@@ -384,8 +384,6 @@ def main():
     if filtered is not None:
         report["validation_benchmark_filtered"] = filtered
     sa_path = run_dir(cfg, "valid_standalone.jsonl")
-    if cfg.get("bigfit", {}).get("standalone_valid"):
-        sa_path = resolve(cfg["bigfit"]["standalone_valid"])
     if os.path.exists(sa_path):
         with open(sa_path, encoding="utf-8") as f:
             sa = [json.loads(line) for line in f]

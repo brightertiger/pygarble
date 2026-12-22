@@ -29,6 +29,11 @@ All notable changes to pygarble are documented here. The format follows
 - For contributors: `make check` runs the checks CI runs, except the wheel
   build and the other Python versions and platforms. The golden check now
   also covers each strategy on its own, every voting mode and allowlists.
+- Type checkers now see `predict`, `score`, `predict_proba` and `analyze`
+  return one result for a string and a list for a list.
+- For contributors: the superseded linear v1/v2 training pipeline is removed,
+  and `run_linear_v3.sh` no longer needs its outputs. The training pipelines
+  share one rule for keeping benchmark texts out of training.
 
 ### Fixed
 

@@ -32,7 +32,6 @@ DIGITS = string.digits
 # digits on its own is a bare machine token (clean, see README), so random
 # alphanumerics that form one long token always carry one of these.
 SYMBOLS = "!@#$%^&*~;:,?<>[]{}|\\\"'`()"
-VOWELS = "aeiou"
 # English letter frequencies (per mille), for letter soup that looks typed.
 FREQ = (
     "e" * 12
@@ -62,22 +61,6 @@ FREQ = (
     + "q"
     + "z"
 )
-KEYBOARDS = (
-    ("qwertyuiop", "asdfghjkl", "zxcvbnm"),
-    ("azertyuiop", "qsdfghjklm", "wxcvbn"),
-    ("qwertzuiop", "asdfghjkl", "yxcvbnm"),
-    ("йцукенгшщзхъ", "фывапролджэ", "ячсмитьбю"),
-)
-SCRIPTS = {
-    "cyrillic": "абвгдежзийклмнопрстуфхцчшщъыьэюя",
-    "greek": "αβγδεζηθικλμνξοπρστυφχψω",
-    "arabic": "ابتثجحخدذرزسشصضطظعغفقكلمنهوي",
-    "hebrew": "אבגדהוזחטיכלמנסעפצקרשת",
-    "devanagari": "अआइईउऊएऐओऔकखगघचछजझटठडढणतथदधनपफबभमयरलवशषसह",
-    "thai": "กขคฆงจฉชซฌญฎฏฐฑฒณดตถทธนบปผฝพฟภมยรลวศษสหฬอฮ",
-    "hiragana": "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほ",
-    "katakana": "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホ",
-}
 # Laughter, sleep and other repeated letters people type on purpose: junk
 # repetition never uses them.
 MEANINGFUL_RUNS = "aehikmouwxz"
@@ -1841,26 +1824,23 @@ def _freq_table(texts, script):
 class Context:
     """Clean rows for the generators that start from real text.
 
-    `clean(rng)` and `nonlatin(rng)` give (text, lang); `row(rng, lang)` a
+    `clean(rng)` gives (text, lang); `row(rng, lang)` a
     row of one language; `freq(lang)` that language's letter frequencies;
     `markov_of(lang)` its character model; `langs(kind)` the languages that
     have rows, frequencies or a model. `shared` is an optional second
     Context with rows of other languages, for a generator that has no use
-    for this one's (mojibake of a Latin-script language). The old form
-    Context(clean, nonlatin, markov) over functions returning bare texts
-    still works.
+    for this one's (mojibake of a Latin-script language).
     """
 
     def __init__(
         self,
         clean,
-        nonlatin,
         markov=None,
         by_lang=None,
         freqs=None,
         markovs=None,
     ):
-        self._clean, self._nonlatin, self.markov = clean, nonlatin, markov
+        self._clean, self.markov = clean, markov
         self.by_lang = by_lang or {}
         self.freqs = freqs or {}
         self.markovs = markovs or {}
@@ -1874,9 +1854,6 @@ class Context:
 
     def clean(self, rng):
         return self._pair(self._clean(rng)) or ("", "und")
-
-    def nonlatin(self, rng):
-        return self._pair(self._nonlatin(rng))
 
     def row(self, rng, lang):
         texts = self.by_lang.get(lang)
@@ -1905,7 +1882,7 @@ def build_context(rng, rows, markov_rows=400):
         (t, norm_lang(lang) or "und") for t, lang in rows if t and t.strip()
     ]
     if not rows:
-        return Context(lambda r: None, lambda r: None)
+        return Context(lambda r: None)
     by_lang = {}
     for t, lang in rows:
         if lang in NOT_LANGS:
@@ -1934,26 +1911,14 @@ def build_context(rng, rows, markov_rows=400):
             model = markov_model(sample, 2, script)
             if model:
                 markovs[lang] = model
-    nonlatin = [(t, lang) for t, lang in rows if not is_latin(t)]
     latin = [t for t, lang in rows if is_latin(t)]
     legacy = markovs.get("en") or markov_model(
         rng.sample(latin, min(markov_rows, len(latin)))
     )
     return Context(
         lambda r: r.choice(rows),
-        lambda r: r.choice(nonlatin) if nonlatin else None,
         legacy,
         by_lang,
         freqs,
         markovs,
     )
-
-
-def list_context(rng, texts, markov_rows=400):
-    """A Context over clean texts or (text, lang) rows (tests, validation,
-    pools); a bare text gets the language of its script."""
-    rows = [
-        t if isinstance(t, tuple) else (t, SCRIPT_LANG[script_of(t)])
-        for t in texts
-    ]
-    return build_context(rng, rows, markov_rows)

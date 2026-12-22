@@ -2,7 +2,7 @@
 
 Store: a directory holding text.bin (UTF-8 rows back to back), offsets.npy
 (int64, rows + 1), role.npy / lang.npy / source.npy (small ints into
-vocab.json) and nonlatin.npy (bool). Memory-mapped, so DataLoader workers
+vocab.json). Memory-mapped, so DataLoader workers
 share it.
 
 Batches: half clean rows (augmented with probability p_augment), half
@@ -12,10 +12,11 @@ own seeded generator; within a pool both halves are sorted by length and
 paired chunk by chunk, so a batch holds rows of similar length (bucketing)
 and is still half clean, half gibberish.
 
-Generated and augmented rows whose normalised text is a benchmark text
+Drawn rows (generated, augmented, standalone, real) equal to a benchmark text
 (exclude_keys.json of the data build) are drawn again (Exclusion).
 """
 
+import collections
 import json
 import os
 import random
@@ -38,11 +39,11 @@ class Store:
             if os.path.getsize(os.path.join(path, "text.bin"))
             else None
         )
-        for k in ("role", "lang", "source", "nonlatin"):
+        for k in ("role", "lang", "source"):
             setattr(self, k, np.load(os.path.join(path, f"{k}.npy"), "r"))
         with open(os.path.join(path, "vocab.json"), encoding="utf-8") as f:
             self.vocab = json.load(f)
-        self._nonlatin_idx = self._lang_idx = None
+        self._lang_idx = None
 
     def __len__(self):
         return len(self.offsets) - 1
@@ -73,18 +74,13 @@ class Store:
             }
         return self._lang_idx
 
-    def nonlatin_index(self):
-        if self._nonlatin_idx is None:
-            self._nonlatin_idx = np.flatnonzero(np.asarray(self.nonlatin))
-        return self._nonlatin_idx
-
 
 def write_store(path, rows):
     """rows: iterable of dicts with text, role, lang, source."""
     os.makedirs(path, exist_ok=True)
     vocab = {"role": list(ROLES), "lang": [], "source": []}
     index = {k: {v: i for i, v in enumerate(vocab[k])} for k in vocab}
-    offsets, meta = [0], {"role": [], "lang": [], "source": [], "nonlatin": []}
+    offsets, meta = [0], {"role": [], "lang": [], "source": []}
     with open(os.path.join(path, "text.bin"), "wb") as f:
         for r in rows:
             data = r["text"].encode("utf-8")
@@ -95,22 +91,12 @@ def write_store(path, rows):
                     index[k][r[k]] = len(vocab[k])
                     vocab[k].append(r[k])
                 meta[k].append(index[k][r[k]])
-            meta["nonlatin"].append(not generators.is_latin(r["text"]))
     np.save(os.path.join(path, "offsets.npy"), np.array(offsets, np.int64))
     for k in ("role", "lang", "source"):
         np.save(os.path.join(path, f"{k}.npy"), np.array(meta[k], np.uint16))
-    np.save(os.path.join(path, "nonlatin.npy"), np.array(meta["nonlatin"]))
     with open(os.path.join(path, "vocab.json"), "w", encoding="utf-8") as f:
         json.dump(vocab, f, ensure_ascii=False)
     return len(offsets) - 1
-
-
-def build_context(rng, rows):
-    """generators.build_context, or a compatible shim over list_context
-    while an older generators module is in place."""
-    if hasattr(generators, "build_context"):
-        return generators.build_context(rng, rows)
-    return generators.list_context(rng, [t for t, _ in rows])
 
 
 def store_context(store, rng, n_rows=3000):
@@ -118,7 +104,7 @@ def store_context(store, rng, n_rows=3000):
     half drawn uniformly, half spread evenly over the languages."""
     n = len(store)
     if not n:
-        return build_context(rng, [])
+        return generators.build_context(rng, [])
     by_lang = store.lang_index()
     idx = [rng.randrange(n) for _ in range(n_rows // 2)]
     langs = sorted(by_lang)
@@ -126,42 +112,59 @@ def store_context(store, rng, n_rows=3000):
         pool = by_lang[langs[k % len(langs)]]
         idx.append(int(pool[rng.randrange(len(pool))]))
     rows = [(store.text(i), store.lang_of(i)) for i in idx]
-    return build_context(rng, rows)
-
-
-MAX_REDRAWS = 50
+    return generators.build_context(rng, rows)
 
 
 class Exclusion:
-    """The benchmark keys (build_data.key) that no generated or augmented
-    row may have. `draw(make)` calls `make()` until its text is not one of
-    them, at most MAX_REDRAWS times, and counts the redraws."""
+    """The benchmark keys (build_data.key) that no drawn row may have:
+    short mashes such as `sdfghjkl` equal a benchmark text by chance.
+    `counts` records the redraws per kind of row, the rows given up on
+    (`<kind>:dropped`) and those `rows` took out (`<name>:removed`)."""
+
+    TRIES = 20
 
     def __init__(self, keys=()):
         self.keys = frozenset(keys)
-        self.redrawn = 0
+        self.counts = collections.Counter()
 
     @classmethod
     def load(cls, path):
-        if not path or not os.path.exists(path):
-            return cls()
+        """From exclude_keys.json; a missing file is an error, never an
+        empty filter."""
         with open(path, encoding="utf-8") as f:
             return cls(json.load(f))
 
-    def draw(self, make):
-        if not self.keys:
-            return make()
+    @property
+    def redrawn(self):
+        return sum(n for k, n in self.counts.items() if ":" not in k)
+
+    def hit(self, text):
         from .build_data import key  # build_data imports this module
 
-        for _ in range(MAX_REDRAWS):
+        return bool(self.keys) and key(text) in self.keys
+
+    def draw(self, make, kind, required=False):
+        """The first `make()` whose text (its first item) is no benchmark
+        text. After TRIES hits: None, or an error if the caller needs a
+        fixed number of rows (`required`)."""
+        for _ in range(self.TRIES):
             out = make()
-            if key(out[0]) not in self.keys:
+            if not self.hit(out[0]):
                 return out
-            self.redrawn += 1
-        raise RuntimeError(
-            f"{MAX_REDRAWS} draws in a row matched a benchmark text: "
-            f"{out[0]!r}"
-        )
+            self.counts[kind] += 1
+        if required:
+            raise RuntimeError(
+                f"{self.TRIES} draws in a row matched a benchmark text: "
+                f"{out[0]!r}"
+            )
+        self.counts[kind + ":dropped"] += 1
+        return None
+
+    def rows(self, rows, name):
+        """Rows ({"text", ...}) without benchmark texts."""
+        keep = [r for r in rows if not self.hit(r["text"])]
+        self.counts[name + ":removed"] += len(rows) - len(keep)
+        return keep
 
 
 def gibberish(rng, ctx, weights=None):
@@ -204,27 +207,36 @@ def make_rows(
 ):
     """(text, label, tag) rows: clean store rows (some augmented; a share
     standalone.p replaced by standalone frequent-token rows), real
-    positives (RealMix, at its share) and generated gibberish. Generated
-    and augmented rows go through `exclusion` (an Exclusion) if given."""
+    positives (RealMix, at its share) and generated gibberish. Drawn rows
+    go through `exclusion` (an Exclusion) if given; a batch needs the exact
+    counts, so none is dropped."""
     ex = exclusion if exclusion is not None else Exclusion()
     ctx = store_context(store, rng)
     out = []
     for _ in range(n_clean):
         if standalone is not None and rng.random() < standalone.p:
-            text, tag, _lang = ex.draw(lambda: standalone.draw(rng))
+            text, tag, _lang = ex.draw(
+                lambda: standalone.draw(rng), "standalone", required=True
+            )
             out.append((text, 0, tag))
             continue
         text = store.text(rng.randrange(len(store)))
         tag = "none"
         if rng.random() < p_augment:
             source = text
-            text, tag = ex.draw(lambda: generators.augment(rng, source))
+            got = ex.draw(lambda: generators.augment(rng, source), "augmented")
+            if got is not None:  # else the row stays unaugmented
+                text, tag = got
         out.append((text, 0, tag))
     for _ in range(n_gib):
         if real is not None and real.sources and rng.random() < real.p:
-            text, tag = real.draw(rng)
+            text, tag = ex.draw(lambda: real.draw(rng), "real", required=True)
         else:
-            text, tag, _lang = ex.draw(lambda: gibberish(rng, ctx, weights))
+            text, tag, _lang = ex.draw(
+                lambda: gibberish(rng, ctx, weights),
+                "generated",
+                required=True,
+            )
         out.append((text, 1, tag))
     return out
 
@@ -387,7 +399,7 @@ def batch_stream(
                 from .standalone import Standalone
 
                 sa = Standalone(standalone["path"], standalone["p"])
-            ex = Exclusion.load(exclude_path)
+            ex = Exclusion.load(exclude_path) if exclude_path else None
             pool = start_step // n_batches + w
             while True:
                 for b in pool_batches(
@@ -403,10 +415,10 @@ def batch_stream(
                     ex,
                 ):
                     yield {k: torch.from_numpy(v) for k, v in b.items()}
-                if redraws is not None and ex.redrawn:
+                if redraws is not None and ex is not None and ex.redrawn:
                     with redraws.get_lock():
                         redraws.value += ex.redrawn
-                    ex.redrawn = 0
+                    ex.counts.clear()
                 pool += n_workers
 
     return Stream()

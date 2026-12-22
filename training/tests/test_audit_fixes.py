@@ -16,7 +16,7 @@ from pygarble_training import (
     dataset,
 )
 from pygarble_training import generators as g
-from pygarble_training import linear, linear_v3, load_config
+from pygarble_training import linear_v3, load_config, resolve
 from pygarble_training.build_data import key
 
 EN = [
@@ -116,25 +116,7 @@ def _changed(cfg, path, value):
 
 
 def test_cache_keys_follow_the_settings_that_matter():
-    cfg = load_config(linear.resolve("configs/linear.yaml"))
-
-    def paths(c):
-        L = c["linear"]
-        enc = (max(L["bits"]), L["ngram_min"], L["ngram_max"], L["max_chars"])
-        return linear.train_cache(c, None, enc), linear.valid_cache(c, enc)
-
-    train, valid = paths(cfg)
-    for path, value, new_valid in (
-        ("linear.ngram_max", 4, True),
-        ("linear.max_chars", 500, True),
-        ("data.dir", "data/other", True),
-        ("train.p_augment", 0.1, False),
-    ):
-        t, v = paths(_changed(cfg, path, value))
-        assert t != train and (v != valid) == new_valid, path
-    for path, value in (("linear.workers", 3), ("linear.C", 9.0)):
-        assert paths(_changed(cfg, path, value)) == (train, valid), path
-
+    cfg = load_config(resolve("configs/linear_v3.yaml"))
     plan = {"chunks": 2, "shards": [], "order": [1, 0]}
     chunks = linear_v3.chunk_key(cfg, plan, None, None)
     for path, value, same in (
@@ -221,24 +203,6 @@ def test_bigfit_excludes_what_the_validation_rows_came_from(tmp_path):
         assert key(text) in keys, text
 
 
-def test_linear_rows_go_through_the_benchmark_filter(tmp_path, monkeypatch):
-    path = _store(tmp_path / "store", [(t, "en") for t in EN])
-    bench = tmp_path / "exclude_keys.json"
-    bench.write_text(json.dumps([key("asdf")]))
-    out = iter(["asdf", "qwpo zxmn"] * 50)
-    monkeypatch.setattr(linear, "_WORKER", {})
-    monkeypatch.setattr(
-        dataset, "gibberish", lambda *_a: (next(out), "mash", "und")
-    )
-    seen, encode = [], linear._encode
-    monkeypatch.setattr(
-        linear, "_encode", lambda t, *enc: seen.extend(t) or encode(t, *enc)
-    )
-    enc = (12, 1, 5, 2000)
-    linear._pool_task((0, 20, 1, path, None, 0.0, enc, None, str(bench)))
-    assert seen.count("qwpo zxmn") == 20 and "asdf" not in seen
-
-
 def test_shared_tokenizers_and_test_rows_follow_the_settings(
     tmp_path, monkeypatch
 ):
@@ -286,7 +250,7 @@ def test_shared_tokenizers_and_test_rows_follow_the_settings(
         out = tmp_path / name
         out.mkdir(exist_ok=True)
         cfg = copy.deepcopy(cfg)
-        bench = bigfit.BenchmarkFilter(cfg)
+        bench = bigfit.benchmark_filter(cfg)
         rows = bigfit.ensure_test_rows(cfg, [shard], [], bench, str(out))
         rec = {"plan": {"store_sources_left_out": []}}
         bigfit.prune_step(cfg, rec, None, [shard], str(out), 1)
