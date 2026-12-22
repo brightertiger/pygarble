@@ -24,7 +24,8 @@ _MODEL_HELP = (
 
 _FORMAT_HELP = (
     "text and tsv print tabs and line breaks inside the text as escapes "
-    "(\\t, \\n, \\r, \\x0b, \\u2028, ...); jsonl is lossless"
+    "(\\t, \\n, \\r, \\x0b, \\u2028, ...); jsonl is lossless; default text, "
+    "or jsonl for analyze and --field"
 )
 
 
@@ -46,7 +47,7 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", metavar="COMMAND")
     subparsers.required = True
 
-    def add_common(sub: argparse.ArgumentParser, default_format: str) -> None:
+    def add_common(sub: argparse.ArgumentParser) -> None:
         sub.add_argument(
             "inputs",
             nargs="*",
@@ -76,7 +77,7 @@ def build_parser() -> argparse.ArgumentParser:
         sub.add_argument(
             "--format",
             choices=["text", "tsv", "jsonl"],
-            default=default_format,
+            default=None,
             help=_FORMAT_HELP,
         )
         sub.add_argument(
@@ -85,13 +86,9 @@ def build_parser() -> argparse.ArgumentParser:
             help="read JSON objects and evaluate this field; echo JSONL",
         )
 
-    add_common(
-        subparsers.add_parser("check", help="flag garbled lines"), "text"
-    )
-    add_common(subparsers.add_parser("score", help="print scores"), "text")
-    add_common(
-        subparsers.add_parser("analyze", help="print full analyses"), "jsonl"
-    )
+    add_common(subparsers.add_parser("check", help="flag garbled lines"))
+    add_common(subparsers.add_parser("score", help="print scores"))
+    add_common(subparsers.add_parser("analyze", help="print full analyses"))
     cal = subparsers.add_parser("calibrate", help="recommend a threshold")
     cal.add_argument("--garbled", required=True, help="file of garbled lines")
     cal.add_argument("--clean", required=True, help="file of clean lines")

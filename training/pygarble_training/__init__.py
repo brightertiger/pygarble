@@ -1,5 +1,7 @@
 """Training pipeline for the pygarble neural gibberish model (see README)."""
 
+import hashlib
+import json
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -62,6 +64,13 @@ def run_dir(cfg, *parts):
 
 def data_dir(cfg, *parts):
     return os.path.join(resolve(cfg["data"]["dir"]), *parts)
+
+
+def cache_key(**parts):
+    """Key of a resume cache: a hash of the resolved values that its
+    contents depend on, and of nothing else."""
+    s = json.dumps(parts, sort_keys=True, default=str)
+    return hashlib.sha256(s.encode("utf-8")).hexdigest()[:16]
 
 
 def base_lang(lang):

@@ -106,7 +106,9 @@ class ConsonantSequenceStrategy(BaseStrategy):
         return violations, total_sequences
 
     def _predict_proba_impl(self, text: str) -> float:
-        alpha_text = self._extract_words_for_analysis(text)
+        alpha_text = self._extract_words_for_analysis(
+            self._fold_diacritics(text)
+        )
 
         if len(alpha_text) < self.min_length:
             return 0.0

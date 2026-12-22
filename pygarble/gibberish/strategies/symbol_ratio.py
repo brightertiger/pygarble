@@ -6,6 +6,7 @@ or non-alphabetic content.
 """
 
 import re
+import unicodedata
 from typing import Any
 
 from ...validation import nonnegative_int, parameter_value
@@ -81,9 +82,9 @@ class SymbolRatioStrategy(BaseStrategy):
         if not text:
             return 0.0
 
-        # A run of one repeated symbol ("----", "====") is formatting,
+        # A run of one repeated symbol ("----", "____") is formatting,
         # not garble; collapse it before measuring density
-        text = re.sub(r"([^\w\s])\1{2,}", r"\1", text)
+        text = re.sub(r"([^\w\s]|_)\1{2,}", r"\1", text)
 
         # Count characters
         total = 0
@@ -92,6 +93,10 @@ class SymbolRatioStrategy(BaseStrategy):
         for c in text:
             # Skip spaces if configured
             if self.allow_spaces and c.isspace():
+                continue
+            # A combining mark is part of its letter (Hindi vowel signs,
+            # decomposed accents), not a character of its own
+            if not c.isascii() and unicodedata.category(c)[0] == "M":
                 continue
 
             total += 1

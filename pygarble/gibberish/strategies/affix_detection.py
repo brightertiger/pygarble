@@ -185,21 +185,12 @@ class AffixDetectionStrategy(BaseStrategy):
         if ratio >= self.min_affix_ratio:
             return 0.0
 
-        # Zero affixes is a weak signal by itself: legitimate name lists
-        # and technical jargon may lack affixes entirely, so it must not
-        # cross the 0.5 decision threshold without volume behind it.
-        if affix_count == 0:
-            if len(words) >= 20:
-                return 0.5
-            if len(words) >= 10:
-                return 0.45
-            # 5-9 words, zero affixes: mild signal
-            return 0.35
-
-        # Some affixes but below the minimum ratio: graded score that
-        # grows with the deficit and with the amount of evidence
+        # The score grows with the deficit, so more affixes never raise it.
+        # Few affixes is a weak signal by itself: legitimate name lists and
+        # technical jargon may lack affixes entirely, so the ceiling only
+        # reaches the 0.5 decision threshold with volume behind it.
         deficit = (self.min_affix_ratio - ratio) / self.min_affix_ratio
         score = 0.3 + deficit * 0.25
         if len(words) >= 20:
-            score += 0.15
-        return min(0.75, score)
+            return min(0.5, score + 0.15)
+        return min(0.45 if len(words) >= 10 else 0.35, score)

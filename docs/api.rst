@@ -52,9 +52,11 @@ Both constructors accept these settings:
      - Decision cutoff in [0, 1]; reaching the cutoff flags applicable evidence.
    * - ``allowlist``
      - ``None``
-     - Iterable of vocabulary words for shared English scoring, normalized for
+     - Iterable of vocabulary entries for shared English scoring, normalized for
        case and diacritics; the letters ø æ œ ß ẞ ł đ þ ı are transliterated
-       to ASCII first. A plain string is not a valid allowlist.
+       to ASCII first. An entry with hyphens, underscores, spaces or
+       apostrophes matches when its parts appear consecutively in the text.
+       A plain string is not a valid allowlist.
    * - ``threads``
      - ``None``
      - Optional positive worker count for batches. Serial execution is the default.
@@ -197,8 +199,10 @@ suspicious. There is no longer a universal implicit long-string decision.
 
 ``threads`` must be a positive integer. ``timeout_per_text`` affects waits for
 threaded results, not scalar/serial execution or a hard wall-clock deadline.
-Python workers cannot be killed; executor shutdown may wait. Errors and timeouts
-propagate rather than producing clean fallback predictions.
+On timeout, queued texts are cancelled and the call raises the builtin
+``TimeoutError`` without waiting. Python workers cannot be killed, so a text
+already being scored finishes in the background. Errors and timeouts propagate
+rather than producing clean fallback predictions.
 
 Unknown legacy strategy options emit ``FutureWarning``, attributed to the line
 in your code that constructed the detector; they will become errors in a future

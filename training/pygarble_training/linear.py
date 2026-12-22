@@ -42,7 +42,7 @@ import zlib
 
 import numpy as np
 
-from . import data_dir, load_config, resolve, run_dir
+from . import cache_key, data_dir, load_config, resolve, run_dir
 
 FORMAT = 1
 BIN = "ngram_classifier.bin"
@@ -235,7 +235,7 @@ def _pool_task(job):
     one seeded generator per pool and its own generator context."""
     from . import dataset
 
-    k, half, seed, store_path, mix, p_augment, enc, sa = job
+    k, half, seed, store_path, mix, p_augment, enc, sa, excl = job
     if _WORKER.get("path") != store_path:
         from .standalone import Standalone
 
@@ -244,6 +244,7 @@ def _pool_task(job):
             store=dataset.Store(store_path),
             mix=dataset.RealMix(mix) if mix else None,
             sa=Standalone(sa["path"], sa["p"]) if sa else None,
+            exclusion=dataset.Exclusion.load(excl),
         )
     rng = random.Random(f"{seed}:linear:pool:{k}")
     rows = dataset.make_rows(
@@ -254,6 +255,7 @@ def _pool_task(job):
         p_augment,
         real=_WORKER["mix"],
         standalone=_WORKER["sa"],
+        exclusion=_WORKER["exclusion"],
     )
     lens, idx = _encode([r[0] for r in rows], *enc)
     labels = np.array([r[1] for r in rows], np.int8)
@@ -309,6 +311,7 @@ def train_features(cfg, mix, enc, sa=None):
             cfg["train"]["p_augment"],
             enc,
             sa,
+            data_dir(cfg, "exclude_keys.json"),
         )
         for k in range(pools)
     ]
@@ -329,7 +332,7 @@ def train_features(cfg, mix, enc, sa=None):
         labels = np.concatenate([p[2] for p in parts])
         return (indptr, idx, labels), {"positive_tags": dict(tags)}
 
-    return _cached(os.path.join(cache_dir(cfg), "train"), build)
+    return _cached(train_cache(cfg, mix, enc, sa), build)
 
 
 def valid_features(cfg, rows, enc):
@@ -346,15 +349,35 @@ def valid_features(cfg, rows, enc):
         indptr, idx = _stack(parts)
         return (indptr, idx, np.array([r["label"] for r in rows], np.int8)), {}
 
-    return _cached(os.path.join(cache_dir(cfg), "valid"), build)
+    return _cached(valid_cache(cfg, enc), build)
 
 
-def cache_dir(cfg):
+def _cache_path(cfg, name, **parts):
+    d = resolve(cfg["linear"].get("cache_dir", "runs/linear_cache"))
+    return os.path.join(d, f"{name}_{cache_key(**parts)}")
+
+
+def train_cache(cfg, mix, enc, sa=None):
+    """The directory of the training features: one per set of values that
+    changes the rows or their encoding (enc: widest bits, n-gram range,
+    max_chars)."""
     L = cfg["linear"]
-    d = resolve(L.get("cache_dir", "runs/linear_cache"))
-    key = f"{cfg['seed']}_{L['rows']}_{max(L['bits'])}"
-    share = (cfg["train"].get("standalone") or {}).get("share")
-    return os.path.join(d, key + (f"_sa{share}" if share else ""))
+    return _cache_path(
+        cfg,
+        "train",
+        seed=cfg["seed"],
+        rows=L["rows"],
+        pool_rows=L.get("pool_rows", 2048),
+        data=data_dir(cfg),
+        p_augment=cfg["train"]["p_augment"],
+        real=mix,
+        standalone=sa,
+        enc=enc,
+    )
+
+
+def valid_cache(cfg, enc):
+    return _cache_path(cfg, "valid", data=data_dir(cfg), enc=enc)
 
 
 def design(indptr, idx, bits, base_bits):

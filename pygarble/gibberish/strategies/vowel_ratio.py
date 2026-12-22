@@ -1,3 +1,4 @@
+import re
 from typing import Any, FrozenSet
 
 from ...validation import positive_int, unit_interval
@@ -10,6 +11,10 @@ CONSONANTS = frozenset("bcdfghjklmnpqrstvwxyz")
 # skipped; longer uppercase words (e.g. shouted gibberish) are analyzed
 # in lowercase instead of being silently dropped.
 MAX_ACRONYM_LENGTH = 6
+# A letter run bounded by punctuation or whitespace, so "(HTTP)" and
+# "HTML," read like "HTTP" and "HTML". Trailing digits are allowed
+# ("HTML5"); runs inside mixed codes ("X7KQ9WRT") are not words.
+_LETTER_RUN = re.compile(r"(?<![^\W_])[^\W\d_]+(?=\d*(?![^\W_]))")
 
 
 class VowelRatioStrategy(BaseStrategy):
@@ -62,16 +67,14 @@ class VowelRatioStrategy(BaseStrategy):
         Longer all-uppercase words are lowercased and analyzed normally so
         uppercase gibberish ("QWRTPZXCV") is not exempted wholesale.
         """
-        words = text.split()
-        filtered = []
-        for w in words:
-            if len(w) > 1 and w.isalpha() and w.isupper():
-                if len(w) <= MAX_ACRONYM_LENGTH:
-                    continue
-                filtered.append(w.lower())
-            else:
-                filtered.append(w)
-        return " ".join(filtered)
+
+        def replace(match: "re.Match[str]") -> str:
+            run = match.group()
+            if len(run) < 2 or not run.isupper():
+                return run
+            return "" if len(run) <= MAX_ACRONYM_LENGTH else run.lower()
+
+        return _LETTER_RUN.sub(replace, text)
 
     def _word_vowels(self, word: str) -> FrozenSet[str]:
         """Vowel set for a word: 'y' acts as a vowel in words that would

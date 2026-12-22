@@ -59,7 +59,7 @@ class WordAnomalyStrategy(BaseStrategy):
             for token in features.tokens
             if not token.structured
             and token.folded.isascii()
-            and token.folded not in features.allowlist
+            and not features.allows(token)
             and len(token.folded) >= self.min_word_length
         ]
 

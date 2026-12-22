@@ -11,12 +11,11 @@ from pygarble.preprocessing import ascii_alpha_words
 from pygarble.strategies import rare_trigram
 
 
-def test_ascii_alpha_words_matches_legacy_regex():
+def test_ascii_alpha_words_folds_then_splits_on_non_letters():
     text = "Hello, wörld! it's 42 x-ray"
     assert ascii_alpha_words(text) == [
         "hello",
-        "w",
-        "rld",
+        "world",
         "it",
         "s",
         "x",

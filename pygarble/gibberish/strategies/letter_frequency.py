@@ -11,6 +11,7 @@ from typing import Any
 
 from ...validation import finite_number, positive_int
 from .base import BaseStrategy
+from .pronounceability import has_latin, only_other_scripts
 
 
 class LetterFrequencyStrategy(BaseStrategy):
@@ -65,7 +66,7 @@ class LetterFrequencyStrategy(BaseStrategy):
 
     def __init__(
         self,
-        deviation_threshold: float = 1.0,
+        deviation_threshold: float = 2.0,
         min_length: int = 20,
         **kwargs: Any,
     ):
@@ -73,8 +74,10 @@ class LetterFrequencyStrategy(BaseStrategy):
         Initialize the letter frequency strategy.
 
         Args:
-            deviation_threshold: Standard deviations from norm (default 1.0)
-            Higher values are more conservative.
+            deviation_threshold: Chi-squared distance from English letter
+                frequencies, divided by the number of letters, at which
+                the text is flagged (default 2.0). Higher values are more
+                conservative.
             min_length: Minimum text length to analyze (default 20)
         """
         super().__init__(**kwargs)
@@ -84,6 +87,11 @@ class LetterFrequencyStrategy(BaseStrategy):
         if self.deviation_threshold <= 0:
             raise ValueError("deviation_threshold must be positive")
         self.min_length = positive_int("min_length", min_length)
+
+    def applicable(self, text: str) -> bool:
+        """Text written only in other scripts is no evidence either way."""
+        self._validate_input(text)
+        return not only_other_scripts(text)
 
     def _calculate_chi_squared(self, alpha_text: str) -> float:
         """Chi-squared statistic for the letters of the novel words."""
@@ -145,7 +153,9 @@ class LetterFrequencyStrategy(BaseStrategy):
         return min(1.0, score)
 
     def _predict_proba_impl(self, text: str) -> float:
-        alpha_text = "".join(self._novel_words(text))
+        alpha_text = "".join(
+            word for word in self._novel_words(text) if has_latin(word)
+        )
 
         if len(alpha_text) < self.min_length:
             return 0.0
@@ -162,10 +172,10 @@ class LetterFrequencyStrategy(BaseStrategy):
         # sample-size-independent measure of deviation
         normalized = chi_sq / len(alpha_text)
 
-        # Very conservative threshold
-        if normalized > self.deviation_threshold:
+        # The 0.5 decision lands on the threshold
+        if normalized >= self.deviation_threshold:
             return min(
-                1.0, 0.4 + (normalized - self.deviation_threshold) * 0.1
+                1.0, 0.5 + (normalized - self.deviation_threshold) * 0.1
             )
 
         return max(extreme_score, normalized / self.deviation_threshold * 0.3)

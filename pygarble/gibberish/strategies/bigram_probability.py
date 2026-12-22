@@ -110,13 +110,14 @@ class BigramProbabilityStrategy(BaseStrategy):
     )
 
     def __init__(
-        self, threshold: float = 0.3, min_length: int = 4, **kwargs: Any
+        self, threshold: float = 0.25, min_length: int = 4, **kwargs: Any
     ):
         """
         Initialize the bigram probability strategy.
 
         Args:
-            threshold: Ratio of impossible bigrams to flag (default 0.3 = 30%)
+            threshold: Ratio of impossible bigrams to flag (default 0.25,
+                i.e. one in four)
             min_length: Minimum text length to analyze (default 4)
         """
         super().__init__(**kwargs)
@@ -150,11 +151,8 @@ class BigramProbabilityStrategy(BaseStrategy):
 
         ratio = impossible_count / total_bigrams
 
-        # Scale to probability: if ratio >= threshold, return 1.0
-        # Use a conservative scaling
+        # The 0.5 decision lands exactly on the threshold: 1.0 from there
+        # up, below 0.5 for occasional hits
         if ratio >= self.threshold:
             return 1.0
-        elif ratio > 0:
-            # Return scaled probability, but keep it low for occasional hits
-            return min(0.6, ratio / self.threshold * 0.6)
-        return 0.0
+        return ratio / self.threshold * 0.5

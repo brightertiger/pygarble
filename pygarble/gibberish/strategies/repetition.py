@@ -5,8 +5,9 @@ Detects text with excessive character or pattern repetition.
 """
 
 import re
+import unicodedata
 from collections import Counter
-from typing import Any
+from typing import Any, List
 
 from ...validation import parameter_value
 from .base import BaseStrategy
@@ -46,7 +47,11 @@ class RepetitionStrategy(BaseStrategy):
         Maximum allowed consecutive repeated characters. Default is 3.
 
     max_pattern_repeat : int, optional
-        Maximum allowed pattern repetitions. Default is 3.
+        How many consecutive occurrences of a pattern are tolerated.
+        A two-character pattern counts as repetition above this number, a
+        three-character pattern on reaching it (never on fewer than two
+        occurrences). Default is 3, so "abababab" (four) and "abcabcabc"
+        (three) count and "ababab" (three) does not.
 
     diversity_threshold : float, optional
         Minimum ratio of unique characters to total. Default is 0.3.
@@ -89,10 +94,28 @@ class RepetitionStrategy(BaseStrategy):
         self._repeated_bigram_pattern = re.compile(
             r"(?!\d{2})(.{2})\1{" + str(self.max_pattern_repeat) + r",}"
         )
+        # At least one repeat: "{0,}" would match any three characters
         self._repeated_trigram_pattern = re.compile(
-            r"(?!\d{3})(.{3})\1{" + str(self.max_pattern_repeat - 1) + r",}"
+            r"(?!\d{3})(.{3})\1{"
+            + str(max(1, self.max_pattern_repeat - 1))
+            + r",}"
         )
-        self._word_pattern = re.compile(r"[a-z0-9]+")
+        self._word_pattern = re.compile(r"[^\W_]+")
+
+    def _words(self, text: str) -> List[str]:
+        """Words in any script. An unspaced CJK run is one word together
+        with the Latin letters inside it ("Python很好"), so a brand name in
+        a Chinese sentence is not read as that word repeated. Combining
+        marks are not ``\\w`` but belong to their word (Hindi vowel signs).
+        """
+        text = text.lower()
+        if not text.isascii():
+            text = "".join(
+                c if c.isalnum() or unicodedata.category(c)[0] == "M" else " "
+                for c in text
+            )
+            return text.split()
+        return self._word_pattern.findall(text)
 
     def _check_char_repetition(self, text: str) -> float:
         """Check for repeated single characters. A held letter in an
@@ -146,7 +169,7 @@ class RepetitionStrategy(BaseStrategy):
         Check for repeated words (test test test) or repeated
         two-word cycles (foo bar foo bar foo bar).
         """
-        words = self._word_pattern.findall(text.lower())
+        words = self._words(text)
         if len(words) < 3:
             return 0.0
 

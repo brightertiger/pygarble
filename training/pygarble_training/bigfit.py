@@ -10,8 +10,9 @@ Rows. Clean side: every complete shard of the corpus
 held-out source (manifest "heldout"), plus the transformer's clean store
 (the already-wired rows and hard negatives). Every `test_every`-th corpus
 line is kept out of training (the in-distribution test rows) and so is
-every row equal to a validation or short-token-slice text. Of the clean
-rows, train.standalone.share become standalone frequent-token rows
+every row equal to a validation, held-out-store, real-check or
+short-token-slice text or to a sentence of one (corpus.validation_keys).
+Of the clean rows, train.standalone.share become standalone frequent-token rows
 (standalone.py, the v2 augmentation) and half of the others are augmented
 (generators.augment). Positives: one per clean row, chunk by chunk, so the
 volume matches the clean side per language: a real positive (the real
@@ -44,8 +45,8 @@ numpy.
 
 Writes RUN/<model files>, RUN/bigfit.json (plan, counts, every fit,
 choices), RUN/heldout_rows.jsonl (shared test rows: held-out source and
-in-distribution rows per core language) unless bigfit.test_rows names an
-existing file.
+in-distribution rows per core language) unless bigfit.test_rows names a
+file drawn with the same settings (ensure_test_rows).
 """
 
 import argparse
@@ -61,7 +62,14 @@ import zipfile
 
 import numpy as np
 
-from . import CORE_LANGS, data_dir, load_config, resolve, run_dir
+from . import (
+    CORE_LANGS,
+    cache_key,
+    data_dir,
+    load_config,
+    resolve,
+    run_dir,
+)
 from .linear import sorted_unique
 
 # --- corpus plan -----------------------------------------------------------
@@ -370,6 +378,10 @@ class NgramModel:
 
         return encode_fast(texts, self.base, self.lo, self.hi, self.mc)
 
+    def cache_parts(self):
+        """What the features depend on, besides the width."""
+        return {"enc": [self.lo, self.hi, self.mc]}
+
     def reference(self, text):
         from .linear import buckets
 
@@ -416,6 +428,12 @@ class SubwordModel:
 
     def encode(self, texts):
         return self.f.encode(texts)
+
+    def cache_parts(self):
+        """What the features depend on, besides pair_bits and shape."""
+        with open(resolve(self.tok_cfg["path"]), "rb") as f:
+            tok = hashlib.sha256(f.read()).hexdigest()
+        return {"tokenizer": tok, "edges": self.edges, "max_chars": self.mc}
 
     def reference(self, text):
         return self.f.reference(text)
@@ -475,7 +493,7 @@ def _count_worker(args):
         g: {k: np.zeros((2, d[1]), np.int64) for k, d in sp.items()}
         for g, sp in specs.items()
     }
-    samp = {g: ([], [], []) for g in models}
+    samp = {g: {} for g in models}  # job id -> its sampled rows
     pend = {g: {k: ([], []) for k in sp} for g, sp in specs.items()}
 
     def flush(g, k):
@@ -489,12 +507,12 @@ def _count_worker(args):
 
     stats = {g: collections.Counter() for g in models}
     by_lang = collections.Counter()
-    t0, done, n_rows = time.time(), 0, 0
+    t0, n_rows = time.time(), 0
     for jn, job in enumerate(jobs):
-        for texts, y, langs in rows_src.chunks(job):
+        for c, (texts, y, langs) in enumerate(rows_src.chunks(job)):
             by_lang.update(langs)
             n_rows += len(texts)
-            rng = np.random.default_rng([_G["seed"], job["id"], done, 7])
+            rng = np.random.default_rng([_G["seed"], job["id"], c, 7])
             u = rng.random(len(texts))
             for g, model in models.items():
                 lens, idx = model.encode(texts)
@@ -513,10 +531,10 @@ def _count_worker(args):
                         flush(g, k)
                 pick = keep & (u < sample_p)
                 if pick.any():
-                    samp[g][0].append(lens[pick])
-                    samp[g][1].append(idx[np.repeat(pick, lens)])
-                    samp[g][2].append(y[pick])
-            done += 1
+                    s = samp[g].setdefault(job["id"], ([], [], []))
+                    s[0].append(lens[pick])
+                    s[1].append(idx[np.repeat(pick, lens)])
+                    s[2].append(y[pick])
         print(
             f"  worker {wid}: job {jn + 1}/{len(jobs)} "
             f"({job['source']} {job['lang']}), {n_rows} rows, "
@@ -528,10 +546,9 @@ def _count_worker(args):
             flush(g, k)
     out = {}
     for g in models:
-        cat = tuple(
-            (np.concatenate(x) if x else np.zeros(0, t))
-            for x, t in zip(samp[g], (np.int32, np.int32, np.int8))
-        )
+        cat = {
+            j: tuple(np.concatenate(x) for x in s) for j, s in samp[g].items()
+        }
         out[g] = (counts[g], cat, dict(stats[g]))
     return out, dict(by_lang), dict(rows_src.bench.counts)
 
@@ -539,11 +556,14 @@ def _count_worker(args):
 def save_pass1(d, res, meta):
     """Counts and samples of pass 1 on disk (a rerun resumes)."""
     os.makedirs(d, exist_ok=True)
+    done = os.path.join(d, "pass1.json")
+    if os.path.exists(done):  # of other settings: void before overwriting
+        os.remove(done)
     for g, (counts, (ip, idx, y), stats) in res.items():
         np.savez(os.path.join(d, f"{g}_counts.npz"), **counts)
         np.savez(os.path.join(d, f"{g}_sample.npz"), ip=ip, idx=idx, y=y)
         meta.setdefault("stats", {})[g] = stats
-    with open(os.path.join(d, "pass1.json"), "w") as f:
+    with open(done, "w") as f:
         json.dump(meta, f)
 
 
@@ -554,6 +574,7 @@ def load_pass1(d, ckey):
     with open(p) as f:
         meta = json.load(f)
     if meta["key"] != ckey:
+        print(f"pass 1: {d} is of other settings, ignored", flush=True)
         return None
     res = {}
     for g in ckey["groups"]:
@@ -597,9 +618,14 @@ def pass1(model_fns, rows_fn, jobs, workers, sample_p, seed):
     for g in model_fns:
         rs = [r[0][g] for r in res]
         counts = {k: sum(r[0][k] for r in rs) for k in rs[0][0]}
-        lens = np.concatenate([r[1][0] for r in rs])
-        idx = np.concatenate([r[1][1] for r in rs])
-        y = np.concatenate([r[1][2] for r in rs])
+        # in job order: the sample is the same for any number of workers
+        by_job = {j: s for r in rs for j, s in r[1].items()}
+        lens, idx, y = (
+            np.concatenate(
+                [np.zeros(0, t)] + [by_job[j][i] for j in sorted(by_job)]
+            )
+            for i, t in enumerate((np.int32, np.int32, np.int8))
+        )
         indptr = np.zeros(len(lens) + 1, np.int64)
         np.cumsum(lens, out=indptr[1:])
         stats = collections.Counter()
@@ -659,12 +685,16 @@ def _fit_logreg(job):
     from sklearn.linear_model import LogisticRegression
 
     done = os.path.join(_G["out"], "fits", f"{name}_logreg")
+    ckey = _G["fit_keys"][name]
     if os.path.exists(done + ".json"):  # resume
         with open(done + ".json") as f:
             rec = json.load(f)
-        z = np.load(done + ".npz")
-        print("fit resumed", name, flush=True)
-        return name, z["w"], float(z["b"][0]), rec, g
+        if rec.pop("cache_key", None) == ckey:
+            z = np.load(done + ".npz")
+            print("fit resumed", name, flush=True)
+            return name, z["w"], float(z["b"][0]), rec, g
+        print(f"fit {name}: saved one is of other settings, ignored")
+        os.remove(done + ".json")
 
     model, S, counts, V = _G["fit"][g]
     B = _G["B"]
@@ -695,7 +725,7 @@ def _fit_logreg(job):
     os.makedirs(os.path.dirname(done), exist_ok=True)
     np.savez(done + ".npz", w=w, b=np.array([b]))
     with open(done + ".json", "w") as f:
-        json.dump(rec, f)
+        json.dump({**rec, "cache_key": ckey}, f)
     return name, w, b, rec, g
 
 
@@ -851,6 +881,50 @@ def test_rows(cfg, train, test, n, seed):
                     }
                 )
     return out
+
+
+def file_id(path):
+    """Cheap identity of an input file: path, size, modification time."""
+    st = os.stat(path)
+    return [path, st.st_size, st.st_mtime_ns]
+
+
+def ensure_test_rows(cfg, train, test, bench, out):
+    """The path of the test rows: bigfit.test_rows (shared by several
+    configs) or RUN/heldout_rows.jsonl, whichever was drawn with this
+    config's settings (<path>.key), else drawn now; a shared file of other
+    settings is left alone."""
+    B = cfg["bigfit"]
+    n = int(B.get("test_per_lang", 2000))
+    ckey = cache_key(
+        seed=cfg["seed"],
+        test_every=int(B.get("test_every", 1000)),
+        test_per_lang=n,
+        shards=[
+            [[s["lang"], s["source"], file_id(s["path"])] for s in group]
+            for group in (train, test)
+        ],
+        benchmark=file_id(data_dir(cfg, "exclude_keys.json")),
+    )
+    own = os.path.join(out, "heldout_rows.jsonl")
+    shared = resolve(B.get("test_rows") or own)
+    for p in (shared, own):
+        if os.path.exists(p) and os.path.exists(p + ".key"):
+            with open(p + ".key") as f:
+                if f.read() == ckey:
+                    return p
+    path = own if os.path.exists(shared) else shared
+    rows = test_rows(cfg, train, test, n, cfg["seed"])
+    rows = bench.rows(rows, "test_rows")
+    if os.path.exists(path + ".key"):
+        os.remove(path + ".key")
+    with open(path, "w", encoding="utf-8") as f:
+        for r in rows:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    with open(path + ".key", "w") as f:
+        f.write(ckey)
+    print(f"test rows: {len(rows)} -> {path}", flush=True)
+    return path
 
 
 # --- ship ---------------------------------------------------------------
@@ -1048,13 +1122,35 @@ def tokenizer_rss(path):
     return {"rss_import": int(out[0]), "rss_loaded": int(out[1])}
 
 
+def prune_key(cfg, jobs, store_drop):
+    """Key of the pruned tokenizers: the prune settings, the source
+    tokenizer and what decides the clean rows whose pieces are counted."""
+    B, P = cfg["bigfit"], cfg["bigfit"]["prune"]
+    with open(resolve(B["tokenizers"][P["from"]]["path"]), "rb") as f:
+        tok = hashlib.sha256(f.read()).hexdigest()
+    files = {j["path"] for j in jobs if "path" in j}
+    files.add(data_dir(cfg, "store", "text.bin"))
+    return cache_key(
+        source=[P["from"], tok],
+        sizes=P["sizes"],
+        job_share=float(P.get("job_share", 0.15)),
+        seed=cfg["seed"],
+        jobs=jobs,
+        files=[file_id(p) for p in sorted(files)],
+        store_drop=sorted(store_drop),
+        test_every=int(B.get("test_every", 1000)),
+        standalone_valid=B.get("standalone_valid"),
+    )
+
+
 def prune_step(cfg, rec, rows_fn, jobs, out, workers):
     """bigfit.prune {from, sizes, job_share}: tokenizer.json files kept to
     about `size` pieces each: every single-character, byte-fallback, added
     or special piece, then the most frequent pieces in the clean rows (a
     random job_share of the jobs; ties by Unigram score). Added as
     tokenizers <from>_<size/1000>k; sizes raw and zipped, resident
-    memory."""
+    memory. Reused from prune.dir (another run's) or this run when their
+    prune.json has this config's prune_key; always written to this run."""
     from tokenizers import Tokenizer
 
     from .subword import prune_vocab
@@ -1064,16 +1160,21 @@ def prune_step(cfg, rec, rows_fn, jobs, out, workers):
     src_path = resolve(src["path"])
     t0 = time.time()
     names = [f"{P['from']}_{size // 1000}k" for size in P["sizes"]]
-    tdir = os.path.join(resolve(P["dir"]) if P.get("dir") else out)
-    paths = {
-        n: os.path.join(tdir, "tokenizers", n, "tokenizer.json") for n in names
-    }
-    saved = os.path.join(tdir, "tokenizers", "prune.json")
-    if all(os.path.exists(p) for p in paths.values()):  # resume
-        done = {}
-        if os.path.exists(saved):
-            with open(saved) as f:
+    ckey = prune_key(cfg, jobs, rec["plan"]["store_sources_left_out"])
+    saved = os.path.join(out, "tokenizers", "prune.json")
+    for tdir in (resolve(P["dir"]) if P.get("dir") else out, out):
+        paths = {
+            n: os.path.join(tdir, "tokenizers", n, "tokenizer.json")
+            for n in names
+        }
+        done, p = {}, os.path.join(tdir, "tokenizers", "prune.json")
+        if os.path.exists(p):
+            with open(p) as f:
                 done = json.load(f)
+        if done.pop("cache_key", None) != ckey:
+            continue
+        if not all(os.path.exists(p) for p in paths.values()):
+            continue
         rec["prune"] = {k: v for k, v in done.items() if k not in paths}
         rec["prune"]["resumed"] = True
         for n, path in paths.items():
@@ -1082,21 +1183,11 @@ def prune_step(cfg, rec, rows_fn, jobs, out, workers):
                 "path": path,
                 "model_id": src["model_id"] + f" (pruned, {n})",
             }
-            rec["prune"][n] = done.get(n) or {
-                "bytes": os.path.getsize(path),
-                "zipped": zipped_size(path),
-                **tokenizer_rss(path),
-            }
-        rec["prune"].setdefault(
-            "full",
-            {
-                "bytes": os.path.getsize(src_path),
-                "zipped": zipped_size(src_path),
-                **tokenizer_rss(src_path),
-            },
-        )
+            rec["prune"][n] = done[n]
         print("prune (resumed):", json.dumps(rec["prune"]), flush=True)
         return
+    if os.path.exists(saved):  # of other settings: void before overwriting
+        os.remove(saved)
     rng = random.Random(f"{cfg['seed']}:prune")
     sub = [j for j in jobs if rng.random() < float(P.get("job_share", 0.15))]
     freq = piece_counts(rows_fn, sub or jobs, src_path, workers)
@@ -1138,7 +1229,7 @@ def prune_step(cfg, rec, rows_fn, jobs, out, workers):
         }
     rec["prune"]["seconds"] = round(time.time() - t0)
     with open(saved, "w") as f:
-        json.dump(rec["prune"], f, indent=1)
+        json.dump({**rec["prune"], "cache_key": ckey}, f, indent=1)
     print("prune:", json.dumps(rec["prune"]), flush=True)
 
 
@@ -1181,6 +1272,56 @@ def valid_sets(cfg, bench=None):
     if bench is not None:
         out = {k: bench.rows(v, k) for k, v in out.items()}
     return out
+
+
+def exclude_keys(cfg, sets):
+    """Keys of the texts no clean training row may equal: those corpus.py
+    excludes (validation set, held-out store, real checks, whole and by
+    sentence) and the clean rows of `sets` (the short-token slice)."""
+    from .build_data import key
+    from .corpus import validation_keys
+
+    keys = validation_keys(cfg, None)
+    keys.update(
+        key(r["text"]) for rs in sets.values() for r in rs if r["label"] == 0
+    )
+    return keys
+
+
+def cache_keys(cfg, jobs, models, groups, mix, sa, store_drop, sample_p):
+    """-> (pass-1 key per group, fit key per variant): hashes of what the
+    drawn rows, the features and, for a fit, its settings depend on."""
+    B = cfg["bigfit"]
+    rows = cache_key(
+        seed=cfg["seed"],
+        jobs=jobs,
+        data=data_dir(cfg),
+        p_augment=cfg["train"]["p_augment"],
+        real=mix,
+        standalone=sa,
+        store_drop=sorted(store_drop),
+        test_every=int(B.get("test_every", 1000)),
+        chunk_rows=int(B.get("chunk_rows", 50_000)),
+        ctx_store_rows=int(B.get("ctx_store_rows", 1500)),
+        standalone_valid=B.get("standalone_valid"),
+        sample_p=sample_p,
+    )
+    pass1_keys, fit_keys = {}, {}
+    for g, model in models.items():
+        parts = {"rows": rows, **model.cache_parts()}
+        pass1_keys[g] = cache_key(
+            **parts, base=model.base, counts=sorted(model.count_specs())
+        )
+        for name, v in groups[g][1].items():
+            fit_keys[name] = cache_key(
+                **parts,
+                variant=v,
+                nb_alpha=float(B.get("nb_alpha", 1.0)),
+                C=float(B.get("C", 1.0)),
+                max_iter=int(B.get("max_iter", 500)),
+                tol=float(B.get("tol", 1e-4)),
+            )
+    return pass1_keys, fit_keys
 
 
 def encode_sets(model, sets):
@@ -1249,7 +1390,6 @@ def reship(cfg, variant):
 
 def run(cfg):
     from . import dataset
-    from .build_data import key
     from .standalone import ensure_tables
 
     B = cfg["bigfit"]
@@ -1286,18 +1426,7 @@ def run(cfg):
     print("plan:", json.dumps(info), flush=True)
 
     # test rows shared by every model (held-out source, in-distribution)
-    tpath = resolve(
-        B.get("test_rows") or os.path.join(out, "heldout_rows.jsonl")
-    )
-    if not os.path.exists(tpath):
-        rows = test_rows(
-            cfg, train, test, int(B.get("test_per_lang", 2000)), cfg["seed"]
-        )
-        rows = bench.rows(rows, "test_rows")
-        with open(tpath, "w", encoding="utf-8") as f:
-            for r in rows:
-                f.write(json.dumps(r, ensure_ascii=False) + "\n")
-        print(f"test rows: {len(rows)} -> {tpath}", flush=True)
+    rec["test_rows"] = ensure_test_rows(cfg, train, test, bench, out)
 
     sets = valid_sets(cfg, bench)
     rec["benchmark_filter"] = {
@@ -1305,9 +1434,7 @@ def run(cfg):
         "where": "bigfit.BenchmarkFilter",
         "valid_and_test": dict(bench.counts),
     }
-    exclude = {
-        key(r["text"]) for rs in sets.values() for r in rs if r["label"] == 0
-    }
+    exclude = exclude_keys(cfg, sets)
     shares, mix = dataset.real_mix(
         data_dir(cfg, "positives"), cfg["train"].get("real") or {}, n_clean, 2
     )
@@ -1375,7 +1502,10 @@ def run(cfg):
             raise SystemExit("batch encoder disagrees with the reference")
     t0 = time.time()
     cache = os.path.join(out, "pass1")
-    ckey = {"groups": sorted(model_fns), "jobs": len(jobs), "n": n_clean}
+    pass1_keys, fit_keys = cache_keys(
+        cfg, jobs, models, groups, mix, sa, store_drop, sample_p
+    )
+    ckey = {"groups": pass1_keys}
     res = load_pass1(cache, ckey)
     if res is None:
         res, by_lang, bench = pass1(
@@ -1410,7 +1540,7 @@ def run(cfg):
     jobs_fit = [
         (g, k, v) for g, (_m, vs) in groups.items() for k, v in vs.items()
     ]
-    _G["out"] = out
+    _G.update(out=out, fit_keys=fit_keys)
     fits = fit_logreg(G, jobs_fit, B, int(B.get("fit_workers", W)))
     cmp_v = B.get("compare_methods")
     for g, (_mk, vs) in groups.items():

@@ -13,10 +13,13 @@ rows) and standalone frequent-token rows (standalone.py, v2's tables;
 train.standalone.share of clean rows); half of the corpus and store rows
 are augmented (generators.augment). Positives: one per clean row, of the
 same language (a generator context per language from the chunk's own
-rows; languages with few rows share one), a real positive (DATA/positives)
-with the probability dataset.real_mix gives for this volume under
-train.real's caps. Rows are shuffled and written once (linear.chunk_dir),
-with their own seed.
+rows; languages with few rows share one, which also gives the
+Latin-script languages their rows for mojibake), a real positive
+(DATA/positives) with the probability dataset.real_mix gives for this
+volume under train.real's caps. Rows are shuffled and written once, with
+their own seed, to linear.chunk_dir/<key>. Chunks, counts, pilot and fits
+are resumed from directories named by a hash of the settings they depend
+on (cache_key), so a changed setting never reuses them.
 
 Pass 1 (linear.workers processes): every chunk is built and written, its
 buckets computed (linear.bucket_matrix at the widest width, lower widths by
@@ -58,7 +61,14 @@ import zlib
 
 import numpy as np
 
-from . import CORE_LANGS, data_dir, load_config, resolve, run_dir
+from . import (
+    CORE_LANGS,
+    cache_key,
+    data_dir,
+    load_config,
+    resolve,
+    run_dir,
+)
 from .linear import BIN, FORMAT, Scorer, f1, platt, quantise, write_meta
 from .ngram_fast import bucket_matrix, lower_bits
 
@@ -164,6 +174,18 @@ def _redraw(draw, excluded, redrawn, kind, tries=20):
     return None
 
 
+def chunk_key(cfg, plan, mix, sa):
+    """Key of the chunk files: everything their rows depend on."""
+    return cache_key(
+        seed=cfg["seed"],
+        plan={k: v for k, v in plan.items() if k != "order"},
+        data=data_dir(cfg),
+        p_augment=cfg["train"]["p_augment"],
+        real=mix,
+        standalone=sa,
+    )
+
+
 def chunk_path(cfg, k):
     return os.path.join(resolve(cfg["linear"]["chunk_dir"]), f"{k:05d}.pkl")
 
@@ -221,6 +243,8 @@ def build_chunk(k):
             small += [(t, lang) for t in ts[:50]]
     every = [(t, lang) for lang in sorted(by_lang) for t in by_lang[lang][:20]]
     mixed = generators.build_context(rng, small + every)
+    for ctx in ctxs.values():
+        ctx.shared = mixed
     mix = _W["mix"]
     for lang in sorted(counts):
         ctx = ctxs.get(lang, mixed)
@@ -582,21 +606,44 @@ def main_fit(cfg):
     )
     print("positives:", json.dumps(shares), flush=True)
 
-    counts_path = os.path.join(work, "counts.npz")
-    if os.path.exists(counts_path):
+    # resume caches, each keyed on the settings its contents depend on
+    ckey = chunk_key(cfg, plan, mix, sa)
+    L = {**L, "chunk_dir": os.path.join(resolve(L["chunk_dir"]), ckey)}
+    cfg = {**cfg, "linear": L}
+    sgd = L.get("sgd", {})
+    nb_alpha = float(L.get("nb_alpha", 1.0))
+    fit_parts = {
+        "chunks": ckey,
+        "enc": [lo, hi, mc],
+        "nb_alpha": nb_alpha,
+        "loss": sgd.get("loss", "log_loss"),
+        "average": sgd.get("average", True),
+    }
+
+    def cached_dir(name, **parts):
+        d = os.path.join(work, f"{name}_{cache_key(**parts)}")
+        os.makedirs(d, exist_ok=True)
+        return d
+
+    counts_dir = cached_dir(
+        "pass1", chunks=ckey, enc=[lo, hi, mc], bits=bits_list
+    )
+    counts_path = os.path.join(counts_dir, "counts.npz")
+    drawn_path = os.path.join(counts_dir, "drawn.json")
+    if os.path.exists(drawn_path):  # written last
         with np.load(counts_path) as z:
             counts = {b: z[str(b)] for b in bits_list}
-        with open(os.path.join(work, "drawn.json")) as f:
+        with open(drawn_path) as f:
             drawn = json.load(f)
     else:
-        counts, tags, langs, redrawn = pass1(cfg, plan, mix, sa, work)
+        counts, tags, langs, redrawn = pass1(cfg, plan, mix, sa, counts_dir)
         np.savez(counts_path, **{str(b): v for b, v in counts.items()})
         drawn = {
             "tags": dict(tags),
             "langs": dict(langs),
             "benchmark_redrawn": dict(redrawn),
         }
-        with open(os.path.join(work, "drawn.json"), "w") as f:
+        with open(drawn_path, "w") as f:
             json.dump(drawn, f)
     times["pass1_s"] = round(time.time() - t0)
     n_rows = sum(drawn["tags"].values())
@@ -604,7 +651,7 @@ def main_fit(cfg):
     ratio_paths = {}
     for b in bits_list:
         p = os.path.join(work, f"ratio_{b}.npy")
-        np.save(p, nb_ratio_counts(counts[b], float(L.get("nb_alpha", 1.0))))
+        np.save(p, nb_ratio_counts(counts[b], nb_alpha))
         ratio_paths[b] = p
 
     # validation rows equal to a benchmark text (generated or augmented
@@ -623,26 +670,27 @@ def main_fit(cfg):
     valid_path = os.path.join(work, "valid.npz")
     v = valid_features(cfg, rows, valid_path)
     vy = v["y"]
-    sgd = L.get("sgd", {})
 
     # pilot: c of alpha = c / rows on the first chunks
     t1 = time.time()
-    pilot_path = os.path.join(work, "pilot.json")
     pb = sgd.get("pilot_bits", bits_list[-1])
+    P = min(sgd.get("pilot_chunks", 30), plan["chunks"])
+    pilot_c = sgd.get("pilot_c", [1.0])
+    pilot_dir = cached_dir(
+        "pilot", **fit_parts, bits=pb, pilot_chunks=P, pilot_c=pilot_c
+    )
+    pilot_path = os.path.join(pilot_dir, "pilot.json")
     if os.path.exists(pilot_path):
         with open(pilot_path) as f:
             pilot = json.load(f)
     else:
-        P = min(sgd.get("pilot_chunks", 30), plan["chunks"])
         n_p = n_rows * P / plan["chunks"]
-        fits = {
-            f"pilot_c{c}": (pb, c / n_p) for c in sgd.get("pilot_c", [1.0])
-        }
+        fits = {f"pilot_c{c}": (pb, c / n_p) for c in pilot_c}
         res = run_sgd(
-            cfg, plan["order"][:P], fits, ratio_paths, valid_path, work
+            cfg, plan["order"][:P], fits, ratio_paths, valid_path, pilot_dir
         )
         pilot = {"chunks": P, "rows": round(n_p), "bits": pb, "fits": {}}
-        for c in sgd.get("pilot_c", [1.0]):
+        for c in pilot_c:
             r = res[f"pilot_c{c}"]
             pilot["fits"][str(c)] = {
                 k: r[k] for k in ("precision", "recall", "f1", "fpr")
@@ -671,7 +719,14 @@ def main_fit(cfg):
     # linear.fit_bits (default linear.bits): the widths fitted in this run;
     # widths fitted by an earlier run are reused (fit 22 first, then sweep)
     fit_bits = sorted(L.get("fit_bits") or bits_list)
-    finals_path = os.path.join(work, "finals.json")
+    fit_dir = cached_dir(
+        "fits",
+        **fit_parts,
+        alpha=alpha,
+        epochs=sgd.get("epochs", 1),
+        chunks_fitted=len(order),
+    )
+    finals_path = os.path.join(fit_dir, "finals.json")
     finals = {}
     if os.path.exists(finals_path):
         with open(finals_path) as f:
@@ -680,22 +735,24 @@ def main_fit(cfg):
         f"bits{b}": (b, alpha)
         for b in fit_bits
         if f"bits{b}" not in finals
-        or not os.path.exists(os.path.join(work, f"sgd_bits{b}.npz"))
+        or not os.path.exists(os.path.join(fit_dir, f"sgd_bits{b}.npz"))
     }
     if fits:
-        finals.update(run_sgd(cfg, order, fits, ratio_paths, valid_path, work))
+        finals.update(
+            run_sgd(cfg, order, fits, ratio_paths, valid_path, fit_dir)
+        )
         with open(finals_path, "w") as f:
             json.dump(finals, f, indent=1)
     bits_list = sorted(
         b
         for b in bits_list
-        if os.path.exists(os.path.join(work, f"sgd_bits{b}.npz"))
+        if os.path.exists(os.path.join(fit_dir, f"sgd_bits{b}.npz"))
     )
     times["sgd_s"] = round(time.time() - t2)
 
     grid, models = [], {}
     for b in bits_list:
-        with np.load(os.path.join(work, f"sgd_bits{b}.npz")) as z:
+        with np.load(os.path.join(fit_dir, f"sgd_bits{b}.npz")) as z:
             coef, b0 = z["coef"], float(z["intercept"])
         w = coef.astype(np.float64) * np.load(ratio_paths[b]).astype(
             np.float64
@@ -923,8 +980,9 @@ def compare(cfg):
             gaps.append((r["heldout"]["v3"] - r["indist"]["v3"], g))
     out["worst_heldout_gap_v3"] = [g for _d, g in sorted(gaps, reverse=True)]
     out["notes"] = [
-        "v1 and v2 were fitted without the benchmark redraw filter of v3 "
-        "(linear_v3._redraw); v3 drew no row equal to a benchmark text",
+        "v1 and v2 as released were fitted without a benchmark redraw "
+        "filter (linear.py has one since); v3 drew no row equal to a "
+        "benchmark text",
         "validation: the original 20,000 rows for all three; v3 left the "
         "rows equal to a benchmark text out of its selection and Platt fit",
         "held-out genre: Leipzig news per core language (th: Wikipedia), "

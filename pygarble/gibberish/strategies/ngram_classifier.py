@@ -31,8 +31,11 @@ META = "ngram_classifier.json"
 DEFAULT_MODEL = "bundled"
 _DATA_PACKAGE = "pygarble.data"
 # Words whose buckets are remembered, per table. Text repeats common words
-# heavily; a few thousand entries catch most of the reuse.
+# heavily; a few thousand entries catch most of the reuse. Longer words
+# (text without spaces, base64) rarely repeat and their bucket sets are
+# large, so they are never kept.
 _CACHE = 4096
+_CACHE_MAX_CHARS = 32
 # The bytes every n-gram is hashed as; surrogatepass keeps lone surrogates
 # (possible in Python strings) hashable, as in the training featuriser.
 _ENCODING = ("utf-8", "surrogatepass")
@@ -115,9 +118,14 @@ class Table:
                 for i in range(size - n + 1)
             )
 
-        self.word_buckets: Callable[[str], FrozenSet[int]] = lru_cache(_CACHE)(
-            word_buckets
-        )
+        cached = lru_cache(_CACHE)(word_buckets)
+
+        def buckets(word: str) -> FrozenSet[int]:
+            if len(word) > _CACHE_MAX_CHARS:
+                return word_buckets(word)
+            return cached(word)
+
+        self.word_buckets: Callable[[str], FrozenSet[int]] = buckets
 
     @classmethod
     def from_directory(cls, path: str) -> "Table":
@@ -147,8 +155,8 @@ class Table:
         The same buckets as hashing every n-gram of " " + t + " ", found
         faster. An n-gram either lies inside one space-padded word, or has
         a space strictly inside it and so lies within ngram_max - 2
-        characters of that space. Words are cached; boundary n-grams are
-        hashed each time.
+        characters of that space. Short words are cached; boundary
+        n-grams are hashed each time.
         """
         t = unicodedata.normalize("NFKC", text[: self.max_chars]).lower()
         words = t.translate(_DIGITS).split()

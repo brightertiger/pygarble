@@ -10,6 +10,7 @@ from typing import Any
 from ...data import COMMON_TRIGRAMS
 from ...validation import parameter_value
 from .base import BaseStrategy
+from .pronounceability import has_latin, only_other_scripts
 
 
 class NGramFrequencyStrategy(BaseStrategy):
@@ -57,13 +58,19 @@ class NGramFrequencyStrategy(BaseStrategy):
                 "common_ratio_threshold must be between 0.0 and 1.0"
             )
 
+    def applicable(self, text: str) -> bool:
+        """Text written only in other scripts is no evidence either way."""
+        self._validate_input(text)
+        return not only_other_scripts(text)
+
     def _extract_trigrams(self, text: str) -> list:
         """Extract alphabetic trigrams from words the dictionary can't
         vouch for (rare-but-real words and acronyms would otherwise
         produce uncommon trigrams and read as gibberish)."""
         trigrams = []
         for word in self._novel_words(text):
-            if len(word) >= 3:
+            # English trigrams say nothing about words in other scripts
+            if len(word) >= 3 and has_latin(word):
                 for i in range(len(word) - 2):
                     trigrams.append(word[i : i + 3])
 

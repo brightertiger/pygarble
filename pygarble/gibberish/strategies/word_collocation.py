@@ -405,9 +405,11 @@ class WordCollocationStrategy(BaseStrategy):
         """Lowercase alphabetic words, contractions kept whole.
 
         Curly apostrophes are normalised so "don’t" and "don't" tokenize
-        the same way.
+        the same way, and diacritics are folded so an accented word stays
+        one word.
         """
-        tokens = re.findall(r"[a-zA-Z']+", text.replace("’", "'").lower())
+        folded = self._fold_diacritics(text).replace("’", "'").lower()
+        tokens = re.findall(r"[a-z']+", folded)
         return [t.strip("'") for t in tokens if t.strip("'")]
 
     def _title_case_ratio(self, text: str) -> float:
