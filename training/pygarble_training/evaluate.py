@@ -340,10 +340,10 @@ def main():
     overall["rows"] = len(rows)
     filtered = None
     if cfg.get("bigfit"):  # the same rows without benchmark texts
-        from .bigfit import BenchmarkFilter
+        from .bigfit import benchmark_filter
 
-        bk = BenchmarkFilter(cfg)
-        ok = [bk.key(r["text"]) not in bk.keys for r in rows]
+        bench = benchmark_filter(cfg)
+        ok = [not bench.hit(r["text"]) for r in rows]
         filtered = f1_report(
             [r["label"] for r, k in zip(rows, ok) if k],
             [int(x >= 0.5) for x, k in zip(scores, ok) if k],

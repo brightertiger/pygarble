@@ -250,7 +250,7 @@ def test_shared_tokenizers_and_test_rows_follow_the_settings(
         out = tmp_path / name
         out.mkdir(exist_ok=True)
         cfg = copy.deepcopy(cfg)
-        bench = bigfit.BenchmarkFilter(cfg)
+        bench = bigfit.benchmark_filter(cfg)
         rows = bigfit.ensure_test_rows(cfg, [shard], [], bench, str(out))
         rec = {"plan": {"store_sources_left_out": []}}
         bigfit.prune_step(cfg, rec, None, [shard], str(out), 1)
