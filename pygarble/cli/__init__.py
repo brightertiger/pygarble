@@ -7,6 +7,7 @@ importable from pygarble.cli.
 """
 
 import sys
+import traceback
 from typing import Any, List, Optional
 
 from ._gibberish import (
@@ -61,6 +62,14 @@ __all__ = [
 ]
 
 
+def _complain(message: str) -> None:
+    """Write to stderr, which may itself be closed."""
+    try:
+        sys.stderr.write(message)
+    except (AttributeError, OSError, ValueError):
+        pass
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     parser = build_parser()
     if not (sys.argv[1:] if argv is None else argv):
@@ -78,7 +87,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         out.flush()
         return code
     except CliError as error:
-        sys.stderr.write(f"pygarble: {error}\n")
+        _complain(f"pygarble: {error}\n")
         return EXIT_ERROR
     except BrokenPipeError:
         # The reader went away (e.g. `| head`). Point stdout at devnull so
@@ -89,7 +98,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         # Output failed (disk full, stdout closed); the same goes for the
         # interpreter's final flush unless stdout points at devnull.
         silence_stdout()
-        sys.stderr.write("pygarble: cannot write output\n")
+        _complain("pygarble: cannot write output\n")
+        return EXIT_ERROR
+    except Exception:
+        # Python would exit with 1, which means "flagged" here.
+        _complain(f"pygarble: unexpected error\n{traceback.format_exc()}")
         return EXIT_ERROR
     finally:
         release_stdout(writer)

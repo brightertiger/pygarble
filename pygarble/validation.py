@@ -2,10 +2,24 @@
 
 import math
 from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeoutError
 from numbers import Real
 from typing import Any, Callable, List, Optional, TypeVar, Union
 
 T = TypeVar("T")
+
+if FutureTimeoutError is TimeoutError:  # Python 3.11 and later
+    BatchTimeoutError = TimeoutError
+else:
+
+    class BatchTimeoutError(  # type: ignore[no-redef]
+        FutureTimeoutError, TimeoutError
+    ):
+        """Both timeout classes, which are separate before Python 3.11."""
+
+    BatchTimeoutError.__name__ = BatchTimeoutError.__qualname__ = (
+        "TimeoutError"
+    )
 
 
 class NamesError(TypeError, ValueError):
@@ -100,15 +114,28 @@ def process_input(
     if not threads or threads == 1 or len(batch) < 10:
         return [function(text) for text in batch]
     # Bounded submission keeps worker memory independent of batch size.
-    # Timeouts propagate; Python threads cannot enforce a hard deadline.
+    # On timeout queued work is dropped and the call returns at once, but a
+    # thread that is already running cannot be killed and finishes by itself.
     results: List[T] = []
-    with ThreadPoolExecutor(max_workers=threads) as executor:
+    executor = ThreadPoolExecutor(max_workers=threads)
+    timed_out = False
+    try:
         for start in range(0, len(batch), threads * 2):
             futures = [
                 executor.submit(function, text)
                 for text in batch[start : start + threads * 2]
             ]
-            results.extend(
-                future.result(timeout=timeout) for future in futures
-            )
+            for future in futures:
+                try:
+                    results.append(future.result(timeout=timeout))
+                except FutureTimeoutError:
+                    if future.done() and future.exception() is not None:
+                        raise  # the function's own error, not our deadline
+                    timed_out = True
+                    # Caught as the builtin and as the futures class alike.
+                    raise BatchTimeoutError(
+                        f"no result within timeout_per_text={timeout} seconds"
+                    ) from None
+    finally:
+        executor.shutdown(wait=not timed_out, cancel_futures=timed_out)
     return results

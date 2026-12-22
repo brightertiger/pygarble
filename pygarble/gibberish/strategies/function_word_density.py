@@ -63,8 +63,9 @@ class FunctionWordDensityStrategy(BaseStrategy):
 
     def _tokenize(self, text: str) -> List[str]:
         """Lowercase alphabetic words; function words are kept at any
-        length so "a" and "I" count."""
-        words = re.findall(r"[a-zA-Z]+", text.lower())
+        length so "a" and "I" count. Diacritics are folded first so an
+        accented word stays one word."""
+        words = re.findall(r"[a-z]+", self._fold_diacritics(text).lower())
         return [
             w
             for w in words

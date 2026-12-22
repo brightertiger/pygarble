@@ -1,5 +1,6 @@
 """Deterministic aggregation with explicit English profiles."""
 
+import math
 import warnings
 from typing import (
     Any,
@@ -15,7 +16,7 @@ from typing import (
 
 from ..validation import finite_number, process_input, reject_string
 from .analysis import Analysis, Signal
-from .detector import GarbleDetector
+from .detector import GarbleDetector, _resolve_strategy
 from .fisher import combined_p_value, fisher_score, tail_p_value
 from .options import (
     _external_stacklevel,
@@ -102,7 +103,7 @@ def _resolve_members(
         raise ValueError("strategies must contain at least one strategy")
     members: List[Strategy] = []
     for given in strategies:
-        chosen = Strategy(given) if isinstance(given, str) else given
+        chosen = _resolve_strategy(given) if isinstance(given, str) else given
         if not isinstance(chosen, Strategy):
             raise ValueError(
                 "strategies must contain Strategy members or names, "
@@ -218,7 +219,7 @@ def _resolve_member_options(
 ) -> Dict[Strategy, Dict[str, Any]]:
     """Per-member options keyed by Strategy; warns on unknown settings."""
     options: Dict[Strategy, Dict[str, Any]] = {
-        (Strategy(key) if isinstance(key, str) else key): dict(value)
+        (_resolve_strategy(key) if isinstance(key, str) else key): dict(value)
         for key, value in (strategy_kwargs or {}).items()
     }
     if any(strategy not in members for strategy in options):
@@ -262,6 +263,25 @@ def _merged_options(
         for key, value in merged.items()
         if accepted is None or key in accepted
     }
+
+
+def _mean(
+    scores: Sequence[float], weights: Optional[Sequence[float]] = None
+) -> float:
+    """Weighted mean, never outside the scores' own range by rounding.
+
+    The sums are plain left-to-right sums on purpose: the benchmark code
+    reproduces these scores bit for bit, so only the clamp may differ.
+    """
+    if weights is None:
+        mean = sum(scores) / len(scores)
+    else:
+        # Scaling by the largest weight keeps huge finite weights from
+        # overflowing the sum.
+        scale = max(weights)
+        total = sum(weight / scale for weight in weights)
+        mean = sum(s * w / scale for s, w in zip(scores, weights)) / total
+    return min(max(mean, min(scores)), max(scores))
 
 
 class EnsembleDetector:
@@ -361,14 +381,8 @@ class EnsembleDetector:
             return False, 0.0
         scores = [signal.score for signal, _ in pairs]
         if self.voting == "weighted":
-            # Scaling by the largest weight keeps huge finite weights from
-            # overflowing the sum; pairs only hold positive weights here.
-            scale = max(weight for _, weight in pairs)
-            total = sum(weight / scale for _, weight in pairs)
-            score = (
-                sum(signal.score * weight / scale for signal, weight in pairs)
-                / total
-            )
+            # Pairs only hold positive weights here.
+            score = _mean(scores, [weight for _, weight in pairs])
         elif self.voting == "any":
             score = max(scores)
         elif self.voting == "all":
@@ -386,16 +400,20 @@ class EnsembleDetector:
             )
             score = fisher_score(p, self.fisher_alpha)
         else:
-            score = sum(scores) / len(scores)
+            score = _mean(scores)
         if self.voting == "majority":
-            return (
-                sum(value >= self.threshold for value in scores)
-                > len(scores) / 2,
-                score,
-            )
+            return self._majority_score(scores) >= self.threshold, score
         return score >= self.threshold, score
 
-    def _analyze_single(self, text: str) -> Analysis:
+    @staticmethod
+    def _majority_score(scores: Sequence[float]) -> float:
+        """The highest threshold more than half of the scores reach."""
+        return sorted(scores, reverse=True)[len(scores) // 2]
+
+    def _signals(
+        self, text: str
+    ) -> Tuple[Tuple[Signal, ...], List[Tuple[Signal, float]]]:
+        """Every member's signal, and the voting ones with their weights."""
         features = TextFeatures(text, self.allowlist)
         signals = tuple(
             detector._signal(features) for detector in self._detectors
@@ -405,6 +423,32 @@ class EnsembleDetector:
             for signal, weight in zip(signals, self.weights)
             if signal.applicable and (self.voting != "weighted" or weight > 0)
         ]
+        return signals, pairs
+
+    def _decision_scores(self, texts: List[str]) -> Union[float, List[float]]:
+        """What predict compares with the threshold; -inf on abstention.
+
+        That is the aggregate score, except under voting="majority".
+        """
+
+        def single(text: str) -> float:
+            _, pairs = self._signals(text)
+            if not pairs:
+                return -math.inf
+            if self.voting == "majority":
+                return self._majority_score([s.score for s, _ in pairs])
+            return self._aggregate(pairs)[1]
+
+        return process_input(
+            texts,
+            single,
+            self.threads,
+            self.timeout_per_text,
+            self.max_input_length,
+        )
+
+    def _analyze_single(self, text: str) -> Analysis:
+        signals, pairs = self._signals(text)
         decision, score = self._aggregate(pairs)
         return Analysis(
             decision,

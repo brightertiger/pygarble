@@ -1,10 +1,11 @@
 """Pick a decision threshold from labeled examples."""
 
+import math
 from bisect import bisect_left
 from dataclasses import dataclass, replace
 from typing import Any, Iterable, List, Optional, Sequence, Tuple
 
-from ..validation import unit_interval, validate_batch
+from ..validation import reject_string, unit_interval, validate_batch
 
 
 @dataclass(frozen=True)
@@ -58,10 +59,15 @@ def calibrate(
     max_false_positive_rate, which is required for and only accepted with
     that objective. If no candidate satisfies the limit, the cut 1.0 is
     recommended and recommended.false_positive_rate shows the unmet
-    constraint. Ties resolve to the highest threshold. Under
-    voting="majority" the ensemble decision counts member votes, so the
-    recommended threshold is applied per member; the report still measures
-    the aggregate score.
+    constraint. Ties resolve to the highest threshold.
+
+    The sweep runs over the value ``predict`` compares with the threshold,
+    so a detector rebuilt with the recommended threshold reproduces the
+    reported metrics on the same texts. That value is the score, except
+    under voting="majority", where it is the highest threshold that more
+    than half of the applicable members reach. Texts the detector abstains
+    on are never flagged, whatever the threshold. A custom detector only
+    needs a ``score`` method that takes a list of texts.
 
     The recommended threshold is the midpoint of the gap between the chosen
     cut and the highest score below it, so it is not itself an observed
@@ -74,19 +80,18 @@ def calibrate(
         garbled, clean, objective, max_false_positive_rate
     )
     # Sorted once so each candidate cut is counted by bisection.
-    garbled_scores: List[float] = sorted(detector.score(garbled_texts))
-    clean_scores: List[float] = sorted(detector.score(clean_texts))
+    score = getattr(detector, "_decision_scores", detector.score)
+    garbled_scores: List[float] = sorted(score(garbled_texts))
+    clean_scores: List[float] = sorted(score(clean_texts))
+    observed = (set(garbled_scores) | set(clean_scores)) - {-math.inf}
     if thresholds is None:
-        candidates = sorted(
-            set(garbled_scores) | set(clean_scores) | {0.0, 1.0}
-        )
+        candidates = sorted(observed | {0.0, 1.0})
     else:
         candidates = sorted(
             {unit_interval("threshold", t) for t in thresholds}
         )
     points = tuple(_point(t, garbled_scores, clean_scores) for t in candidates)
     best, fallback = _choose(points, limit, garbled_scores, clean_scores)
-    observed = set(garbled_scores) | set(clean_scores)
     if thresholds is None and not fallback and best.threshold in observed:
         best = _gap_midpoint(best, candidates)
     return CalibrationReport(
@@ -101,6 +106,8 @@ def _checked(
     max_false_positive_rate: Optional[float],
 ) -> Tuple[List[str], List[str], Optional[float]]:
     """Both samples as lists, and the false-positive limit (max_fpr only)."""
+    reject_string("garbled", garbled, "texts")
+    reject_string("clean", clean, "texts")
     garbled_texts = list(garbled)
     clean_texts = list(clean)
     if not garbled_texts or not clean_texts:
@@ -150,5 +157,7 @@ def _gap_midpoint(
     if not below:
         return best
     # No observed score lies strictly inside the gap, so every metric of
-    # the chosen cut holds at the midpoint too.
-    return replace(best, threshold=(max(below) + best.threshold) / 2)
+    # the chosen cut holds at the midpoint too, unless the two scores are
+    # neighbouring floats and the midpoint rounds down to the lower one.
+    midpoint = (max(below) + best.threshold) / 2
+    return replace(best, threshold=midpoint) if midpoint > max(below) else best

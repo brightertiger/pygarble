@@ -1,3 +1,4 @@
+import re
 from typing import Any, FrozenSet
 
 from ...validation import positive_int, unit_interval
@@ -10,6 +11,10 @@ CONSONANTS = frozenset("bcdfghjklmnpqrstvwxyz")
 # skipped; longer uppercase words (e.g. shouted gibberish) are analyzed
 # in lowercase instead of being silently dropped.
 MAX_ACRONYM_LENGTH = 6
+# A letter run bounded by punctuation or whitespace, so "(HTTP)" and
+# "HTML," read like "HTTP" and "HTML". Trailing digits are allowed
+# ("HTML5"); runs inside mixed codes ("X7KQ9WRT") are not words.
+_LETTER_RUN = re.compile(r"(?<![^\W_])[^\W\d_]+(?=\d*(?![^\W_]))")
 
 
 class VowelRatioStrategy(BaseStrategy):
@@ -56,22 +61,30 @@ class VowelRatioStrategy(BaseStrategy):
         self._validate_input(text)
         return self._letters(self._ascii_text(text)) >= self.min_length
 
+    @staticmethod
+    def _filter_bare_acronyms(text: str) -> str:
+        """Skip only acronyms that stand alone between spaces."""
+        return " ".join(
+            w
+            for w in text.split()
+            if not (1 < len(w) <= MAX_ACRONYM_LENGTH)
+            or not (w.isalpha() and w.isupper())
+        )
+
     def _filter_acronyms(self, text: str) -> str:
         """Skip short all-uppercase words (likely acronyms).
 
         Longer all-uppercase words are lowercased and analyzed normally so
         uppercase gibberish ("QWRTPZXCV") is not exempted wholesale.
         """
-        words = text.split()
-        filtered = []
-        for w in words:
-            if len(w) > 1 and w.isalpha() and w.isupper():
-                if len(w) <= MAX_ACRONYM_LENGTH:
-                    continue
-                filtered.append(w.lower())
-            else:
-                filtered.append(w)
-        return " ".join(filtered)
+
+        def replace(match: "re.Match[str]") -> str:
+            run = match.group()
+            if len(run) < 2 or not run.isupper():
+                return run
+            return "" if len(run) <= MAX_ACRONYM_LENGTH else run.lower()
+
+        return _LETTER_RUN.sub(replace, text)
 
     def _word_vowels(self, word: str) -> FrozenSet[str]:
         """Vowel set for a word: 'y' acts as a vowel in words that would
@@ -113,7 +126,16 @@ class VowelRatioStrategy(BaseStrategy):
         return max_run
 
     def _predict_proba_impl(self, text: str) -> float:
-        text = self._filter_acronyms(self._ascii_text(text))
+        text = self._ascii_text(text)
+        # Dropping an acronym inside punctuation may only remove evidence
+        # of garble. "nl_NL.ISO8859-1" without "NL" and "ISO" is a
+        # vowelless "nl", so the text with them kept bounds the score.
+        score = self._score(self._filter_acronyms(text))
+        if score > 0.0:
+            score = min(score, self._score(self._filter_bare_acronyms(text)))
+        return score
+
+    def _score(self, text: str) -> float:
         if self._letters(text) < self.min_length:
             return 0.0
         ratio = self._get_vowel_ratio(text)

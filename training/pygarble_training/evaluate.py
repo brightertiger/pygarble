@@ -254,6 +254,10 @@ def heldout_source(cfg, scorer):
     of its training sources), for this model and the evaluate.compare
     tables (scored on the same rows). -> report section or None."""
     p = cfg["bigfit"].get("test_rows") or run_dir(cfg, "heldout_rows.jsonl")
+    done = run_dir(cfg, "bigfit.json")
+    if os.path.exists(done):  # the file the fit drew or accepted
+        with open(done) as f:
+            p = json.load(f).get("test_rows") or p
     p = resolve(p)
     if not os.path.exists(p):
         return None

@@ -4,9 +4,12 @@ from typing import Any, List
 
 from ...validation import finite_number, positive_int
 from ..analysis import Evidence, Span
-from ..preprocessing import TextFeatures
+from ..preprocessing import TextFeatures, Token
 from ..scoring import word_log_probability
 from .base import BaseStrategy
+
+# Shorter tokens have too few bigrams to judge.
+_MIN_SCOREABLE = 4
 
 
 class LocalAnomalyStrategy(BaseStrategy):
@@ -27,18 +30,34 @@ class LocalAnomalyStrategy(BaseStrategy):
         if self.word_log_prob_threshold >= 0:
             raise ValueError("word_log_prob_threshold must be negative")
 
+    def applicable(self, text: str) -> bool:
+        self._validate_input(text)
+        return bool(self._scoreable_tokens(TextFeatures(text)))
+
+    def _scoreable_tokens(self, features: TextFeatures) -> List[Token]:
+        return [
+            token
+            for token in features.tokens
+            if not token.structured
+            and token.folded.isascii()
+            and not features.allows(token)
+            and len(token.folded) >= _MIN_SCOREABLE
+        ]
+
     def _evaluate_features(self, features: TextFeatures) -> Evidence:
-        candidates = {
-            (token.start, token.end): token
-            for token in features.novel
-            if token.folded.isascii()
+        scoreable = {
+            (token.start, token.end)
+            for token in self._scoreable_tokens(features)
         }
+        # Only words the dictionary cannot vouch for can be anomalous.
+        candidates = scoreable.intersection(
+            (token.start, token.end) for token in features.novel
+        )
         spans: List[Span] = []
         flags = []
         for token in features.tokens:
             bad = (token.start, token.end) in candidates and (
-                len(token.folded) >= 4
-                and word_log_probability(token.folded)
+                word_log_probability(token.folded)
                 < self.word_log_prob_threshold
             )
             flags.append(int(bad))
@@ -67,7 +86,7 @@ class LocalAnomalyStrategy(BaseStrategy):
                 )
         return Evidence(
             0.8 if spans else 0.0,
-            bool(candidates),
+            bool(scoreable),
             "localized_english_anomaly",
             tuple(spans),
         )

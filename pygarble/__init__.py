@@ -66,11 +66,7 @@ def __getattr__(name: str) -> _Any:
     from importlib import import_module
 
     module, attr = _LAZY[name]
-    try:
-        imported = import_module("." + module, __name__)
-    except ImportError as exc:
-        raise AttributeError(name) from exc
-    value = getattr(imported, attr)
+    value = getattr(import_module("." + module, __name__), attr)
     globals()[name] = value
     return value
 

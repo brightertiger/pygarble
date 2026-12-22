@@ -1165,30 +1165,54 @@ FALLBACK_NONLATIN = tuple(t for t, _ in FALLBACK_TEXT[1:])
 MOJIBAKE_LATIN = ("vi",)  # Latin languages whose words mostly carry marks
 
 
-def mojibake(rng, ctx, lang=None):
-    """A non-Latin row (or Vietnamese) written in one encoding and read in
-    another: most characters come out as junk."""
-    if lang is None:
-        langs = [
-            x
-            for x in _ctx_langs(ctx, "rows")
-            if lang_script(x) != "latin" or x in MOJIBAKE_LATIN
-        ]
-        lang = _pick_lang(rng, langs) if langs else None
-    for _try in range(4):
-        text, got = _row(rng, ctx, lang)
-        script = script_of(text)
-        if script != "latin" or got in MOJIBAKE_LATIN:
-            break
-    else:
-        text, got = rng.choice(FALLBACK_TEXT[1:])
-        script = script_of(text)
+def _mojibake_langs(ctx):
+    return [
+        x
+        for x in _ctx_langs(ctx, "rows")
+        if lang_script(x) != "latin" or x in MOJIBAKE_LATIN
+    ]
+
+
+def _garbled(text, out):
+    """Whether misreading `text` as `out` left junk: at least two characters,
+    and 35 percent of those shown (Vietnamese keeps its plain letters), are
+    not in the text. An ASCII crop such as "Windows 11" is unchanged."""
+    shown = [c for c in out if not c.isspace()]
+    junk = sum(c not in text for c in shown)
+    return junk >= max(2, 0.35 * len(shown))
+
+
+def _misread(rng, text):
+    """A crop of `text` and the same crop read in the wrong encoding."""
+    script = script_of(text)
     if script in UNSPACED_SCRIPTS:
         text = _crop_chars(rng, text, 4, 60)
     else:
         text = " ".join(_crop_words(rng, _words(text), 1, 25))
     written, read = rng.choice(MOJIBAKE_PATHS.get(script, MOJIBAKE_DEFAULT))
-    out = misdecode(text, written, read)
+    return text, misdecode(text, written, read)
+
+
+def mojibake(rng, ctx, lang=None):
+    """A non-Latin row (or Vietnamese) written in one encoding and read in
+    another: most characters come out as junk. A context without such a
+    language draws the row from its `shared` context, if it has one."""
+    if lang is None:
+        langs = _mojibake_langs(ctx)
+        if not langs and ctx is not None and ctx.shared is not None:
+            ctx = ctx.shared
+            langs = _mojibake_langs(ctx)
+        lang = _pick_lang(rng, langs) if langs else None
+    for _try in range(8):
+        text, got = _row(rng, ctx, lang)
+        if script_of(text) == "latin" and got not in MOJIBAKE_LATIN:
+            continue
+        text, out = _misread(rng, text)
+        if _garbled(text, out):
+            break
+    else:  # every crop of these texts comes out as junk
+        text, got = rng.choice(FALLBACK_TEXT[1:])
+        _text, out = _misread(rng, text)
     if rng.random() < 0.1:  # mangled twice
         out = to_mojibake(out, rng)
     return out, got
@@ -1820,8 +1844,11 @@ class Context:
     `clean(rng)` and `nonlatin(rng)` give (text, lang); `row(rng, lang)` a
     row of one language; `freq(lang)` that language's letter frequencies;
     `markov_of(lang)` its character model; `langs(kind)` the languages that
-    have rows, frequencies or a model. The old form Context(clean,
-    nonlatin, markov) over functions returning bare texts still works.
+    have rows, frequencies or a model. `shared` is an optional second
+    Context with rows of other languages, for a generator that has no use
+    for this one's (mojibake of a Latin-script language). The old form
+    Context(clean, nonlatin, markov) over functions returning bare texts
+    still works.
     """
 
     def __init__(
@@ -1837,6 +1864,7 @@ class Context:
         self.by_lang = by_lang or {}
         self.freqs = freqs or {}
         self.markovs = markovs or {}
+        self.shared = None
 
     @staticmethod
     def _pair(out):

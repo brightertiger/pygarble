@@ -5,6 +5,73 @@ All notable changes to pygarble are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Unexpected CLI errors now exit with code 2. They used to exit with 1, the
+  code that means "garbled", so a script that relied on 1 for them now sees 2.
+- `bigram_probability`: the default `threshold` is now 0.25 (was 0.3), and a
+  score of 0.5 lands exactly at it. Default decisions are unchanged; if you
+  pass `threshold=0.3` explicitly, the strategy is now stricter than before.
+- `letter_frequency`: `deviation_threshold` is chi-squared per letter, not
+  standard deviations as documented before. The default is now 2.0 (was 1.0)
+  and a score of 0.5 lands at it. Default decisions are unchanged; an explicit
+  value such as `deviation_threshold=1.0` no longer behaves as it did.
+- `repetition`: repeats are counted in words of every script, so a Latin term
+  repeated inside Russian or Chinese text is no longer mistaken for the whole
+  text, and a repeated non-Latin word is flagged the way a repeated English
+  word is.
+- `ngram_frequency`, `keyboard_pattern`, `letter_frequency` and
+  `pronounceability` abstain on words with no Latin letters. They used to
+  score such words as gibberish, so used alone they no longer flag Russian,
+  Greek or Arabic text.
+- CLI: `-t` with file inputs, and `--field` with `--format tsv` or
+  `--format text`, are now usage errors.
+
+### Fixed
+
+- Combining and spacing marks continue a word, so Indic words are no longer
+  split. Emoji variation selectors are dropped when folding.
+- `function_word_density`, `word_collocation`, `vowel_pattern`,
+  `consonant_sequence` and other strategies that split on ASCII letters fold
+  diacritics first, so "wörld" is one word.
+- Allowlist entries with hyphens, underscores, spaces, apostrophes or digits,
+  and non-Latin entries, now match. Such an entry matches only where the text
+  has it as written (ignoring case, repeated whitespace, apostrophe style and
+  accents); plain single words behave as before.
+- `calibrate()` ranks thresholds on the value the voting mode thresholds, so
+  the reported metrics hold for the recommended threshold, including under
+  `voting="majority"`. Abstentions count as never flagged, and a plain string
+  is rejected as either corpus.
+- `timeout_per_text` now returns on timeout without waiting, cancels queued
+  texts and raises an error that `except TimeoutError` catches on every Python
+  version (`concurrent.futures.TimeoutError` still catches it too). A text
+  already being scored cannot be interrupted.
+- `word_lookup` looks up English contractions and possessives by their base
+  word, knows "a" and "i", and abstains when the text has no Latin word.
+- Fewer false signals: `affix_detection` no longer raises the score for
+  finding an affix, `hex_string` exempts UUIDs in prose, `vowel_ratio` keeps
+  its acronym exemption next to punctuation and digits, and `symbol_ratio` no
+  longer counts combining marks and collapses underscore runs.
+- `local_anomaly` decides applicability from scoreable tokens and honours
+  multi-word allowlist entries.
+- `repetition`: `max_pattern_repeat=1` no longer matches every text.
+- `pattern_matching` and `repetition` no longer take quadratic time on long
+  non-letter runs, and `ngram_classifier` no longer caches words over 32
+  characters, which used unbounded memory on unspaced text.
+- Unknown strategy names give the same helpful error from `EnsembleDetector`
+  and the CLI as from `GarbleDetector`.
+- The CLI reports closed stdin and over-nested JSON clearly, and `--field`
+  no longer overwrites your own `pygarble` key; that line is an error.
+- An `ImportError` raised while loading a top-level name is no longer turned
+  into `AttributeError`, and `subword_classifier` reports a missing model
+  before a missing `tokenizers` package.
+- The ensemble mean is summed exactly and stays within the members' scores.
+- Training code (not shipped; the released models are unchanged): Latin-script
+  mojibake generation draws from all languages, builds abort on a missing
+  held-out source, resume caches follow the config, the subword fit excludes
+  the n-gram validation texts, and sampling no longer depends on `THREADS`.
+  Fixed-seed outputs change and old caches are recomputed.
+
 ## [0.12.2] - 2026-12-16
 
 ### Fixed

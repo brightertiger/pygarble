@@ -74,10 +74,6 @@ class HexStringStrategy(BaseStrategy):
             self._md5_pattern.match(text) or self._sha256_pattern.match(text)
         )
 
-    def _contains_uuid(self, text: str) -> bool:
-        """Check if text contains a UUID."""
-        return bool(self._uuid_pattern.search(text))
-
     def _contains_long_hex(self, text: str) -> float:
         """
         Check for long hexadecimal sequences.
@@ -172,13 +168,13 @@ class HexStringStrategy(BaseStrategy):
         if self._is_base64_like(text):
             return 0.9
 
+        token_count = len(text.split())
         # Check for UUID (but in context, might be OK)
-        if self._contains_uuid(text):
-            # If text is mostly UUID, it's garbled
-            # If UUID is embedded in normal text, might be OK
-            words = text.split()
-            if len(words) <= 2:
-                return 0.8
+        text, uuid_count = self._uuid_pattern.subn(" ", text)
+        if uuid_count and token_count <= 2 * uuid_count:
+            # Mostly UUIDs. One embedded in normal text is OK: it is
+            # stripped, and the checks below judge the rest.
+            return 0.8
 
         # Check for long hex sequences
         hex_score = self._contains_long_hex(text)

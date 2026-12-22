@@ -3,8 +3,8 @@
 import re
 import unicodedata
 from dataclasses import dataclass
-from functools import cached_property
-from typing import FrozenSet, List, Tuple
+from functools import cached_property, lru_cache
+from typing import Dict, FrozenSet, List, Set, Tuple
 
 # Latin letters that NFKD leaves whole. Some map to two letters, so the
 # folded string can be longer than the original; every consumer either
@@ -30,6 +30,15 @@ _LATIN_TRANSLITERATION = str.maketrans(
         "ı": "i",
     }
 )
+# Emoji and text presentation selectors (U+FE00 to U+FE0F) have combining
+# class 0, so the check below would keep them and "ok\ufe0f" would read as
+# outside the English alphabet.
+_LATIN_TRANSLITERATION.update(dict.fromkeys(range(0xFE00, 0xFE10), ""))
+
+
+# Characters typed for an apostrophe: curly, backtick, acute, modifier letter.
+# Apply it before fold_diacritics, which turns the acute accent into a space.
+APOSTROPHES = str.maketrans(dict.fromkeys("\u2019`\u00b4\u02bc", "'"))
 
 
 def fold_diacritics(text: str) -> str:
@@ -44,8 +53,11 @@ _ASCII_ALPHA = re.compile(r"[a-zA-Z]+")
 
 
 def ascii_alpha_words(text: str) -> List[str]:
-    """Lowercase ASCII-letter runs, the tokenizer several strategies share."""
-    return _ASCII_ALPHA.findall(text.lower())
+    """Lowercase ASCII-letter runs, the tokenizer several strategies share.
+
+    Diacritics are folded first, so "crêperie" stays one word.
+    """
+    return _ASCII_ALPHA.findall(fold_diacritics(text).lower())
 
 
 def title_case_ratio(text: str) -> float:
@@ -76,6 +88,72 @@ class Token:
     structured: bool = False
 
 
+def allowlist_entries(words: List[str]) -> FrozenSet[str]:
+    """The normalized allowlist TextFeatures matches text against."""
+    entries = set()
+    for word in words:
+        folded = fold_diacritics(word.translate(APOSTROPHES)).lower()
+        entries.add(folded)
+        if folded.isalpha() and not word.isalpha():
+            # Folding hid a symbol ("Foo\u2122" gives "footm"). The space keeps
+            # the entry from passing for a plain word in _phrases.
+            entries.add(folded + " ")
+    return frozenset(entries)
+
+
+@lru_cache(maxsize=4096)
+def _literal_char(char: str) -> str:
+    # An opening quote is also typed for an apostrophe. It stays out of the
+    # shared table, where word_lookup would read quoted words as endings.
+    char = "'" if char == "\u2018" else char.translate(APOSTROPHES)
+    return fold_diacritics(char).casefold()
+
+
+def _literal(text: str) -> Tuple[str, List[int]]:
+    """Text folded for literal matching, with each character's source index.
+
+    Case, diacritics and apostrophe style are folded and whitespace runs
+    collapse to one space; every other character is kept.
+    """
+    chars: List[str] = []
+    origins: List[int] = []
+    for index, source in enumerate(text):
+        for char in _literal_char(source):
+            if char.isspace():
+                if chars and chars[-1] == " ":
+                    continue
+                char = " "
+            chars.append(char)
+            origins.append(index)
+    return "".join(chars), origins
+
+
+def _splits_run(left: str, right: str) -> bool:
+    """Whether a cut between two characters splits a word or a number."""
+    if left.isdigit() or right.isdigit():
+        return left.isdigit() and right.isdigit()
+    return left.isalpha() and (
+        right.isalpha() or unicodedata.category(right)[0] == "M"
+    )
+
+
+@lru_cache(maxsize=16)
+def _phrases(
+    allowlist: FrozenSet[str],
+) -> Tuple[FrozenSet[str], Dict[str, List[int]]]:
+    """Entries that are not one plain word, and their lengths by first
+    character, so a lookup never walks the entries themselves."""
+    phrases = {
+        _literal(entry)[0].strip()
+        for entry in allowlist
+        if not entry.isalpha() and any(c.isalpha() for c in entry)
+    }
+    lengths: Dict[str, Set[int]] = {}
+    for phrase in phrases:
+        lengths.setdefault(phrase[0], set()).add(len(phrase))
+    return frozenset(phrases), {k: sorted(v) for k, v in lengths.items()}
+
+
 @dataclass(frozen=True)
 class TextFeatures:
     text: str
@@ -84,6 +162,42 @@ class TextFeatures:
     @cached_property
     def folded(self) -> str:
         return fold_diacritics(self.text).lower()
+
+    @cached_property
+    def _allowed_starts(self) -> FrozenSet[int]:
+        """Offsets where a token that starts there is allowlisted.
+
+        A plain word matches any token equal to it. Every other entry
+        matches only where the text spells it out, punctuation and digits
+        included.
+        """
+        if not self.allowlist:
+            return frozenset()
+        starts = {t.start for t in self.tokens if t.folded in self.allowlist}
+        phrases, lengths = _phrases(self.allowlist)
+        if not phrases:
+            return frozenset(starts)
+        literal, origins = _literal(self.text)
+        for begin, char in enumerate(literal):
+            if char not in lengths or (
+                begin and _splits_run(literal[begin - 1], char)
+            ):
+                continue
+            for length in lengths[char]:
+                end = begin + length
+                if end > len(literal):
+                    break
+                if literal[begin:end] in phrases and not (
+                    end < len(literal)
+                    and _splits_run(literal[end - 1], literal[end])
+                ):
+                    starts.update(range(origins[begin], origins[end - 1] + 1))
+        return frozenset(starts)
+
+    def allows(self, token: Token) -> bool:
+        """Whether one of ``tokens`` is allowlisted, alone or as part of a
+        multi-token entry."""
+        return token.start in self._allowed_starts
 
     @cached_property
     def scrubbed(self) -> str:
@@ -100,7 +214,7 @@ class TextFeatures:
             return self.text
         chars = list(self.text)
         for token in self.tokens:
-            if token.folded in self.allowlist:
+            if self.allows(token):
                 for index in range(token.start, token.end):
                     chars[index] = " "
         return "".join(chars)
@@ -110,7 +224,7 @@ class TextFeatures:
         return tuple(
             word
             for token in self.tokens
-            if not token.structured and token.folded not in self.allowlist
+            if not token.structured and not self.allows(token)
             for word in re.findall(r"[a-z]+", token.folded)
         )
 
@@ -130,8 +244,10 @@ class TextFeatures:
             )
             start = None
             for i, char in enumerate(raw + " "):
+                # Marks continue a word whatever their combining class:
+                # Indic vowel signs are spacing marks of class 0.
                 if char.isalpha() or (
-                    start is not None and unicodedata.combining(char)
+                    start is not None and unicodedata.category(char)[0] == "M"
                 ):
                     if start is None:
                         start = i
@@ -159,7 +275,7 @@ class TextFeatures:
             if not token.structured
             and not (token.text.isupper() and len(token.folded) <= 6)
             and token.folded not in ENGLISH_WORDS
-            and token.folded not in self.allowlist
+            and not self.allows(token)
         )
 
     @cached_property

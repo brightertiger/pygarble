@@ -93,6 +93,7 @@ class VowelPatternStrategy(BaseStrategy):
         return seq in self.VALID_LONG_VOWELS
 
     def _predict_proba_impl(self, text: str) -> float:
+        text = self._fold_diacritics(text)
         alpha_text = "".join(c.lower() for c in text if c.isalpha())
 
         if len(alpha_text) < self.min_length:

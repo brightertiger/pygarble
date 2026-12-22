@@ -18,7 +18,7 @@ from ._io import (
 
 
 def make_detector(args: argparse.Namespace) -> Any:
-    from .. import EnsembleDetector, GarbleDetector, Strategy
+    from .. import EnsembleDetector, GarbleDetector
     from ..gibberish.registry import LEARNED
 
     allowlist = load_allowlist(args.allowlist) if args.allowlist else None
@@ -31,7 +31,7 @@ def make_detector(args: argparse.Namespace) -> Any:
     try:
         if args.strategy:
             detector = GarbleDetector(
-                Strategy(args.strategy),
+                args.strategy,
                 threshold=args.threshold,
                 allowlist=allowlist,
                 strategy_kwargs=options,
@@ -99,6 +99,13 @@ def format_row(command: str, fmt: str, text: str, analysis: Any) -> str:
 
 
 def run_texts(args: argparse.Namespace, out: Any, err: Any) -> int:
+    if args.text is not None and args.inputs:
+        raise CliError("use either -t/--text or input files, not both")
+    if args.field is not None and args.format not in (None, "jsonl"):
+        raise CliError(
+            f"--field always prints JSONL; drop --format {args.format}"
+        )
+    fmt = args.format or ("jsonl" if args.command == "analyze" else "text")
     detector = make_detector(args)
     any_garbled = False
     had_error = False
@@ -109,15 +116,15 @@ def run_texts(args: argparse.Namespace, out: Any, err: Any) -> int:
         if args.field is None:
             analysis = detector.analyze(line)
             any_garbled = any_garbled or analysis.garbled
-            out.write(
-                format_row(args.command, args.format, line, analysis) + "\n"
-            )
+            out.write(format_row(args.command, fmt, line, analysis) + "\n")
             continue
         try:
             obj = json.loads(line)
             problem = field_problem(obj, args.field)
         except ValueError as error:
             problem = f"invalid JSON: {error}"
+        except RecursionError:
+            problem = "JSON is nested too deeply"
         if problem is not None:
             err.write(f"line {number}: {problem}\n")
             had_error = True
@@ -127,7 +134,13 @@ def run_texts(args: argparse.Namespace, out: Any, err: Any) -> int:
         any_garbled = any_garbled or analysis.garbled
         obj["pygarble"] = analysis_row(value, analysis)
         del obj["pygarble"]["text"]
-        out.write(json.dumps(obj, ensure_ascii=False) + "\n")
+        try:
+            row = json.dumps(obj, ensure_ascii=False)
+        except RecursionError:
+            err.write(f"line {number}: JSON is nested too deeply\n")
+            had_error = True
+            continue
+        out.write(row + "\n")
     if had_error:
         return EXIT_ERROR
     if args.command == "check" and any_garbled:

@@ -1,5 +1,6 @@
 """Single-strategy public API and shared input handling."""
 
+import math
 from enum import Enum
 from typing import (
     Any,
@@ -21,9 +22,20 @@ from ..validation import (
     validate_batch,
 )
 from .analysis import Analysis, Signal
-from .preprocessing import TextFeatures, fold_diacritics
+from .preprocessing import TextFeatures, allowlist_entries
 from .registry import Strategy, strategy_class
 from .strategies.base import BaseStrategy
+
+
+def _resolve_strategy(name: str) -> Strategy:
+    """The Strategy with this value; an unknown name lists the choices."""
+    try:
+        return Strategy(name)
+    except ValueError:
+        names = ", ".join(member.value for member in Strategy)
+        raise ValueError(
+            f"unknown strategy: {name}; choose from {names}"
+        ) from None
 
 
 class GarbleDetector:
@@ -44,7 +56,8 @@ class GarbleDetector:
         timeout_per_text only bounds work submitted to the thread pool,
         which is used for batches of 10 or more when ``threads`` is 2 or
         more. Single strings and small batches run inline and cannot be
-        interrupted.
+        interrupted. On timeout the call raises TimeoutError and drops
+        queued work, but a thread that is already running cannot be killed.
         """
         self.threshold = unit_interval("threshold", threshold)
         self.threads = (
@@ -62,13 +75,7 @@ class GarbleDetector:
             if finite_number("timeout_per_text", timeout_per_text) <= 0:
                 raise ValueError("timeout_per_text must be positive")
         if isinstance(strategy, str):
-            try:
-                strategy = Strategy(strategy)
-            except ValueError:
-                names = ", ".join(member.value for member in Strategy)
-                raise ValueError(
-                    f"unknown strategy: {strategy}; choose from {names}"
-                ) from None
+            strategy = _resolve_strategy(strategy)
         if not isinstance(strategy, Strategy):
             if isinstance(strategy, Enum):
                 raise NotImplementedError(
@@ -78,9 +85,7 @@ class GarbleDetector:
         reject_string("allowlist", allowlist, "words")
         words = list(allowlist) if allowlist is not None else []
         validate_batch(words)
-        self.allowlist: FrozenSet[str] = frozenset(
-            fold_diacritics(word).lower() for word in words
-        )
+        self.allowlist: FrozenSet[str] = allowlist_entries(words)
         self.strategy = strategy
         self.kwargs = dict(kwargs, **dict(strategy_kwargs or {}))
         self._strategy_instance = self._create_strategy_instance()
@@ -161,6 +166,23 @@ class GarbleDetector:
         return self._strategy_instance.evaluate(
             TextFeatures(text, self.allowlist)
         ).score
+
+    def _decision_scores(self, texts: List[str]) -> Union[float, List[float]]:
+        """What predict compares with the threshold; -inf on abstention."""
+
+        def single(text: str) -> float:
+            evidence = self._strategy_instance.evaluate(
+                TextFeatures(text, self.allowlist)
+            )
+            return evidence.score if evidence.applicable else -math.inf
+
+        return process_input(
+            texts,
+            single,
+            self.threads,
+            self.timeout_per_text,
+            self.max_input_length,
+        )
 
     def predict(self, X: Union[str, List[str]]) -> Union[bool, List[bool]]:
         return process_input(

@@ -10,7 +10,17 @@ _LAUGHTER = re.compile(
     r"(?:[hj][aeiou]){2,}[hj]?|(?:[aeiou]h){2,}[aeiou]?|(?:lo){2,}l?"
 )
 _RUN = re.compile(r"([a-z])\1{2,}")
-_EDGES = re.compile(r"^[^a-z]+|[^a-z]+$")
+
+
+def _strip_edges(token: str) -> str:
+    """The token without the characters outside a-z at either end. Scanned
+    from each end: an anchored regex is quadratic on "a1111...1a"."""
+    start, end = 0, len(token)
+    while start < end and not "a" <= token[start] <= "z":
+        start += 1
+    while end > start and not "a" <= token[end - 1] <= "z":
+        end -= 1
+    return token[start:end]
 
 
 def without_expressive(text: str) -> str:
@@ -18,7 +28,7 @@ def without_expressive(text: str) -> str:
     return " ".join(
         token
         for token in text.split()
-        if not expressive(_EDGES.sub("", token.lower()))
+        if not expressive(_strip_edges(token.lower()))
     )
 
 

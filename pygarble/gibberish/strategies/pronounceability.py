@@ -8,7 +8,22 @@ Analyzes if character sequences follow English phonotactic rules
 from typing import Any, Set
 
 from ...validation import parameter_value
+from ..preprocessing import TextFeatures
 from .base import BaseStrategy
+
+
+def has_latin(word: str) -> bool:
+    """Whether a folded word has a letter English letter statistics cover."""
+    return any("a" <= c <= "z" for c in word)
+
+
+def only_other_scripts(text: str) -> bool:
+    """Whether the text has words, none of them with a Latin letter."""
+    if text.isascii():
+        return False
+    tokens = TextFeatures(text).tokens
+    return bool(tokens) and not any(has_latin(t.folded) for t in tokens)
+
 
 # Valid English consonant clusters at word START
 # Based on English phonotactics
@@ -533,6 +548,11 @@ class PronouncabilityStrategy(BaseStrategy):
         if not 0.0 <= self.vowel_min_ratio <= 1.0:
             raise ValueError("vowel_min_ratio must be between 0.0 and 1.0")
 
+    def applicable(self, text: str) -> bool:
+        """Text written only in other scripts is no evidence either way."""
+        self._validate_input(text)
+        return not only_other_scripts(text)
+
     @staticmethod
     def _is_vowel(char: str, position: int) -> bool:
         """Check if a character acts as a vowel at a word position.
@@ -669,7 +689,10 @@ class PronouncabilityStrategy(BaseStrategy):
         novel = self._novel_words(text, skip_titlecase=True)
         # 2-3 letter unknowns are usually abbreviations ("sq", "ft"),
         # not words phonotactics can judge; hence the default of 4.
-        novel = [w for w in novel if len(w) >= self.min_word_length]
+        # Vowels are only known for a-z, so words in other scripts are out.
+        novel = [
+            w for w in novel if len(w) >= self.min_word_length and has_latin(w)
+        ]
         if not novel:
             return 0.0
         text = " ".join(novel)

@@ -21,7 +21,8 @@ Optional extras
   ``neural`` strategy. It downloads a model of about 108 MB on first use.
   For offline machines, see "Optional neural strategy" in
   :doc:`strategy-guide`. It also covers ``subword_classifier``.
-* ``multilingual`` adds only tokenizers, for ``subword_classifier``.
+* ``multilingual`` adds only tokenizers, for ``subword_classifier``, whose model
+  is not shipped yet, so for now it needs a model directory of your own.
 
 ``ngram_classifier`` is in the base install and needs neither.
 

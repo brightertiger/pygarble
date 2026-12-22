@@ -44,9 +44,14 @@ the ``1.0`` fallback is never moved to a midpoint.
 
 ``report.points`` lists precision, recall, F1 and false-positive rate at
 every candidate. Pass ``thresholds=[...]`` to sweep your own candidates
-instead; the recommended threshold is then one of them exactly. Under
-``voting="majority"`` the ensemble counts member votes, so the threshold
-applies per member; the report still measures the aggregate score.
+instead; the recommended threshold is then one of them exactly.
+
+The sweep ranks each text on the value the detector compares with the
+threshold, so a detector rebuilt with the recommended threshold reproduces
+the reported metrics on the same texts. That value is the score, except
+under ``voting="majority"``, where it is the highest threshold that more
+than half of the applicable members reach. Texts the detector abstains on
+are never flagged, whatever the threshold.
 
 The same sweep is available from the shell as ``pygarble calibrate``; see
 :doc:`cli`.

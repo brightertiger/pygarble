@@ -54,6 +54,8 @@ def load_allowlist(path: str) -> List[str]:
 
 
 def read_stdin() -> Iterator[str]:
+    if sys.stdin is None or getattr(sys.stdin, "closed", False):
+        raise CliError("cannot read stdin: it is closed")
     buffer = getattr(sys.stdin, "buffer", None)
     if buffer is None:
         yield from read_lines(sys.stdin)
@@ -63,6 +65,8 @@ def read_stdin() -> Iterator[str]:
     )
     try:
         yield from read_lines(wrapper)
+    except OSError as error:
+        raise CliError(f"cannot read stdin: {error}")
     finally:
         # Detach so collecting the wrapper never closes sys.stdin.
         wrapper.detach()
@@ -93,6 +97,10 @@ def field_problem(obj: Any, field: str) -> Optional[str]:
         return f"missing field '{field}'"
     if not isinstance(obj[field], str):
         return f"field '{field}' is not a string"
+    # Replace the result of an earlier run, never the user's own data.
+    earlier = obj.get("pygarble", {"garbled": None})
+    if not isinstance(earlier, dict) or "garbled" not in earlier:
+        return "the output key 'pygarble' is already in use"
     return None
 
 

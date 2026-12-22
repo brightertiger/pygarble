@@ -18,9 +18,10 @@ Check lines from stdin or files
    1
 
 Exit code 0 means nothing was flagged, 1 means at least one line was, 2
-means a usage or input error. Blank lines print ``insufficient``. Pass file
+means a usage, input or unexpected error. Blank lines print ``insufficient``. Pass file
 names to read files instead of stdin, where ``-`` means stdin, or pass
-``-t TEXT`` one or more times to evaluate literal texts.
+``-t TEXT`` one or more times to evaluate literal texts. Combining ``-t``
+with file inputs is a usage error.
 
 Scores and full analyses
 ------------------------
@@ -40,11 +41,16 @@ Options shared by ``check``, ``score`` and ``analyze``
 ------------------------------------------------------
 
 ``--profile NAME`` or ``--strategy NAME``, ``--threshold FLOAT``,
-``--allowlist FILE`` (one word per line, ``#`` comments), ``--format
+``--allowlist FILE`` (one entry per line, ``#`` comments), ``--format
 text|tsv|jsonl`` and ``--field NAME`` for JSON-lines input, which echoes
 each object with a ``pygarble`` key added. With a learned strategy
 (``--strategy neural``, ``ngram_classifier`` or ``subword_classifier``),
 ``--model NAME|DIR`` picks the model (see :doc:`strategy-guide`).
+
+``--field`` always prints JSON lines, so combining it with ``--format tsv``
+or ``--format text`` is a usage error. An existing ``pygarble`` key is
+replaced only when it is an earlier pygarble result; otherwise that line is
+reported as an error.
 
 .. code-block:: console
 

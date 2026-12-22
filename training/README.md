@@ -304,7 +304,8 @@ validation decisions match the float model. Outputs in `runs/<name>/`:
 (the fits, Platt and quantisation in `training` and `metrics`),
 `shares.json`, `report.json` (evaluate.py through `linear.Scorer`, the same
 tables as the transformer), `run.log` and `DONE` or `FAILED`. Features are
-cached under `linear.cache_dir`.
+cached under `linear.cache_dir`, in directories named by a hash of the
+settings they depend on (`cache_key`): a changed setting builds new ones.
 
 ### Linear v3: a large clean corpus, fitted out of core
 
@@ -350,7 +351,8 @@ validation set, held-out store, real checks) and the benchmark files as
 paths. Leipzig files are downloaded to `corpus.raw_dir` and deleted once
 read; Hub sources are read anonymously by row group. A rerun skips every
 source whose shard has `stats.json`, so an interrupted build resumes;
-chunk files of the fit are kept and reused the same way.
+chunk files, counts, pilot and fits of the model are kept and reused as
+long as the settings they depend on are unchanged.
 
 The fitted v3 (2026-12-04, shared box, 6 to 8 processes): corpus 83.2M
 training rows (English 15.8M, every other core language 2.5M to 3.4M;

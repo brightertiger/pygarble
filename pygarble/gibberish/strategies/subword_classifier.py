@@ -3,7 +3,7 @@ Linear classifier over pretrained multilingual subword pieces.
 
 Needs only the ``tokenizers`` package (``pip install
 'pygarble[multilingual]'``). The text is tokenized with a pretrained
-multilingual tokenizer shipped in ``pygarble/data/subword/``; the features
+multilingual tokenizer read from the model directory; the features
 are the distinct piece ids, hashed adjacent-id pairs and two binned shape
 measures (pieces per character, share of one-character pieces). The score
 is the logistic of a bias plus the scaled sum of their signed 8-bit
@@ -247,21 +247,23 @@ class SubwordClassifierStrategy(BaseStrategy):
 
     The score is the classifier's calibrated probability of gibberish.
     Learned weights, not rules in this package, decide what counts as
-    gibberish. The tokenizer and weights ship inside the package, so no
-    download happens.
+    gibberish. The tokenizer and weights are not bundled with the package
+    yet: pass ``model`` a directory holding them. Nothing is downloaded.
 
     Parameters
     ----------
     model : str, optional
-        ``"bundled"`` (default) for the model in ``pygarble/data/subword``,
-        or a directory holding ``tokenizer.json``,
-        ``subword_classifier.bin`` and ``subword_classifier.json``.
+        A directory holding ``tokenizer.json``, ``subword_classifier.bin``
+        and ``subword_classifier.json``. The default, ``"bundled"``, is
+        reserved for a model inside the package and raises
+        FileNotFoundError until one ships.
     """
 
     def __init__(self, **kwargs: Any):
         super().__init__(**kwargs)
-        require_packages(EXTRA, ("tokenizers",))
+        # The model first: installing the extra cannot supply a missing one.
         self.model: str = _check_model(kwargs.get("model", DEFAULT_MODEL))
+        require_packages(EXTRA, ("tokenizers",))
 
     def load(self) -> None:
         """Read the model now instead of on first use."""

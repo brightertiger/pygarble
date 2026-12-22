@@ -2,6 +2,7 @@ import re
 from typing import List, Set
 
 from .base import BaseStrategy
+from .pronounceability import has_latin, only_other_scripts
 
 KEYBOARD_ROWS = [
     "qwertyuiop",
@@ -103,8 +104,13 @@ class KeyboardPatternStrategy(BaseStrategy):
             len(word) >= 6 and _REPEATED_BIGRAM.search(word) for word in words
         )
 
+    def applicable(self, text: str) -> bool:
+        """Text written only in other scripts is no evidence either way."""
+        self._validate_input(text)
+        return not only_other_scripts(text)
+
     def _predict_proba_impl(self, text: str) -> float:
-        words = self._novel_words(text)
+        words = [w for w in self._novel_words(text) if has_latin(w)]
         trigrams = self._trigrams(words)
         keyboard_score = min(self._keyboard_ratio(trigrams) / 0.3, 1.0)
 

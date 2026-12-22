@@ -78,7 +78,7 @@ def _all_words_known(features: TextFeatures) -> bool:
     words = [
         token.folded
         for token in features.tokens
-        if not token.structured and token.folded not in features.allowlist
+        if not token.structured and not features.allows(token)
     ]
     return bool(words) and all(
         len(word) < 2 or word in ENGLISH_WORDS for word in words

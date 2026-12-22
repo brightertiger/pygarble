@@ -677,6 +677,13 @@ def main():
         sdir = real_dir if sid in real_cfg else src_dir
         if os.path.exists(os.path.join(sdir, f"{sid}.json")):
             ok.add(sid)
+    # the texts of a held-out source are excluded from every training row:
+    # without them the build would leak, so it stops (a rerun resumes)
+    missing = [
+        s for s in real_cfg if REAL_SOURCES[s].use == "holdout" and s not in ok
+    ]
+    if missing:
+        sys.exit(f"held-out sources failed, build stopped: {missing}")
     d["sources"] = {s: c for s, c in d["sources"].items() if s in ok}
     d["real"] = {s: c for s, c in real_cfg.items() if s in ok}
     holdouts = [s for s in d["real"] if REAL_SOURCES[s].use == "holdout"]

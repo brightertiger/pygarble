@@ -10,7 +10,23 @@ from typing import Any, List
 
 from ...data import ENGLISH_WORDS
 from ...validation import parameter_value
+from ..preprocessing import APOSTROPHES
 from .base import BaseStrategy
+
+# A word with its contraction endings ("we've", "couldn't've"), or an ending
+# whose word is missing because the allowlist blanked it.
+_ENDING = r"'(?:t|s|d|m|ll|re|ve)\b"
+_WORD = re.compile(
+    rf"([a-z]+)((?:{_ENDING})*)|{_ENDING}",
+    re.IGNORECASE,
+)
+# One-letter English words; the dictionary starts at two letters.
+_ONE_LETTER_WORDS = frozenset({"a", "i"})
+
+
+def _is_known(word: str) -> bool:
+    lower = word.lower()
+    return lower in ENGLISH_WORDS or lower in _ONE_LETTER_WORDS
 
 
 class WordLookupStrategy(BaseStrategy):
@@ -55,17 +71,40 @@ class WordLookupStrategy(BaseStrategy):
         if self.min_word_length < 1:
             raise ValueError("min_word_length must be at least 1")
 
+    def _normalize(self, text: str) -> str:
+        # Apostrophes first: folding turns the acute accent into a space.
+        return self._fold_diacritics(text.translate(APOSTROPHES))
+
     def _tokenize(self, text: str) -> List[str]:
         """Extract words from text, preserving case.
 
         Diacritics are folded first so accented words (café) match
         their ASCII dictionary entries (cafe) instead of being split
-        at the accent.
+        at the accent. A contraction or possessive gives one word, the
+        one it is built on (we've -> we, couldn't -> could).
         """
-        folded = self._fold_diacritics(text)
-        words = re.findall(r"[a-zA-Z]+", folded)
-        # Filter by minimum length
-        return [w for w in words if len(w) >= self.min_word_length]
+        words = []
+        for match in _WORD.finditer(self._normalize(text)):
+            word, endings = match.group(1), match.group(2)
+            if not word or len(word) < self.min_word_length:
+                continue
+            # "don" and "won" are entries themselves; "couldn" is not.
+            if (
+                endings[1:2] in ("t", "T")
+                and word[-1] in "nN"
+                and not _is_known(word)
+                and _is_known(word[:-1])
+            ):
+                word = word[:-1]
+            words.append(word)
+        return words
+
+    def applicable(self, text: str) -> bool:
+        """Abstain on texts with no Latin-letter word. Words below
+        min_word_length are not looked up but still count here."""
+        return any(
+            match.group(1) for match in _WORD.finditer(self._normalize(text))
+        )
 
     def _compute_unknown_ratio(self, text: str) -> float:
         """
@@ -84,7 +123,7 @@ class WordLookupStrategy(BaseStrategy):
 
         unknown_weight = 0.0
         for word in words:
-            if word.lower() in ENGLISH_WORDS:
+            if _is_known(word):
                 continue
             unknown_weight += 0.5 if word.istitle() else 1.0
 
