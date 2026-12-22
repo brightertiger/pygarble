@@ -2,25 +2,26 @@
 
 import math
 from enum import Enum
+from typing import List  # noqa: F401  (importable from here)
 from typing import (
     Any,
     Dict,
     FrozenSet,
     Iterable,
-    List,
     Mapping,
     Optional,
     Union,
 )
 
+from ..validation import process_input  # noqa: F401  (importable from here)
 from ..validation import (
     finite_number,
     positive_int,
-    process_input,
     reject_string,
     unit_interval,
     validate_batch,
 )
+from ._batch import _TextMethods
 from .analysis import Analysis, Signal
 from .preprocessing import TextFeatures, allowlist_entries
 from .registry import Strategy, strategy_class
@@ -38,7 +39,7 @@ def _resolve_strategy(name: str) -> Strategy:
         ) from None
 
 
-class GarbleDetector:
+class GarbleDetector(_TextMethods):
     def __init__(
         self,
         strategy: Union[Strategy, str],
@@ -145,67 +146,18 @@ class GarbleDetector:
             self._strategy_instance.model_version(),
         )
 
-    def analyze(
-        self, X: Union[str, List[str]]
-    ) -> Union[Analysis, List[Analysis]]:
-        return process_input(
-            X,
-            self._analyze_single,
-            self.threads,
-            self.timeout_per_text,
-            self.max_input_length,
-        )
-
-    def _predict_single(self, text: str) -> bool:
-        evidence = self._strategy_instance.evaluate(
-            TextFeatures(text, self.allowlist)
-        )
-        return evidence.applicable and evidence.score >= self.threshold
-
     def _score_single(self, text: str) -> float:
         return self._strategy_instance.evaluate(
             TextFeatures(text, self.allowlist)
         ).score
 
-    def _decision_scores(self, texts: List[str]) -> Union[float, List[float]]:
-        """What predict compares with the threshold; -inf on abstention."""
-
-        def single(text: str) -> float:
-            evidence = self._strategy_instance.evaluate(
-                TextFeatures(text, self.allowlist)
-            )
-            return evidence.score if evidence.applicable else -math.inf
-
-        return process_input(
-            texts,
-            single,
-            self.threads,
-            self.timeout_per_text,
-            self.max_input_length,
+    def _decision_score(self, text: str) -> float:
+        evidence = self._strategy_instance.evaluate(
+            TextFeatures(text, self.allowlist)
         )
+        return evidence.score if evidence.applicable else -math.inf
 
-    def predict(self, X: Union[str, List[str]]) -> Union[bool, List[bool]]:
-        return process_input(
-            X,
-            self._predict_single,
-            self.threads,
-            self.timeout_per_text,
-            self.max_input_length,
-        )
-
-    def predict_proba(
-        self, X: Union[str, List[str]]
-    ) -> Union[float, List[float]]:
-        """Return a heuristic score, not a calibrated probability."""
-        return process_input(
-            X,
-            self._score_single,
-            self.threads,
-            self.timeout_per_text,
-            self.max_input_length,
-        )
-
-    score = predict_proba
+    score = _TextMethods.predict_proba
 
 
 def __getattr__(name: str) -> Any:

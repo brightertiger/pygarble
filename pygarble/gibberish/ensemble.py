@@ -13,8 +13,11 @@ from typing import (
     Tuple,
     Union,
 )
+from typing import overload as _overload
 
-from ..validation import finite_number, process_input, reject_string
+from ..validation import process_input  # noqa: F401  (importable from here)
+from ..validation import finite_number, reject_string
+from ._batch import _TextMethods
 from .analysis import Analysis, Signal
 from .detector import GarbleDetector, _resolve_strategy
 from .fisher import combined_p_value, fisher_score, tail_p_value
@@ -270,8 +273,9 @@ def _mean(
 ) -> float:
     """Weighted mean, never outside the scores' own range by rounding.
 
-    The sums are plain left-to-right sums on purpose: the benchmark code
-    reproduces these scores bit for bit, so only the clamp may differ.
+    Keep the built-in sum, which adds plainly before Python 3.12 and with
+    error compensation since: the benchmark code reproduces the 3.12 result
+    bit for bit, so only the clamp may differ.
     """
     if weights is None:
         mean = sum(scores) / len(scores)
@@ -284,7 +288,7 @@ def _mean(
     return min(max(mean, min(scores)), max(scores))
 
 
-class EnsembleDetector:
+class EnsembleDetector(_TextMethods):
     """Combine several strategies under one voting rule.
 
     voting="fisher" reads each applicable member's score against that
@@ -376,9 +380,10 @@ class EnsembleDetector:
 
     def _aggregate(
         self, pairs: List[Tuple[Signal, float]]
-    ) -> Tuple[bool, float]:
+    ) -> Tuple[float, float]:
+        """What predict compares with the threshold, and the score."""
         if not pairs:
-            return False, 0.0
+            return -math.inf, 0.0
         scores = [signal.score for signal, _ in pairs]
         if self.voting == "weighted":
             # Pairs only hold positive weights here.
@@ -402,8 +407,8 @@ class EnsembleDetector:
         else:
             score = _mean(scores)
         if self.voting == "majority":
-            return self._majority_score(scores) >= self.threshold, score
-        return score >= self.threshold, score
+            return self._majority_score(scores), score
+        return score, score
 
     @staticmethod
     def _majority_score(scores: Sequence[float]) -> float:
@@ -425,31 +430,16 @@ class EnsembleDetector:
         ]
         return signals, pairs
 
-    def _decision_scores(self, texts: List[str]) -> Union[float, List[float]]:
-        """What predict compares with the threshold; -inf on abstention.
+    def _decision_score(self, text: str) -> float:
+        return self._aggregate(self._signals(text)[1])[0]
 
-        That is the aggregate score, except under voting="majority".
-        """
-
-        def single(text: str) -> float:
-            _, pairs = self._signals(text)
-            if not pairs:
-                return -math.inf
-            if self.voting == "majority":
-                return self._majority_score([s.score for s, _ in pairs])
-            return self._aggregate(pairs)[1]
-
-        return process_input(
-            texts,
-            single,
-            self.threads,
-            self.timeout_per_text,
-            self.max_input_length,
-        )
+    def _score_single(self, text: str) -> float:
+        return self._analyze_single(text).score
 
     def _analyze_single(self, text: str) -> Analysis:
         signals, pairs = self._signals(text)
-        decision, score = self._aggregate(pairs)
+        value, score = self._aggregate(pairs)
+        decision = value >= self.threshold
         return Analysis(
             decision,
             score,
@@ -468,20 +458,9 @@ class EnsembleDetector:
             ),
         )
 
-    def analyze(
-        self, X: Union[str, List[str]]
-    ) -> Union[Analysis, List[Analysis]]:
-        return process_input(
-            X,
-            self._analyze_single,
-            self.threads,
-            self.timeout_per_text,
-            self.max_input_length,
-        )
-
     def _predict_single(self, text: str) -> bool:
         if self.voting not in ("any", "all"):
-            return self._analyze_single(text).garbled
+            return super()._predict_single(text)
         features = TextFeatures(text, self.allowlist)
         applicable = False
         for detector in self._detectors:
@@ -496,14 +475,11 @@ class EnsembleDetector:
                 return False
         return applicable and self.voting == "all"
 
-    def predict(self, X: Union[str, List[str]]) -> Union[bool, List[bool]]:
-        return process_input(
-            X,
-            self._predict_single,
-            self.threads,
-            self.timeout_per_text,
-            self.max_input_length,
-        )
+    @_overload
+    def predict_proba(self, X: str) -> float: ...
+
+    @_overload
+    def predict_proba(self, X: List[str]) -> List[float]: ...
 
     def predict_proba(
         self, X: Union[str, List[str]]
@@ -515,13 +491,7 @@ class EnsembleDetector:
         Under voting='fisher' the score maps the combined null p-value;
         it is not the probability that the text is garbled.
         """
-        return process_input(
-            X,
-            lambda text: self._analyze_single(text).score,
-            self.threads,
-            self.timeout_per_text,
-            self.max_input_length,
-        )
+        return super().predict_proba(X)
 
     score = predict_proba
 
