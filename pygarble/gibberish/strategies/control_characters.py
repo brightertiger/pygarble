@@ -5,20 +5,13 @@ from typing import Any, List
 
 from ...validation import positive_int
 from ..analysis import Evidence, Span
-from ..preprocessing import TextFeatures
-from .base import BaseStrategy, EvidenceStrategy  # noqa: F401
-
-
-def _is_artifact(char: str) -> bool:
-    category = unicodedata.category(char)
-    return (
-        (category == "Cc" and char not in "\t\r\n")
-        or category == "Cs"
-        or char == "\ufffd"
-    )
+from ..preprocessing import TextFeatures, is_artifact
+from .base import BaseStrategy, EvidenceStrategy, Kind  # noqa: F401
 
 
 class ControlCharactersStrategy(EvidenceStrategy):
+    kind = Kind.RAW
+
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.max_combining_run = positive_int(
@@ -30,7 +23,7 @@ class ControlCharactersStrategy(EvidenceStrategy):
         # empty-input shortcut would hide text made only of them.
         text = features.text
         self._validate_input(text)
-        if text.strip() or not any(_is_artifact(char) for char in text):
+        if text.strip() or not any(is_artifact(char) for char in text):
             return super().evaluate(features)
         if self._is_extremely_long_string(text):
             return Evidence(1.0, True, "explicit_length_policy")
@@ -40,7 +33,7 @@ class ControlCharactersStrategy(EvidenceStrategy):
         spans: List[Span] = []
         run = 0
         for index, char in enumerate(features.text):
-            if _is_artifact(char):
+            if is_artifact(char):
                 spans.append(
                     Span(index, index + 1, "control_or_decoding_artifact")
                 )

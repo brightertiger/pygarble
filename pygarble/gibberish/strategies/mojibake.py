@@ -8,7 +8,7 @@ import unicodedata
 from typing import Any, List, Tuple
 
 from ...validation import parameter_value
-from .base import BaseStrategy
+from .base import BaseStrategy, Kind
 
 # Common mojibake byte patterns: (corrupted bytes, description)
 # These occur when UTF-8 is incorrectly decoded as Latin-1 or Windows-1252
@@ -71,6 +71,8 @@ class MojibakeStrategy(BaseStrategy):
     >>> detector.predict_proba("hello") < 0.5  # Clean text
     True
     """
+
+    kind = Kind.RAW
 
     def __init__(self, **kwargs: Any):
         super().__init__(**kwargs)

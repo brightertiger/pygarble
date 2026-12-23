@@ -11,7 +11,7 @@ from collections import Counter
 from typing import Any, Dict, List, Set
 
 from ...validation import parameter_value
-from .base import BaseStrategy
+from .base import BaseStrategy, Kind
 
 # Common homoglyphs: characters that look like Latin but are from other scripts
 # Format: {lookalike_char: (latin_equivalent, script_name)}
@@ -120,6 +120,8 @@ class UnicodeScriptStrategy(BaseStrategy):
     >>> detector.predict("paypal")  # All Latin
     False
     """
+
+    kind = Kind.RAW
 
     def __init__(self, **kwargs: Any):
         super().__init__(**kwargs)

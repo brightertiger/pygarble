@@ -1,11 +1,13 @@
 import re
 from abc import ABC, abstractmethod
 from collections import Counter
+from dataclasses import replace
+from enum import Enum
 from typing import Any, Dict
 
 from ..._compat import forward_removed
 from ...validation import finite_number, positive_int
-from ..analysis import MODEL_VERSION, Evidence
+from ..analysis import MODEL_VERSION, Evidence, Span
 from ..options import validate_options
 from ..preprocessing import TextFeatures, fold_diacritics
 
@@ -17,7 +19,15 @@ _WHITESPACE_PATTERN = re.compile(r"\s")
 _URL_PREFIXES = ("http://", "https://", "ftp://", "file://", "data:", "www.")
 
 
+class Kind(Enum):
+    """What a strategy is asked about."""
+
+    TEXT = "text"  # the canonical text (TextFeatures.canonical)
+    RAW = "raw"  # the text as given, for evidence canonical text drops
+
+
 class BaseStrategy(ABC):
+    kind: Kind = Kind.TEXT
     # Strategies whose allowlisted letters can only lower their score read
     # the raw text instead of the allowlist-scrubbed text.
     scrub_allowlist: bool = True
@@ -105,12 +115,21 @@ class BaseStrategy(ABC):
         self._validate_input(features.text)
         if not features.text.strip():
             return Evidence(0.0, False, "empty_input")
-        if self._is_extremely_long_string(features.text):
+        view = features if self.kind is Kind.RAW else features.canonical
+        if self._is_extremely_long_string(view.text):
             return Evidence(1.0, True, "explicit_length_policy")
-        result = self._evaluate_features(features)
+        result = self._evaluate_features(view)
         score = finite_number("strategy score", result.score)
         if not 0.0 <= score <= 1.0:
             raise ValueError("strategy score must be between 0.0 and 1.0")
+        if result.spans and view.origins is not None:
+            result = replace(
+                result,
+                spans=tuple(
+                    Span(*view.original_range(s.start, s.end), s.reason)
+                    for s in result.spans
+                ),
+            )
         return result
 
     def _subject(self, features: TextFeatures) -> str:

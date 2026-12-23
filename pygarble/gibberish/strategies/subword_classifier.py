@@ -32,7 +32,7 @@ from ..learned import (
     without_surrogates,
 )
 from ..preprocessing import TextFeatures
-from .base import BaseStrategy
+from .base import BaseStrategy, Kind
 
 FORMAT = 1
 EXTRA = "multilingual"
@@ -258,6 +258,8 @@ class SubwordClassifierStrategy(BaseStrategy):
         reserved for a model inside the package and raises
         FileNotFoundError until one ships.
     """
+
+    kind = Kind.RAW
 
     def __init__(self, **kwargs: Any):
         super().__init__(**kwargs)
