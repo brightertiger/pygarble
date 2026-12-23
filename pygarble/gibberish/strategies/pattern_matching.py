@@ -3,7 +3,7 @@ from typing import Any, Dict, Pattern
 
 from ...data import ENGLISH_WORDS
 from ...validation import parameter_value
-from .base import BaseStrategy
+from .base import BaseStrategy, Kind
 
 # Laughter written out: "hahaha", "hehehe", "ahahah", "jajaja", "lololol".
 _LAUGHTER = re.compile(
@@ -46,6 +46,8 @@ def expressive(word: str) -> bool:
 
 
 class PatternMatchingStrategy(BaseStrategy):
+    kind = Kind.PATTERN
+
     DEFAULT_PATTERNS: Dict[str, str] = {
         "special_chars": r"[^a-zA-Z0-9\s]{3,}",
         "repeated_chars": r"([a-zA-Z])\1{3,}",

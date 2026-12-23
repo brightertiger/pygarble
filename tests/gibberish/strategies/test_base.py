@@ -71,4 +71,5 @@ def test_text_only_subclasses_keep_working():
     mash = "xkcdq qwfpg zxcvb"
     whole = PronounceabilityStrategy().predict_proba(mash)
     assert whole > 0
-    assert _HalvedPronounceability().predict_proba(mash) == whole / 2
+    # The hook answers for each word; the shared layer adds the answers up.
+    assert 0 < _HalvedPronounceability().predict_proba(mash) < whole

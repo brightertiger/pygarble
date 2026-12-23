@@ -89,7 +89,11 @@ PARAMETERS = {
         "max_string_length",
         "min_length",
     ],
-    "ControlCharactersStrategy": ["max_combining_run", "max_string_length"],
+    "ControlCharactersStrategy": [
+        "by_amount",
+        "max_combining_run",
+        "max_string_length",
+    ],
     "AffixDetectionStrategy": [
         "max_string_length",
         "min_affix_ratio",
@@ -124,6 +128,7 @@ PARAMETERS = {
     ],
     "EntropyBasedStrategy": ["max_string_length"],
     "MojibakeStrategy": [
+        "by_amount",
         "check_replacement_char",
         "max_string_length",
         "pattern_threshold",

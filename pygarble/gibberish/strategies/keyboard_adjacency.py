@@ -3,7 +3,7 @@ from typing import Any
 
 from ...data import ENGLISH_WORDS
 from ...validation import parameter_value
-from .base import BaseStrategy
+from .base import BaseStrategy, Kind
 
 _WORD_PATTERN = re.compile(r"[a-z0-9]+")
 
@@ -57,6 +57,8 @@ class KeyboardAdjacencyStrategy(BaseStrategy):
         >>> detector.predict("typewriter repairs")
         False
     """
+
+    kind = Kind.PATTERN
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)

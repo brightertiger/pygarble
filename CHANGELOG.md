@@ -5,8 +5,35 @@ All notable changes to pygarble are documented here. The format follows
 
 ## [Unreleased]
 
+### Breaking
+
+- Scores and verdicts change for most strategies and for every profile except
+  `corruption` and `spoofing`. Tune your thresholds again. Names, signatures,
+  options and old pickles keep working. The strategies that judge words now
+  share one evidence layer, so small edits (letter case, an added digit, an
+  invisible character) no longer swing a verdict.
+- One stray damaged character (mojibake, a control character, U+FFFD) no longer
+  flags a text in the `english` and `english_extended` profiles; several do.
+  `Analysis.damage` lists every one, and `corruption` still flags the first.
+- Identifiers are recognised by their shape (URLs, e-mail addresses, paths,
+  UUIDs, JWTs, hex, base64) and are not evidence of gibberish. Random strings
+  that mix letters and digits without such a shape are now flagged.
+- The English profiles flag other languages more often, most of all Polish,
+  Turkish and Dutch. Use `ngram_classifier` or `neural` for those.
+- `skip_known_words` (`log_likelihood_ratio`) and `window_words`
+  (`local_anomaly`) are accepted and have no effect: known words never carry
+  evidence.
+- Defaults: `local_anomaly` judges words from 4 letters (was 8), and
+  `cross_parsing`, `primed_compression`, `ngram_rank` and `permutation_test`
+  judge text from 4 letters (was 8).
+
 ### Added
 
+- `Analysis.damage`: the damaged characters found, whether or not they decided
+  the verdict.
+- `by_amount` option for `mojibake` and `control_characters`: the score grows
+  with the amount of damage. The default is `False`; the `english` and
+  `english_extended` profiles set it.
 - `EnsembleDetector.combine(scores)` votes on one precomputed score per
   member, in member order; `None` abstains.
 

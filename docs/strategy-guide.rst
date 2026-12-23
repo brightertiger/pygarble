@@ -107,14 +107,38 @@ rate. Otherwise, measure a threshold on labelled rows of your own data with
 :doc:`calibration`. The datasets are English and short; results on long
 documents and other languages are not measured.
 
+How word evidence is added up
+-----------------------------
+
+Most strategies judge words, and they share one evidence layer, so the same
+text gets the same treatment from each of them:
+
+1. **One canonical text.** Invisible characters are dropped, compatibility
+   characters and curly apostrophes are replaced by plain ones, and accents
+   are composed. Spans still point into your original string.
+2. **Pieces with a weight.** The text is cut into words. A known word weighs
+   nothing. A word one edit from a known word, a capitalised word (likely a
+   name), a short acronym and a hashtag weigh less than an unknown word.
+   URLs, e-mail addresses, paths, UUIDs, JWTs, hex and base64 are recognised
+   by their shape and left out, as are allowlisted words.
+3. **One question.** The strategy's own rule says how odd each piece is.
+4. **One sum.** The score is ``M / (M + 0.52 + 0.0085 * letters)``, where
+   ``M`` is the evidence in letters. A long unknown word outweighs a short
+   one, one odd word does not flag a page, and in text over 600 letters the
+   strongest 600-letter window decides.
+
+No single character or word switches the score between extremes. A strategy's
+options still set its own rule for one word; they no longer set the share of
+the text that must be bad, except ``word_lookup``'s ``unknown_threshold``.
+
 Lexical and statistical strategies
 ----------------------------------
 
 * ``word_lookup`` folds diacritics (and transliterates ø æ œ ß ẞ ł đ þ ı;
   ð stays unfolded because it leads mojibake emoji) and checks Latin-letter words of at least
-  two letters against the embedded dictionary. Unknown title-cased words
-  contribute half weight. The default score is the weighted unknown fraction;
-  a score of at least 0.5 flags the input. No eligible tokens yields zero,
+  two letters against the embedded dictionary. The score reaches 0.5 when
+  unknown words hold a little more than ``unknown_threshold`` (default 0.5)
+  of the letters. No eligible tokens yields zero,
   which is not evidence of linguistic understanding. Word lookup is not a
   member of the ``english``, ``english_extended`` or ``legacy`` profiles; it
   is a member of the opt-in ``english_fusion`` profile described below.
@@ -123,11 +147,11 @@ Lexical and statistical strategies
   not contribute novelty evidence. Unlikely transitions increase the score.
 * ``log_likelihood_ratio`` compares English bigram likelihood with a uniform
   reference. Its sigmoid maps that statistic to a heuristic score, not a
-  calibrated probability. The ``english`` and ``english_extended`` profiles
-  set ``skip_known_words``, so text made only of known words is not flagged
-  on character statistics alone.
-* ``word_anomaly`` scores suspicious eligible tokens individually and reports
-  their fraction, limiting dilution by surrounding ordinary prose.
+  calibrated probability. Text made only
+  of known words is never flagged on character statistics, so the
+  ``skip_known_words`` option is accepted but has no effect.
+* ``word_anomaly`` judges each unfamiliar word on its own, so one mashed word
+  in a sentence still registers.
 * ``entropy_based`` combines character entropy and bigram improbability.
 
 Scores are strategy-specific evidence. Named English ensembles use ``any``
@@ -172,9 +196,11 @@ Spanish sentences scored above 0.5 on ``cross_parsing`` and
 ``primed_compression`` while others did not, and romanised Hindi and
 Indonesian crossed 0.5 more often. Text in other scripts has no ASCII letters
 and is not scored (it reports ``insufficient_evidence``). They need at least
-8 letters (``min_length``) and become more reliable as text gets longer; text
+4 letters (``min_length``) and become more reliable as text gets longer; text
 beyond 127 characters is split into windows and the median window decides, so
-one odd passage in a long document does not flag it.
+one odd passage in a long document does not flag it. They read known words
+too, because word order is their evidence, but the score is scaled down when
+the text is very short or nearly all of its words are known.
 
 Fisher voting and the english_fusion profile
 --------------------------------------------
@@ -250,12 +276,31 @@ flagged. This strategy belongs to ``english``, ``english_extended``,
 artifact scores 0.9; otherwise the score is 0.0. A detector threshold above 0.9
 therefore suppresses these detections. These are fixed heuristic scores.
 
+Damage by amount
+~~~~~~~~~~~~~~~~
+
+``control_characters`` and ``mojibake`` take ``by_amount`` (default ``False``).
+With ``True`` the score grows with the square of the number of damaged
+characters for the length of the text, so one stray character in a sentence is
+noise and several decide. The ``english`` and ``english_extended`` profiles
+set it; ``corruption`` and ``llm_output`` flag on the first damaged character.
+
+.. code-block:: python
+
+   from pygarble.gibberish import EnsembleDetector
+
+   text = "Please read the report\x00 before the meeting."
+   result = EnsembleDetector().analyze(text)
+   assert result.garbled is False
+   assert [text[s.start:s.end] for s in result.damage] == ["\x00"]
+   assert EnsembleDetector(profile="corruption").predict(text) is True
+
 Localized anomalies: new in 0.11.0
 ----------------------------------
 
-``Strategy.LOCAL_ANOMALY`` finds severe unfamiliar tokens or clusters of suspicious
-tokens in otherwise readable English. It uses the bundled English dictionary,
-shared bigram likelihood, and bounded token windows. It belongs to
+``Strategy.LOCAL_ANOMALY`` finds severely unlikely words in otherwise readable
+English. It uses the bundled English dictionary and shared bigram likelihood,
+with a stricter bar than ``word_anomaly``. It belongs to
 ``english_extended`` and ``llm_output`` and can also be selected independently.
 
 .. code-block:: python
@@ -265,9 +310,8 @@ shared bigram likelihood, and bounded token windows. It belongs to
    detector = GarbleDetector(
        Strategy.LOCAL_ANOMALY,
        strategy_kwargs={
-           "min_word_length": 8,
+           "min_word_length": 4,
            "word_log_prob_threshold": -5.5,
-           "window_words": 4,
        },
    )
    text = "Please review qxzjkwpvm before delivery."
@@ -275,15 +319,12 @@ shared bigram likelihood, and bounded token windows. It belongs to
    assert result.garbled is True
    assert any(text[s.start:s.end] == "qxzjkwpvm" for s in result.spans)
 
-The example shows the defaults. ``min_word_length`` is the minimum length for an
-individual severe-token span; windows can use suspicious tokens of at least four
-characters. ``word_log_prob_threshold`` must be finite and negative; a more
-negative value requires a lower likelihood. ``window_words`` must be an integer
-from 1 to 32. A window requires at least two suspicious tokens, so choosing 1
-disables window detections while retaining individual-token checks.
+The example shows the defaults. ``min_word_length`` is the shortest word
+judged. ``word_log_prob_threshold`` must be finite and negative; a more
+negative value requires a lower likelihood. ``window_words`` is accepted for
+compatibility and has no effect: the shared layer weighs every bad word.
 
-Detected anomalies score 0.8. Dictionary words, allowlisted terms, and structured
-tokens excluded by shared preprocessing do not become suspicious candidates.
+Dictionary words, allowlisted terms and identifiers are not candidates.
 This is not a grammaticality or semantic-coherence check, and rare English words
 can still produce false positives.
 

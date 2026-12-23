@@ -11,7 +11,7 @@ from typing import Any, List
 from ...data import ENGLISH_WORDS
 from ...validation import parameter_value
 from ..preprocessing import APOSTROPHES
-from .base import BaseStrategy
+from .base import BaseStrategy, Kind
 
 # A word with its contraction endings ("we've", "couldn't've"), or an ending
 # whose word is missing because the allowlist blanked it.
@@ -33,15 +33,16 @@ class WordLookupStrategy(BaseStrategy):
     """
     Detect garbled text by checking words against a dictionary.
 
-    This strategy tokenizes input text and checks what proportion
-    of words appear in the embedded English word set (49,330 words
-    derived from Peter Norvig's word frequency list).
+    The score grows with the share of the letters in words missing from
+    the embedded English word set (49,330 words derived from Peter
+    Norvig's word frequency list). Names, acronyms and words one edit from
+    a known word count for less.
 
     Parameters
     ----------
     unknown_threshold : float, optional
-        Proportion of unknown words above which text is considered
-        garbled. Default is 0.5 (50% unknown words).
+        Share of the letters in unknown words above which text is
+        considered garbled. Default is 0.5 (50% of the letters).
 
     min_word_length : int, optional
         Minimum word length to check. Shorter words are ignored.
@@ -53,9 +54,11 @@ class WordLookupStrategy(BaseStrategy):
     >>> detector = GarbleDetector(Strategy.WORD_LOOKUP)
     >>> detector.predict("hello world")
     False
-    >>> detector.predict("xyzzy plugh")
+    >>> detector.predict("xyzzy plugh frobnitz")
     True
     """
+
+    kind = Kind.SHARE
 
     def __init__(self, **kwargs: Any):
         super().__init__(**kwargs)
@@ -99,7 +102,11 @@ class WordLookupStrategy(BaseStrategy):
             words.append(word)
         return words
 
-    def applicable(self, text: str) -> bool:
+    def _share(self) -> float:
+        # The layer flags text whose odd letters pass this share.
+        return self.unknown_threshold
+
+    def _judges(self, text: str) -> bool:
         """Abstain on texts with no Latin-letter word. Words below
         min_word_length are not looked up but still count here."""
         return any(

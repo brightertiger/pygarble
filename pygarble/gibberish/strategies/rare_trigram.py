@@ -11,7 +11,7 @@ from typing import Any
 
 from ...validation import positive_int, unit_interval
 from ..preprocessing import ascii_alpha_words
-from .base import BaseStrategy
+from .base import BaseStrategy, Kind
 
 
 class RareTrigramStrategy(BaseStrategy):
@@ -21,6 +21,8 @@ class RareTrigramStrategy(BaseStrategy):
     Uses a curated list of 3-letter combinations that essentially never
     appear in English words. Very conservative to avoid false positives.
     """
+
+    kind = Kind.PATTERN
 
     # Trigrams that are virtually impossible in English
     # These patterns simply don't occur in valid English words

@@ -17,7 +17,8 @@ Source tree
        strategies/   # individual checks, loaded lazily
        analysis.py   # immutable gibberish result types
        calibration.py
-       preprocessing.py
+       preprocessing.py # canonical text, tokens, shared features
+       pieces.py     # the evidence layer: word weights and one sum
        registry.py
        scoring.py
        options.py
@@ -101,8 +102,23 @@ plotting packages are installed in a separate environment and add no
 dependencies to the base package.
 Measured results and benchmark scope are linked from :doc:`benchmarks`.
 
-Within gibberish analysis, shared features retain token offsets and lexical
-novelty for the selected strategies. Evidence consists of a score, applicability,
+Within gibberish analysis, every strategy declares a ``Kind`` in
+``strategies/base.py``: what it is asked about and what its answer means.
+
+* ``FIT``, ``PATTERN`` and ``SHARE`` strategies judge one word at a time;
+  ``POOL`` judges all doubtful words together; ``STREAM`` judges all words in
+  order.
+* ``TEXT`` strategies read the canonical text and ``RAW`` strategies the text
+  as given. ``TEXT`` is the default, so a subclass written for an earlier
+  release works unchanged.
+
+For the first five, ``BaseStrategy.evaluate`` takes the weighted words from
+``TextFeatures.pieces``, applies the strategy's rule to each, and adds the
+answers up in ``pieces.strongest``. The word weights and the constants of the
+sum are in ``pieces.py`` and nowhere else; a strategy holds only its own rule.
+:doc:`strategy-guide` describes the layer for users.
+
+Evidence consists of a score, applicability,
 reason and optional spans; the ensemble combines only applicable signals.
 ``analyze()`` records all signals, while ``predict()`` can short-circuit ``any``
 and ``all`` decisions.

@@ -25,13 +25,13 @@ resembles.
 
    detector = EnsembleDetector()
    for text in ["asdkjh qwpoeiru zmxncb", "qwertyuiop", "hjkhjkhjk"]:
-       print(repr(text), detector.predict(text), detector.score(text))
+       print(repr(text), detector.predict(text), round(detector.score(text), 2))
 
 .. code-block:: text
 
-   'asdkjh qwpoeiru zmxncb' True 1.0
-   'qwertyuiop' True 1.0
-   'hjkhjkhjk' True 1.0
+   'asdkjh qwpoeiru zmxncb' True 0.97
+   'qwertyuiop' True 0.94
+   'hjkhjkhjk' True 0.94
 
 **Random strings.** Letters with no language structure.
 
@@ -41,12 +41,12 @@ resembles.
 
    detector = EnsembleDetector()
    for text in ["qzxjkvwpfhtr", "bkqwzxvjmpl rtfgh"]:
-       print(repr(text), detector.predict(text), detector.score(text))
+       print(repr(text), detector.predict(text), round(detector.score(text), 2))
 
 .. code-block:: text
 
-   'qzxjkvwpfhtr' True 1.0
-   'bkqwzxvjmpl rtfgh' True 1.0
+   'qzxjkvwpfhtr' True 0.95
+   'bkqwzxvjmpl rtfgh' True 0.96
 
 **Mojibake.** Text decoded with the wrong encoding, such as UTF-8 read as
 Latin-1.
@@ -57,12 +57,12 @@ Latin-1.
 
    detector = EnsembleDetector()
    for text in ["Ã©lÃ¨ve cafÃ© naÃ¯ve", "Hello wÃ¶rld"]:
-       print(repr(text), detector.predict(text), detector.score(text))
+       print(repr(text), detector.predict(text), round(detector.score(text), 2))
 
 .. code-block:: text
 
-   'Ã©lÃ¨ve cafÃ© naÃ¯ve' True 1.0
-   'Hello wÃ¶rld' True 0.8333333333333333
+   'Ã©lÃ¨ve cafÃ© naÃ¯ve' True 0.95
+   'Hello wÃ¶rld' True 0.57
 
 Ordinary text scores low:
 
@@ -73,9 +73,10 @@ Ordinary text scores low:
    detector = EnsembleDetector()
    print(detector.score("Thanks, the delivery arrived on time."))  # 0.0
 
-The default checks are not exhaustive. A random string that mixes digits and
-letters, ``xk3vq9zlpw7rtm``, scored 0.0 and was not flagged when this page
-was written. Test your own junk before relying on a profile.
+The default checks are not exhaustive. A made-up word that is easy to
+pronounce can pass, and so do identifiers such as UUIDs, hashes and base64,
+which are recognised by their shape. Test your own junk before relying on a
+profile.
 
 Choosing a threshold
 --------------------
@@ -100,13 +101,13 @@ the range are where the choice matters:
 
 .. code-block:: text
 
-   'asdf jkl' 0.712
-   'Hello wÃ¶rld' 0.833
-   'qwerty uiop' 1.0
-   'n/a' 0.149
-   'My name is Xiomara Quispe' 0.216
+   'asdf jkl' 0.675
+   'Hello wÃ¶rld' 0.569
+   'qwerty uiop' 0.908
+   'n/a' 0.0
+   'My name is Xiomara Quispe' 0.0
    0.5 [True, True, True, False, False]
-   0.8 [False, True, True, False, False]
+   0.8 [False, False, True, False, False]
    0.9 [False, False, True, False, False]
 
 A higher threshold flags fewer texts: fewer false positives and more misses.
@@ -262,8 +263,9 @@ Limits
   See :doc:`strategy-guide`.
 * A clean result does not mean the text is meaningful, correct or in a
   particular language.
-* Very short tokens can go either way, and random strings that mix digits and
-  letters can pass the default profile (see above).
+* Very short tokens can go either way, and one damaged character in a long
+  text does not flag it. ``analyze(text).damage`` lists every damaged
+  character; the ``corruption`` profile flags on the first.
 * pygarble detects gibberish only. It does not detect secrets, personal data
   or profanity (see :doc:`migration`).
 

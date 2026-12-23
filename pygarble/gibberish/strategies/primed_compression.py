@@ -19,7 +19,7 @@ class PrimedCompressionStrategy(WindowedStrategy):
     well; invented or mashed text does not. This is an English-reference
     method: other languages written in Latin letters may be flagged, more
     so the less they resemble English, and text with no ASCII letters is
-    not scored. It needs at least ``min_length`` letters (default 8) and
+    not scored. It needs at least ``min_length`` letters (default 4) and
     grows more reliable with length.
 
     Compressed sizes come from the platform's zlib, so scores can differ
@@ -29,7 +29,7 @@ class PrimedCompressionStrategy(WindowedStrategy):
         midpoint: standardised value at which the score is 0.5
             (default 1.5; 1.0 is the null's 99th percentile)
         scale: sigmoid steepness, positive (default 2.0)
-        min_length: minimum normalised characters to judge (default 8)
+        min_length: minimum normalised characters to judge (default 4)
 
     Example:
         >>> detector = GarbleDetector(Strategy.PRIMED_COMPRESSION)

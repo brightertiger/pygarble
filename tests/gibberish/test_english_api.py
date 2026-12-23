@@ -22,7 +22,7 @@ from pygarble.preprocessing import TextFeatures
 def test_non_english_is_expected_gibberish(text):
     result = EnsembleDetector().analyze(text)
     assert result.garbled
-    assert result.score > 0.9
+    assert result.score > 0.8
     assert result.signals[0].reason == "outside_english_alphabet"
     # Specialist encoding checks do not invent English-language evidence.
     assert not EnsembleDetector(profile="corruption").predict(text)
@@ -201,7 +201,7 @@ def test_domain_allowlist_does_not_hide_encoding_artifacts():
         allowlist=(word for word in ["syzygy", "qxzjkwpv"])
     )
     assert not detector.predict("syzygy qxzjkwpv")
-    assert detector.predict("syzygy qxzjkwpv \x00")
+    assert detector.analyze("syzygy qxzjkwpv \x00").damage
     with pytest.raises(TypeError):
         EnsembleDetector(allowlist="qxzjkwpv")
 
@@ -348,8 +348,8 @@ def test_model_manifest_matches_packaged_data():
         )
 
 
-def test_word_lookup_upper_boundary_maps_to_decision_score():
+def test_word_lookup_threshold_of_one_never_flags():
     detector = GarbleDetector(Strategy.WORD_LOOKUP, unknown_threshold=1.0)
-    assert detector.score("qxzjkwpv") == 0.5
-    assert detector.predict("qxzjkwpv")
+    # Text cannot be more than all unknown.
+    assert 0.0 < detector.score("qxzjkwpv") < 0.5
     assert detector.score("hello world") == 0.0

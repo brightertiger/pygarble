@@ -1,22 +1,32 @@
-"""Bounded token windows find severe corruption embedded in English prose."""
+"""Severely unlikely words: a stricter bar than word_anomaly's."""
 
-from typing import Any, List
+from typing import Any
 
 from ...validation import finite_number, positive_int
-from ..analysis import Evidence, Span
-from ..preprocessing import TextFeatures, Token
+from ..analysis import Evidence
+from ..preprocessing import TextFeatures
 from ..scoring import word_log_probability
-from .base import BaseStrategy, EvidenceStrategy  # noqa: F401
-
-# Shorter tokens have too few bigrams to judge.
-_MIN_SCOREABLE = 4
+from .base import BaseStrategy, EvidenceStrategy, Kind  # noqa: F401
 
 
 class LocalAnomalyStrategy(EvidenceStrategy):
+    """Severe corruption inside otherwise normal English prose.
+
+    Args:
+        word_log_prob_threshold: average per-bigram log-probability below
+            which a word is severely unlikely (default -5.5)
+        min_word_length: shortest word judged (default 4; shorter words
+            have too few bigrams)
+        window_words: accepted for compatibility and without effect; the
+            shared evidence layer weighs every bad word instead
+    """
+
+    kind = Kind.PATTERN
+
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.min_word_length = positive_int(
-            "min_word_length", kwargs.get("min_word_length", 8)
+            "min_word_length", kwargs.get("min_word_length", 4)
         )
         self.word_log_prob_threshold = finite_number(
             "word_log_prob_threshold",
@@ -30,59 +40,18 @@ class LocalAnomalyStrategy(EvidenceStrategy):
         if self.word_log_prob_threshold >= 0:
             raise ValueError("word_log_prob_threshold must be negative")
 
-    def _scoreable_tokens(self, features: TextFeatures) -> List[Token]:
-        return [
+    def _evaluate_features(self, features: TextFeatures) -> Evidence:
+        words = [
             token
             for token in features.tokens
-            if not token.structured
-            and token.folded.isascii()
-            and not features.allows(token)
-            and len(token.folded) >= _MIN_SCOREABLE
+            if token.folded.isascii()
+            and len(token.folded) >= self.min_word_length
         ]
-
-    def _evaluate_features(self, features: TextFeatures) -> Evidence:
-        scoreable = {
-            (token.start, token.end)
-            for token in self._scoreable_tokens(features)
-        }
         # Only words the dictionary cannot vouch for can be anomalous.
-        candidates = scoreable.intersection(
-            (token.start, token.end) for token in features.novel
+        bad = any(
+            token in features.novel
+            and word_log_probability(token.folded)
+            < self.word_log_prob_threshold
+            for token in words
         )
-        spans: List[Span] = []
-        flags = []
-        for token in features.tokens:
-            bad = (token.start, token.end) in candidates and (
-                word_log_probability(token.folded)
-                < self.word_log_prob_threshold
-            )
-            flags.append(int(bad))
-            if bad and len(token.folded) >= self.min_word_length:
-                spans.append(
-                    Span(token.start, token.end, "severe_local_anomaly")
-                )
-        prefix = [0]
-        for flag in flags:
-            prefix.append(prefix[-1] + flag)
-        # A one-word window fires on any bad word; wider windows need two.
-        needed = (
-            1
-            if self.window_words == 1
-            else max(2, (self.window_words + 1) // 2)
-        )
-        for end in range(self.window_words, len(flags) + 1):
-            start = end - self.window_words
-            if prefix[end] - prefix[start] >= needed:
-                spans.append(
-                    Span(
-                        features.tokens[start].start,
-                        features.tokens[end - 1].end,
-                        "corrupt_token_window",
-                    )
-                )
-        return Evidence(
-            0.8 if spans else 0.0,
-            bool(scoreable),
-            "localized_english_anomaly",
-            tuple(spans),
-        )
+        return Evidence(0.8 if bad else 0.0, bool(words), "severe_anomaly")

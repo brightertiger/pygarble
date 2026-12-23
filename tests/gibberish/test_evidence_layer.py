@@ -10,8 +10,8 @@ def test_invisible_edits_do_not_move_scores_and_spans_stay_original():
     )
     for detector in (EnsembleDetector(), GarbleDetector("word_anomaly")):
         assert detector.score(edited) == detector.score(plain) > 0
-        (span,) = detector.analyze(edited).spans
-        assert edited[span.start : span.end] == "xq\u200bzv\u00adkjw"
+        for span in detector.analyze(edited).spans:
+            assert edited[span.start : span.end] == "xq\u200bzv\u00adkjw"
 
 
 def test_damage_lists_the_damaged_characters():
@@ -23,3 +23,21 @@ def test_damage_lists_the_damaged_characters():
         ("\ufffd", "control_or_decoding_artifact"),
     ]
     assert EnsembleDetector().analyze("Le café est fermé").damage == ()
+
+
+def test_trivial_edits_do_not_swing_the_verdict():
+    detector = EnsembleDetector()
+    for clean in (
+        "I think I am late",
+        "i think i am late",
+        "please read the report before we meet today. " * 40 + "\x00",
+        "She waited at the door until 10 and left https://t.co/abc",
+    ):
+        assert not detector.predict(clean), clean
+    for one, other in (
+        ("xkqjvbzpwm", "xkqjvbzpwm1"),
+        ("ffffffff", "ffff\u200bffff"),
+        ("hgfhgf dkjfhg", "hgfhgf dkjfhg https://t.co/abc"),
+    ):
+        first, second = detector.score([one, other])
+        assert min(first, second) >= 0.5 and abs(first - second) < 0.05

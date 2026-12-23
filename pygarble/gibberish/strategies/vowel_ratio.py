@@ -2,7 +2,7 @@ import re
 from typing import Any, FrozenSet
 
 from ...validation import positive_int, unit_interval
-from .base import BaseStrategy
+from .base import BaseStrategy, Kind
 
 VOWELS = frozenset("aeiou")
 CONSONANTS = frozenset("bcdfghjklmnpqrstvwxyz")
@@ -18,6 +18,8 @@ _LETTER_RUN = re.compile(r"(?<![^\W_])[^\W\d_]+(?=\d*(?![^\W_]))")
 
 
 class VowelRatioStrategy(BaseStrategy):
+    kind = Kind.PATTERN
+
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.min_vowel_ratio = unit_interval(
@@ -57,8 +59,7 @@ class VowelRatioStrategy(BaseStrategy):
             for c in self._fold_diacritics(text)
         )
 
-    def applicable(self, text: str) -> bool:
-        self._validate_input(text)
+    def _judges(self, text: str) -> bool:
         return self._letters(self._ascii_text(text)) >= self.min_length
 
     @staticmethod

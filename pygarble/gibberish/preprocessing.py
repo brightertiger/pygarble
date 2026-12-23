@@ -2,9 +2,22 @@
 
 import re
 import unicodedata
+from bisect import bisect_left
 from dataclasses import dataclass, field
 from functools import cached_property, lru_cache
-from typing import Dict, FrozenSet, List, Optional, Sequence, Set, Tuple
+from typing import (
+    TYPE_CHECKING,
+    Dict,
+    FrozenSet,
+    List,
+    Optional,
+    Sequence,
+    Set,
+    Tuple,
+)
+
+if TYPE_CHECKING:
+    from .pieces import Piece, Window
 
 # Latin letters that NFKD leaves whole. Some map to two letters, so the
 # folded string can be longer than the original; every consumer either
@@ -107,6 +120,8 @@ def _canonicalize(text: str) -> Tuple[str, Sequence[int]]:
 
 
 def fold_diacritics(text: str) -> str:
+    if text.isascii():
+        return text
     return "".join(
         c
         for c in unicodedata.normalize("NFKD", text)
@@ -225,6 +240,11 @@ def _phrases(
     for phrase in phrases:
         lengths.setdefault(phrase[0], set()).add(len(phrase))
     return frozenset(phrases), {k: sorted(v) for k, v in lengths.items()}
+
+
+def _any_between(ordered: List[int], start: int, end: int) -> bool:
+    index = bisect_left(ordered, start)
+    return index < len(ordered) and ordered[index] < end
 
 
 @dataclass(frozen=True)
@@ -385,7 +405,53 @@ class TextFeatures:
         )
 
     @cached_property
+    def pieces(self) -> Tuple["Piece", ...]:
+        """The words of a canonical text with their evidence weights.
+        Allowlisted ones stay in place, and carry none."""
+        from .pieces import cut
+
+        pieces = cut(self.text)
+        if not self._allowed_starts:
+            return tuple(pieces)
+        allowed = [t.start for t in self.tokens if self.allows(t)]
+        refused = [t.start for t in self.tokens if not self.allows(t)]
+        return tuple(
+            (
+                piece._replace(weight=0.0, allowed=True)
+                if _any_between(allowed, piece.start, piece.end)
+                and not _any_between(refused, piece.start, piece.end)
+                else piece
+            )
+            for piece in pieces
+        )
+
+    @cached_property
+    def judged(self) -> Tuple[Tuple[int, "Piece"], ...]:
+        """The pieces that can carry evidence, with their positions."""
+        return tuple(
+            (index, piece)
+            for index, piece in enumerate(self.pieces)
+            if piece.weight
+        )
+
+    @cached_property
+    def windows(self) -> List["Window"]:
+        from .pieces import windows
+
+        return windows(self.pieces)
+
+    @cached_property
+    def letters(self) -> int:
+        return sum(len(piece.word) for piece in self.pieces)
+
+    @cached_property
     def bigram_stats(self) -> Tuple[float, int]:
         from .scoring import bigram_stats
 
         return bigram_stats(self.ascii_words)
+
+
+@lru_cache(maxsize=4096)
+def word_features(word: str) -> TextFeatures:
+    """One word on its own, shared by the strategies asked about it."""
+    return TextFeatures(word)

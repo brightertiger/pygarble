@@ -264,6 +264,10 @@ Result records
 .. autoclass:: pygarble.gibberish.Span
    :members:
 
+``Analysis.damage`` lists the damaged characters (mojibake, control characters,
+U+FFFD, lone surrogates) found by the detector's encoding checks, whether or
+not they decided the verdict. Like ``spans`` it is a property, not a field.
+
 Spans use offsets into the original Python string. Analysis can be converted with
 ``dataclasses.asdict`` and serialized as JSON. The allowlist applies to every
 strategy: allowlisted words are excluded from English scoring and blanked out of

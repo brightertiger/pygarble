@@ -136,7 +136,7 @@ from importlib import import_module
 api = import_module({module!r})
 assert 'pygarble.gibberish.ensemble' not in sys.modules
 assert 'pygarble.gibberish.strategies' not in sys.modules
-d = api.GarbleDetector('vowel_ratio')
+d = api.GarbleDetector('entropy_based')
 assert not d.predict('Hello world')
 assert 'pygarble.data.words' not in sys.modules
 assert 'pygarble.data.reference' not in sys.modules

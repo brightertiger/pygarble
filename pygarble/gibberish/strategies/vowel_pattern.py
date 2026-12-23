@@ -8,7 +8,7 @@ Conservative approach to handle legitimate words with unusual vowel patterns.
 from typing import Any
 
 from ...validation import positive_int
-from .base import BaseStrategy
+from .base import BaseStrategy, Kind
 
 
 class VowelPatternStrategy(BaseStrategy):
@@ -22,6 +22,8 @@ class VowelPatternStrategy(BaseStrategy):
 
     Uses conservative thresholds to avoid false positives.
     """
+
+    kind = Kind.PATTERN
 
     VOWELS = frozenset("aeiou")  # Not including 'y' for stricter vowel check
 

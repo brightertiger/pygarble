@@ -26,12 +26,11 @@ def test_single_mashed_token_still_registers():
     assert detector.predict("order confirmed successfully thanks") is False
 
 
-def test_fraction_is_over_all_scoreable_words():
+def test_one_bad_word_counts_for_less_in_a_longer_text():
     detector = GarbleDetector(Strategy.WORD_ANOMALY)
-    # 1 bad of 4 words * weight 2.0 = 0.5
-    assert detector.score("order confirmed asdkjfhq thanks") == pytest.approx(
-        0.5
-    )
+    short = detector.score("order confirmed asdkjfhq thanks")
+    long = detector.score("order confirmed asdkjfhq thanks " + "a lot " * 40)
+    assert short > long > 0.5
 
 
 def test_structured_only_text_is_not_applicable():
@@ -57,7 +56,7 @@ class TestWordAnomalyStrategy:
 
     def test_all_gibberish(self):
         assert self.detector.predict("xkqzv wpfjg mzxcv") is True
-        assert self.detector.predict_proba("xkqzv wpfjg mzxcv") == 1.0
+        assert self.detector.predict_proba("xkqzv wpfjg mzxcv") > 0.9
 
     def test_rare_real_words_not_anomalous(self):
         strategy = WordAnomalyStrategy()

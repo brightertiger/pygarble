@@ -30,6 +30,12 @@ python conformance/golden.py --check
 Regenerate golden outputs only for intended behavior changes and review the
 diff. Store optional local reports outside tracked files.
 
+On 2026-12-23 the port contract moved: word evidence now goes through one
+shared layer (`pygarble/gibberish/pieces.py`), so scores, verdicts and spans
+changed under every profile except `corruption` and `spoofing`. A port must
+reproduce the canonical text, the word weights and the sum in that file. The
+inputs are unchanged.
+
 On 2026-10-11 the golden inputs changed. They were the 132 hand-written cases
 of the old authored challenge set (`english_challenge.json`, with
 `benchmark_data.json`, `label_overrides.json` and `evaluate.py`). That set was

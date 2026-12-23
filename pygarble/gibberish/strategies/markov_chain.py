@@ -12,7 +12,7 @@ from ...validation import finite_number, parameter_value
 from ..analysis import Evidence
 from ..preprocessing import TextFeatures
 from ..scoring import bigram_stats, sigmoid
-from .base import BaseStrategy, EvidenceStrategy  # noqa: F401
+from .base import BaseStrategy, EvidenceStrategy, Kind  # noqa: F401
 
 
 class MarkovChainStrategy(EvidenceStrategy):
@@ -44,6 +44,8 @@ class MarkovChainStrategy(EvidenceStrategy):
     >>> detector.predict("asdfghjkl")
     True
     """
+
+    kind = Kind.FIT
 
     def __init__(self, **kwargs: Any):
         super().__init__(**kwargs)

@@ -30,14 +30,14 @@ class CrossParsingStrategy(WindowedStrategy):
     into many short ones. This is an English-reference method: other
     languages written in Latin letters may be flagged, more so the less
     they resemble English, and text with no ASCII letters is not scored.
-    It needs at least ``min_length`` letters (default 8) and grows more
+    It needs at least ``min_length`` letters (default 4) and grows more
     reliable with length.
 
     Args:
         midpoint: standardised value at which the score is 0.5
             (default 1.5; 1.0 is the null's 99th percentile)
         scale: sigmoid steepness, positive (default 2.0)
-        min_length: minimum normalised characters to judge (default 8)
+        min_length: minimum normalised characters to judge (default 4)
 
     Example:
         >>> detector = GarbleDetector(Strategy.CROSS_PARSING)

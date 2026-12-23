@@ -1,7 +1,7 @@
 import re
 from typing import List, Set
 
-from .base import BaseStrategy
+from .base import BaseStrategy, Kind
 from .pronounceability import has_latin, only_other_scripts  # noqa: F401
 
 KEYBOARD_ROWS = [
@@ -73,6 +73,8 @@ _REPEATED_BIGRAM = re.compile(r"(..)\1{2,}")
 
 
 class KeyboardPatternStrategy(BaseStrategy):
+    kind = Kind.POOL
+
     needs_latin = True
 
     @staticmethod

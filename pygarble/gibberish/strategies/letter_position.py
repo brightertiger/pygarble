@@ -8,7 +8,7 @@ Very conservative - only flags truly impossible positions.
 from typing import Any
 
 from ...validation import positive_int, unit_interval
-from .base import BaseStrategy
+from .base import BaseStrategy, Kind
 
 
 class LetterPositionStrategy(BaseStrategy):
@@ -20,6 +20,8 @@ class LetterPositionStrategy(BaseStrategy):
     - Some letters never end words
     - Some combinations never start words
     """
+
+    kind = Kind.PATTERN
 
     # Letters that essentially NEVER end English words
     # Being very conservative - only including truly impossible endings
@@ -388,7 +390,8 @@ class LetterPositionStrategy(BaseStrategy):
         Initialize the letter position strategy.
 
         Args:
-            threshold: Ratio of invalid positions to flag (default 0.25)
+            threshold: Ratio of invalid positions (start and end of a word)
+                that counts as full evidence (default 0.25)
             min_word_length: Minimum word length to check (default 3)
         """
         super().__init__(**kwargs)
@@ -435,20 +438,4 @@ class LetterPositionStrategy(BaseStrategy):
         if total_checks == 0:
             return 0.0
 
-        ratio = violation_count / total_checks
-
-        # A single violation in a single word is weak evidence: proper
-        # nouns and acronyms can break positional rules once. Require
-        # at least 2 violations or 2 words before scoring above 0.5.
-        if violation_count < 2 and len(words) < 2:
-            if ratio > 0:
-                return min(0.4, ratio / self.threshold * 0.4)
-            return 0.0
-
-        # Scale to probability
-        if ratio >= self.threshold:
-            return min(1.0, 0.5 + ratio)
-        elif ratio > 0:
-            return ratio / self.threshold * 0.4
-
-        return 0.0
+        return min(1.0, violation_count / total_checks / self.threshold)

@@ -27,14 +27,14 @@ Strategy settings
 CONTROL_CHARACTERS
 ~~~~~~~~~~~~~~~~~~
 
-Detect raw control/decoding artifacts without English normalization.
+Control characters, lone surrogates, U+FFFD and stacked marks.
 
-Settings: ``max_combining_run``, ``max_string_length``.
+Settings: ``by_amount``, ``max_combining_run``, ``max_string_length``.
 
 LOCAL_ANOMALY
 ~~~~~~~~~~~~~
 
-Bounded token windows find severe corruption embedded in English prose.
+Severe corruption inside otherwise normal English prose.
 
 Settings: ``max_string_length``, ``min_word_length``, ``window_words``, ``word_log_prob_threshold``.
 
@@ -113,7 +113,7 @@ MOJIBAKE
 
 Detect garbled text caused by encoding corruption (mojibake).
 
-Settings: ``check_replacement_char``, ``max_string_length``, ``pattern_threshold``, ``ratio_threshold``.
+Settings: ``by_amount``, ``check_replacement_char``, ``max_string_length``, ``pattern_threshold``, ``ratio_threshold``.
 
 PRONOUNCEABILITY
 ~~~~~~~~~~~~~~~~
@@ -209,7 +209,7 @@ Settings: ``llr_midpoint``, ``llr_scale``, ``max_string_length``, ``min_bigrams`
 WORD_ANOMALY
 ~~~~~~~~~~~~
 
-Per-word anomaly scoring: flag text by its fraction of garbled tokens.
+Per-word anomaly scoring against the English character bigram model.
 
 Settings: ``anomaly_weight``, ``max_string_length``, ``min_word_length``, ``word_log_prob_threshold``.
 

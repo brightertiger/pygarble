@@ -10,7 +10,7 @@ from collections import Counter
 from typing import Any
 
 from ...validation import finite_number, positive_int
-from .base import BaseStrategy
+from .base import BaseStrategy, Kind
 from .pronounceability import has_latin, only_other_scripts  # noqa: F401
 
 
@@ -26,6 +26,8 @@ class LetterFrequencyStrategy(BaseStrategy):
     - Technical jargon
     - Proper nouns and acronyms
     """
+
+    kind = Kind.POOL
 
     # Expected letter frequencies in English (approximate percentages)
     # From large corpus analysis

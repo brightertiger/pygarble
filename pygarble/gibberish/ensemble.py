@@ -72,13 +72,15 @@ PROFILES = {
     ),
 }
 # Member settings a profile applies under the user's own. The everyday
-# English profiles do not flag text made only of known words on character
-# statistics; english_fusion keeps the plain statistic its null was built on.
+# English profiles ask whether the text can be read, so they weigh how much of
+# it is damaged; corruption and llm_output ask whether any of it is.
+_DAMAGE_BY_AMOUNT: Dict[Strategy, Dict[str, Any]] = {
+    Strategy.MOJIBAKE: {"by_amount": True},
+    Strategy.CONTROL_CHARACTERS: {"by_amount": True},
+}
 PROFILE_STRATEGY_KWARGS: Dict[str, Dict[Strategy, Dict[str, Any]]] = {
-    "english": {Strategy.LOG_LIKELIHOOD_RATIO: {"skip_known_words": True}},
-    "english_extended": {
-        Strategy.LOG_LIKELIHOOD_RATIO: {"skip_known_words": True}
-    },
+    "english": _DAMAGE_BY_AMOUNT,
+    "english_extended": _DAMAGE_BY_AMOUNT,
 }
 # Profiles whose default voting is not "any".
 PROFILE_VOTING = {"english_fusion": "fisher"}

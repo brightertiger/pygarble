@@ -14,7 +14,7 @@ locally, with no API calls. The base install has no dependencies.**
 
    detector = EnsembleDetector()
    print(detector.predict("asdkjh qwpoeiru zmxncb"))  # True
-   print(detector.score("asdkjh qwpoeiru zmxncb"))  # 1.0
+   print(detector.score("asdkjh qwpoeiru zmxncb"))  # 0.97 (rounded)
    print(detector.predict("Thanks, lgtm. See you at 10."))  # False
 
 ``predict`` returns ``True`` when the text is flagged as gibberish. ``score`` is

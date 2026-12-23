@@ -108,13 +108,14 @@ def test_max_pattern_repeat_of_one_ignores_plain_text():
     assert score(Strategy.REPETITION, "asdasdasd") >= 0.5
 
 
-def test_bigram_decision_lands_on_the_threshold():
+def test_bigram_answer_lands_on_the_threshold():
     # Three impossible bigrams (bq, qx, xz) in eleven: a ratio of 0.27
     text = "bqxzarenites"
-    assert BigramProbabilityStrategy().predict(text)
-    assert BigramProbabilityStrategy(threshold=3 / 11).predict(text)
-    # Flagged at 0.25 whatever the setting was when the mapping was off
-    assert not BigramProbabilityStrategy(threshold=0.3).predict(text)
+    at = BigramProbabilityStrategy(threshold=3 / 11)
+    above = BigramProbabilityStrategy(threshold=0.3)
+    assert at._predict_proba_impl(text) == 1.0
+    assert above._predict_proba_impl(text) < 0.5
+    assert at.predict_proba(text) > above.predict_proba(text)
 
 
 def test_letter_frequency_decision_lands_on_the_threshold():

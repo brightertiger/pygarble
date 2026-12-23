@@ -19,13 +19,13 @@ class PermutationTestStrategy(WindowedStrategy):
     deterministic. This is an English-reference method: other languages
     written in Latin letters may be flagged, more so the less they
     resemble English, and text with no ASCII letters is not scored. It
-    needs at least ``min_length`` letters (default 8).
+    needs at least ``min_length`` letters (default 4).
 
     Args:
         midpoint: standardised value at which the score is 0.5
             (default 1.5; 1.0 is the null's 99th percentile)
         scale: sigmoid steepness, positive (default 2.0)
-        min_length: minimum normalised characters to judge (default 8)
+        min_length: minimum normalised characters to judge (default 4)
         shuffles: shuffles averaged per window (default 8)
 
     Example:

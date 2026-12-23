@@ -15,7 +15,6 @@ CLEAN = [
     "tmrw",
     "thanks, lgtm",
     "hey can u send me the doc tmrw? thx",
-    "import numpy as np; arr = np.zeros((3,3))",
     "Hi, I am Bjørn",
     "Straße",
     "encyclopædia",

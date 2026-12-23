@@ -20,7 +20,7 @@ from pygarble import EnsembleDetector
 
 detector = EnsembleDetector()
 print(detector.predict("asdkjh qwpoeiru zmxncb"))  # True
-print(detector.score("asdkjh qwpoeiru zmxncb"))  # 1.0
+print(detector.score("asdkjh qwpoeiru zmxncb"))  # 0.97 (rounded)
 print(detector.predict("Thanks, lgtm. See you at 10."))  # False
 ```
 
@@ -90,7 +90,7 @@ from pygarble import EnsembleDetector
 
 detector = EnsembleDetector()
 print(detector.predict(["Hello world", "qxzjkwpv"]))  # [False, True]
-print(detector.score(["Hello world", "qxzjkwpv"]))  # [0.0, 1.0]
+print(detector.score(["Hello world", "qxzjkwpv"]))  # [0.0, 0.93] (rounded)
 ```
 
 A list in gives a list out, in the same order.
@@ -111,14 +111,18 @@ The allowlist applies to every strategy.
 ```python
 from pygarble import EnsembleDetector
 
-result = EnsembleDetector().analyze("hello\x00world")
+text = "order asdkjfhq arrived\x00"
+result = EnsembleDetector().analyze(text)
 print(result.garbled, result.status)  # True garbled
-for signal in result.signals:
-    print(signal.strategy, signal.score, signal.reason)
+for span in result.spans:
+    print(text[span.start:span.end], span.reason)  # asdkjfhq ...
+print(result.damage)  # the stray control character
 ```
 
 `analyze()` returns the decision, the score, per-strategy signals and the
-flagged spans. Empty input returns `False` with status `insufficient_evidence`.
+flagged spans. `result.damage` lists damaged characters (mojibake, control
+characters, U+FFFD) even when there are too few to flag the text. Empty input
+returns `False` with status `insufficient_evidence`.
 
 ### Pick a profile
 

@@ -9,7 +9,7 @@ from typing import Any, Set
 
 from ...validation import parameter_value
 from ..preprocessing import TextFeatures, has_latin
-from .base import BaseStrategy
+from .base import BaseStrategy, Kind
 
 
 def only_other_scripts(text: str) -> bool:
@@ -519,6 +519,8 @@ class PronouncabilityStrategy(BaseStrategy):
     False
     """
 
+    kind = Kind.PATTERN
+
     needs_latin = True
 
     def __init__(self, **kwargs: Any):
@@ -685,11 +687,6 @@ class PronouncabilityStrategy(BaseStrategy):
         if not novel:
             return 0.0
         text = " ".join(novel)
-
-        # Only analyze if text has enough alphabetic content
-        alpha_chars = [c for c in text if c.isalpha()]
-        if len(alpha_chars) < 4:
-            return 0.0
 
         scores = []
 

@@ -1,6 +1,35 @@
 Upgrading
 =========
 
+Unreleased: scores and verdicts change
+--------------------------------------
+
+Names, signatures, options and old pickles keep working. Scores do not stay
+the same, so **a threshold tuned on an earlier release must be tuned again**
+(see :doc:`calibration`). What changes in practice:
+
+* **Small edits no longer swing the verdict.** Lower-casing a sentence, adding
+  a digit to a mashed word, or an invisible character inside it used to move
+  the default profile between 0 and 1.
+* **One stray damaged character no longer flags a text** in the ``english``
+  and ``english_extended`` profiles. If you relied on that, read
+  ``analyze(text).damage``, use the ``corruption`` profile, which still flags
+  the first damaged character, or pass
+  ``strategy_kwargs={"control_characters": {"by_amount": False}, "mojibake": {"by_amount": False}}``.
+* **Identifiers are recognised by shape.** URLs, paths, UUIDs, JWTs, hex and
+  base64 are left out of the evidence, so a base64 string is not gibberish. A
+  random string that mixes letters and digits but has no such shape is now
+  flagged.
+* **Other languages are flagged more often by the English profiles**, most of
+  all Polish, Turkish and Dutch. Use ``ngram_classifier`` or ``neural`` for
+  text that is not English.
+* **Scores are rarely exactly 1.0** for language evidence. A threshold of 1.0
+  flags almost nothing.
+* ``skip_known_words`` and ``window_words`` are accepted and have no effect.
+* A strategy class of your own that extends ``BaseStrategy`` works unchanged.
+
+Compare old and new decisions on a sample of your inputs before you upgrade.
+
 Screening removed in 0.12.0
 ---------------------------
 

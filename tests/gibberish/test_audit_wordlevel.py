@@ -21,7 +21,7 @@ def test_word_lookup_knows_contractions():
     ):
         assert detector.predict_proba(text) == 0.0, text
     # An ending does not vouch for the word it is attached to.
-    assert detector.predict_proba("xkqzv'll wpfjgn't") == 1.0
+    assert detector.predict("xkqzv'll wpfjgn't")
 
 
 def test_word_lookup_contraction_of_an_allowlisted_name():
