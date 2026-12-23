@@ -46,3 +46,21 @@ The dictionary includes words from the vocabulary of the 2024 Wikipedia and
 Gigaword 5 vectors by the Stanford NLP Group. Stanford makes the vectors
 available under the Open Data Commons Public Domain Dedication and License 1.0,
 https://opendatacommons.org/licenses/pddl/1-0/
+
+
+Word and letter frequencies: Leipzig Corpora Collection
+=======================================================
+
+https://wortschatz.uni-leipzig.de/en/download/English
+
+The letter tables, the n-gram ranks, the reference words and the calibration
+are derived from the word counts of the English web corpus of 2012, 1 million
+sentences, by the Leipzig Corpora Collection, Leipzig University. The corpus is
+licensed under Creative Commons Attribution 4.0 International,
+https://creativecommons.org/licenses/by/4.0/. The counts were summed over
+letter case, cut to words of the letters a to z, damped, and turned into
+statistics.
+
+D. Goldhahn, T. Eckart and U. Quasthoff: Building Large Monolingual
+Dictionaries at the Leipzig Corpora Collection: From 100 to 200 Languages.
+Proceedings of LREC 2012.

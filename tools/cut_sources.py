@@ -17,8 +17,6 @@ from typing import Iterable, List
 
 ROOT = Path(__file__).resolve().parent / "sources"
 GLOVE_RANKS = 100_000
-# A word seen once in a million sentences is most often a typo or a fragment.
-MIN_COUNT = 2
 
 
 def lines(path: Path) -> List[str]:
@@ -44,7 +42,7 @@ def counts(path: Path) -> List[str]:
         if word.isascii() and word.isalpha():
             totals[word] += count
     ordered = sorted(totals.items(), key=lambda item: (-item[1], item[0]))
-    return [f"{word}\t{n}" for word, n in ordered if n >= MIN_COUNT]
+    return [f"{word}\t{n}" for word, n in ordered]
 
 
 def main() -> None:
@@ -55,7 +53,7 @@ def main() -> None:
     speller = {word for path in (args.us, args.gb) for word in lines(path)}
     write("esdb-70-us-gb.txt.xz", sorted(speller - {""}))
     write("glove-2024-wikigiga.txt.xz", lines(args.glove)[:GLOVE_RANKS])
-    write("leipzig-counts.tsv.xz", counts(args.strings))
+    write("leipzig-web-2012-counts.tsv.xz", counts(args.strings))
 
 
 if __name__ == "__main__":

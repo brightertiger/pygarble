@@ -39,3 +39,21 @@ GloVe vectors trained on Wikipedia and Gigaword 5. Words only, no vectors.
 - Licence: Stanford makes the vectors available under the Open Data Commons
   Public Domain Dedication and License 1.0. They were trained on Wikipedia
   (CC BY-SA) and on Gigaword 5, which the Linguistic Data Consortium licenses.
+
+## leipzig-web-2012-counts.tsv.xz
+
+Word counts from the English web corpus of 2012 (1 million sentences) of the
+Leipzig Corpora Collection. Counts are summed over letter case, and only words
+made of the letters a to z are kept. 299,000 words, most frequent first.
+
+- Upstream: the corpus of web text from 2012 with 1 million sentences, at
+  <https://wortschatz.uni-leipzig.de/en/download/English>. Leipzig's servers
+  did not answer on 2026-12-23, so the counts come from `web-2012-1M` in the
+  mirror <https://huggingface.co/datasets/cluesurf/leipzig-frequency>, revision
+  `9c0e5bcb28999ba764b290a9d3d0c35b238650db`. They have not been compared with
+  Leipzig's own file.
+- Mirror SHA-256 (`string.parquet`):
+  `3f46a1bfa951362711d1e72a93e354611417e9d0859408aa44d53a9f7c2cab26`.
+- Licence: the project's terms of usage make the downloadable corpora available
+  under CC BY 4.0. Read on 2026-12-23 in an archived copy:
+  <https://web.archive.org/web/20251226010639/https://wortschatz.uni-leipzig.de/en/usage>.

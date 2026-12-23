@@ -225,9 +225,9 @@ def test_long_text_is_scored_through_windows(strategy):
 @pytest.mark.parametrize(
     ("strategy", "expected"),
     [
-        (Strategy.CROSS_PARSING, 0.028009027742568342),
-        (Strategy.NGRAM_RANK, 0.07163101410991993),
-        (Strategy.PERMUTATION_TEST, 0.014897384519839286),
+        (Strategy.CROSS_PARSING, 0.07118535309649873),
+        (Strategy.NGRAM_RANK, 0.08547644911137924),
+        (Strategy.PERMUTATION_TEST, 0.020753254568941632),
     ],
     ids=["cross_parsing", "ngram_rank", "permutation_test"],
 )

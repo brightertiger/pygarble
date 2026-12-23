@@ -105,8 +105,6 @@ jobs:
   quality:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      WORDLIST: ${{ github.workspace }}/.wordlist/count_1w.txt
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -116,30 +114,6 @@ jobs:
         cache-dependency-path: pyproject.toml
     - run: pip install -e ".[dev]"
     - run: make lint
-    - name: Read the pinned word-list source
-      id: wordlist
-      run: |
-        python - >> "$GITHUB_OUTPUT" <<'PY'
-        import json
-        curation = json.load(open("tools/data_curation.json"))
-        print("url=" + curation["source_url"])
-        print("sha256=" + curation["source_sha256"])
-        PY
-    - name: Restore the pinned word list
-      id: wordlist-cache
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        path: .wordlist/count_1w.txt
-        key: norvig-count_1w-${{ steps.wordlist.outputs.sha256 }}
-    - name: Download the pinned word list
-      if: steps.wordlist-cache.outputs.cache-hit != 'true'
-      env:
-        URL: ${{ steps.wordlist.outputs.url }}
-        SHA256: ${{ steps.wordlist.outputs.sha256 }}
-      run: |
-        mkdir -p "$(dirname "$WORDLIST")"
-        curl -fsSL --retry 3 --retry-all-errors --retry-delay 5 -o "$WORDLIST" "$URL"
-        echo "$SHA256  $WORDLIST" | sha256sum --check
     - name: Verify generated data
       run: make check-data
     - name: Strategy docs and golden corpus reproduce

@@ -13,10 +13,12 @@
       }
     }
   },
-  "source_url": "https://norvig.com/ngrams/count_1w.txt",
-  "source_sha256": "51df159fd3de12b20e403c108f526e96dbd723d9cabdd5f17955cdc16059e690",
-  "source_encoding": "utf-8",
-  "source_terms": "Source attribution: https://norvig.com/ngrams/ ; the page explicitly licenses code as MIT, data terms require separate verification.",
+  "frequency": {
+    "file": "leipzig-web-2012-counts.tsv.xz",
+    "sha256": "984b5d27433a10f000d3d1aa68e06f74dde4b997c2d7dbd6886f0610cb00ad65",
+    "damping": 0.875
+  },
+  "source_terms": "Upstream locations, dates and licences of every input: tools/sources/README.md. Notices shipped with the package: NOTICE.",
   "top_trigrams": 2000,
   "smoothing": 1,
   "include_words": {
