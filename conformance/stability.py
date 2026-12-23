@@ -315,7 +315,7 @@ def language_rows(sentences, limits, sample=None):
     predict = EnsembleDetector().predict
     for language in LANGUAGES:
         flagged = [predict(text) for text in sentences[language][:sample]]
-        bounds = at_most(limits["language_flagged"])
+        bounds = at_most(limits["language_flagged"][language])
         yield language, "flagged", percent(flagged), bounds
 
 

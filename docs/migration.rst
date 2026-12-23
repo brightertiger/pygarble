@@ -21,8 +21,8 @@ the same, so **a threshold tuned on an earlier release must be tuned again**
   random string that mixes letters and digits but has no such shape is now
   flagged.
 * **Other languages are flagged more often by the English profiles**, most of
-  all Polish, Turkish and Dutch. Use ``ngram_classifier`` or ``neural`` for
-  text that is not English.
+  all Polish, Turkish and Dutch, and short German sentences. Use
+  ``ngram_classifier`` or ``neural`` for text that is not English.
 * **Scores are rarely exactly 1.0** for language evidence. A threshold of 1.0
   flags almost nothing.
 * **The n-gram classifier moves too.** It leaves identifiers out, so a URL

@@ -15,7 +15,7 @@ def test_check_fails_and_names_the_row_over_its_limit(tmp_path, capsys):
         group.update(clean=100, gibberish=100)
     for rule in limits["strategies"].values():
         rule["limit"] = 100
-    limits["language_flagged"] = 100
+    limits["language_flagged"] = dict.fromkeys(stability.LANGUAGES, 100)
     limits["unedited_flagged"] = {"clean": {"max": 100}, "gibberish": {}}
     path = tmp_path / "limits.json"
     arguments = ["--check", "--sample", "3", "--limits", str(path)]

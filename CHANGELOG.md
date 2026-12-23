@@ -19,7 +19,8 @@ All notable changes to pygarble are documented here. The format follows
   UUIDs, JWTs, hex, base64) and are not evidence of gibberish. Random strings
   that mix letters and digits without such a shape are now flagged.
 - The English profiles flag other languages more often, most of all Polish,
-  Turkish and Dutch. Use `ngram_classifier` or `neural` for those.
+  Turkish and Dutch, and short German sentences. Use `ngram_classifier` or
+  `neural` for other languages.
 - `ngram_classifier` reads the canonical text without identifiers, so its
   scores change. An appended URL no longer
   hides gibberish.
