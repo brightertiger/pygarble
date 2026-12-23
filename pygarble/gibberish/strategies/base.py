@@ -12,7 +12,12 @@ from ...validation import finite_number, positive_int
 from ..analysis import MODEL_VERSION, Evidence, Span
 from ..options import validate_options
 from ..pieces import CACHED_LETTERS, FLOOR, GOOD_FIT, SHARE, strongest
-from ..preprocessing import TextFeatures, fold_diacritics, word_features
+from ..preprocessing import (
+    TextFeatures,
+    after_marks,
+    fold_diacritics,
+    word_features,
+)
 
 # Pre-compiled regex for performance
 _WHITESPACE_PATTERN = re.compile(r"\s")
@@ -156,6 +161,8 @@ class BaseStrategy(ABC):
         self._validate_input(features.text)
         if not features.text.strip():
             return Evidence(0.0, False, "empty_input")
+        if self._refuses(self._subject(features)):
+            return Evidence(0.0, False, "insufficient_evidence")
         view = features if self.kind is Kind.RAW else features.canonical
         if self._is_extremely_long_string(view.text):
             return Evidence(1.0, True, "explicit_length_policy")
@@ -168,14 +175,22 @@ class BaseStrategy(ABC):
         if not 0.0 <= score <= 1.0:
             raise ValueError("strategy score must be between 0.0 and 1.0")
         if result.spans and view.origins is not None:
-            result = replace(
-                result,
-                spans=tuple(
-                    Span(*view.original_range(s.start, s.end), s.reason)
-                    for s in result.spans
-                ),
-            )
+            spans = []
+            for span in result.spans:
+                start, end = view.original_range(span.start, span.end)
+                end = after_marks(features.text, end)
+                spans.append(Span(start, end, span.reason))
+            result = replace(result, spans=tuple(spans))
         return result
+
+    def _refuses(self, text: str) -> bool:
+        """Whether an ``applicable`` written outside this package rejects the
+        text. The layer replaces only the built-in ones."""
+        return (
+            self.kind in _LAYER_KINDS
+            and not type(self).applicable.__module__.startswith(__package__)
+            and not self.applicable(text)
+        )
 
     def _layered(self, view: TextFeatures) -> Evidence:
         """The strategy's answers about words, added up by the layer."""

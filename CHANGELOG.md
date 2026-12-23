@@ -18,6 +18,9 @@ All notable changes to pygarble are documented here. The format follows
   missing from the dictionary are flagged more often: in our tests 23% to 32%
   of lowercase names in a sentence, and 1.1% to 5.8% of rare words on their
   own. Use `allowlist` for known terms.
+- Short lines of code made of abbreviations, such as
+  `import numpy as np; arr = np.zeros((3,3))`, can now be flagged. Others no
+  longer are: 5 of 80 code samples were flagged before and 5 of 80 are now.
 - One stray damaged character (mojibake, a control character, U+FFFD) in a
   sentence no longer flags it in the `english` and `english_extended` profiles;
   several close together do, also inside a long text. In a text of two or three
@@ -25,7 +28,8 @@ All notable changes to pygarble are documented here. The format follows
 - Identifiers are recognised by their shape (URLs, e-mail addresses, paths,
   UUIDs, JWTs, hex, base64) and are not evidence of gibberish. Their
   content is not judged, so mash dressed as one (`sdkfjhskdjfh.com`,
-  `/sdkfj/hskdj`) passes. Random strings that mix letters and digits without such a shape are now flagged.
+  `/sdkfj/hskdj`) passes, and so does a long random string of mixed case and
+  digits, which looks like base64. Random strings that mix letters and digits without such a shape are now flagged.
 - The English profiles flag other languages more often, most of all Polish,
   Turkish and Dutch, and short German sentences. Use `ngram_classifier` or
   `neural` for other languages.

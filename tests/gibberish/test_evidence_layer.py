@@ -3,7 +3,7 @@
 import pickle
 
 from pygarble import EnsembleDetector, GarbleDetector
-from pygarble.strategies import BaseStrategy
+from pygarble.strategies import BaseStrategy, VowelRatioStrategy
 
 
 def test_invisible_edits_do_not_move_scores_and_spans_stay_original():
@@ -15,6 +15,9 @@ def test_invisible_edits_do_not_move_scores_and_spans_stay_original():
         assert detector.score(edited) == detector.score(plain) > 0
         for span in detector.analyze(edited).spans:
             assert edited[span.start : span.end] == "xq\u200bzv\u00adkjw"
+        accented = "please send xqzvkjwe\u0301 now"
+        for span in detector.analyze(accented).spans:
+            assert accented[span.start : span.end] == "xqzvkjwe\u0301"
 
 
 def test_damage_lists_the_damaged_characters():
@@ -58,6 +61,15 @@ def test_a_strategy_written_elsewhere_reads_the_text_as_given():
             return min(1.0, 0.25 * sum(text.count(c) for c in "\u200b\x00"))
 
     assert Hidden().predict_proba("a\u200bb\u200bcd\x00e") == 0.75
+
+
+def test_a_subclass_can_still_refuse_a_text():
+    class Reluctant(VowelRatioStrategy):
+        def applicable(self, text):
+            return "!" not in text and super().applicable(text)
+
+    assert Reluctant().predict_proba("xkcdqz qwfpg") > 0.5
+    assert Reluctant().predict_proba("xkcdqz qwfpg!") == 0.0
 
 
 def test_a_damaged_passage_shows_in_a_long_text():

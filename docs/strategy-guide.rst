@@ -126,7 +126,8 @@ text gets the same treatment from each of them:
    URLs, e-mail addresses, paths, UUIDs, JWTs, hex and base64 are recognised
    by their shape and left out, as are allowlisted words. Their content is
    not judged, so mash dressed as an address or a path
-   (``sdkfjhskdjfh.com``) passes.
+   (``sdkfjhskdjfh.com``) passes, and so does a long random string of mixed
+   case and digits, which looks like base64.
 3. **One question.** The strategy's own rule says how odd each piece is.
 4. **One sum.** The score is ``M / (M + 0.52 + 0.0085 * letters)``, where
    ``M`` is the evidence in letters. A long unknown word outweighs a short

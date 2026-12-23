@@ -63,11 +63,6 @@ _RUN = re.compile(rf"[^\W_](?:[^\W_]|[{_MARKS}])*")
 _CONTRACTIONS = frozenset({"s", "t", "d", "m", "ll", "re", "ve"})
 _CAMEL_PART = re.compile(r"[A-Z]?[a-z]+|[A-Z]+(?![a-z])")
 _HELD = re.compile(r"(.)\1{2,}")
-_ROWS = tuple(
-    walk
-    for row in ("qwertyuiop", "asdfghjkl", "zxcvbnm")
-    for walk in (row, row[::-1])
-)
 _LETTERS = "abcdefghijklmnopqrstuvwxyz"
 _EDGE = 4
 # Longer tokens rarely repeat, so they are never kept in a cache.
@@ -120,10 +115,7 @@ def _dictionary() -> FrozenSet[str]:
 
 
 def _is_known(word: str) -> bool:
-    """In the dictionary, which lists some keyboard walks ("asdf")."""
-    return word in _dictionary() and not (
-        len(word) >= 4 and any(word in row for row in _ROWS)
-    )
+    return word in _dictionary()
 
 
 def _is_held(word: str) -> bool:
@@ -177,10 +169,7 @@ def _one_edit_from_known(word: str) -> bool:
     ]
     if len(word) >= 5:
         return not words.isdisjoint(likely)
-    return any(
-        len(other) >= 3 and _is_known(other)
-        for other in words.intersection(likely)
-    )
+    return any(len(other) >= 3 for other in words.intersection(likely))
 
 
 def _doubt(raw: str, word: str) -> float:

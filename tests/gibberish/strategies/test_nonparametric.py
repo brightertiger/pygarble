@@ -404,5 +404,6 @@ def test_cross_parsing_index_is_built_once_across_threads(monkeypatch):
     texts = [ENGLISH[1], SPEC_INVENTED, MASH] * 10
     detector = GarbleDetector(Strategy.CROSS_PARSING, threads=8)
     scores = detector.score(texts)
-    assert scores == scores[:3] * 10
     assert len(built) == 1
+    serial = GarbleDetector(Strategy.CROSS_PARSING)
+    assert scores == [serial.score(text) for text in texts]

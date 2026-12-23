@@ -119,6 +119,13 @@ def _canonicalize(text: str) -> Tuple[str, Sequence[int]]:
     return "".join(parts), origins
 
 
+def after_marks(text: str, end: int) -> int:
+    """``end`` moved past the combining marks of the letter before it."""
+    while end < len(text) and unicodedata.category(text[end])[0] == "M":
+        end += 1
+    return end
+
+
 def fold_diacritics(text: str) -> str:
     if text.isascii():
         return text

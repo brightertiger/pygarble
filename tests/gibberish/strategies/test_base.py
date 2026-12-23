@@ -70,6 +70,8 @@ def test_text_only_subclasses_keep_working():
     assert not strategy.evaluate(TextFeatures("skip xkcdqz")).applicable
     mash = "xkcdq qwfpg zxcvb"
     whole = PronounceabilityStrategy().predict_proba(mash)
-    assert whole > 0
-    # The hook answers for each word; the shared layer adds the answers up.
-    assert 0 < _HalvedPronounceability().predict_proba(mash) < whole
+    assert whole == pytest.approx(0.9584298259693211, rel=1e-12)
+    # The hook answers for each word (.495, .5, .5) and the shared layer adds
+    # the answers up, so half the answer is not half the score.
+    halved = _HalvedPronounceability().predict_proba(mash)
+    assert halved == pytest.approx(0.8677896886166412, rel=1e-12)

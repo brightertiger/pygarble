@@ -27,7 +27,8 @@ the same, so **a threshold tuned on an earlier release must be tuned again**
 * **Identifiers are recognised by shape.** URLs, paths, UUIDs, JWTs, hex and
   base64 are left out of the evidence, so a base64 string is not gibberish.
   Their content is not judged: mash dressed as an address or a path
-  (``sdkfjhskdjfh.com``, ``/sdkfj/hskdj``) passes. A random string that mixes letters and digits but has no such shape is now
+  (``sdkfjhskdjfh.com``, ``/sdkfj/hskdj``) passes, and so does a long random
+  string of mixed case and digits, which looks like base64. A random string that mixes letters and digits but has no such shape is now
   flagged.
 * **Other languages are flagged more often by the English profiles**, most of
   all Polish, Turkish and Dutch, and short German sentences. Use
