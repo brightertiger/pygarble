@@ -25,10 +25,10 @@ regressions and keep ports comparable, and do not measure accuracy.
 - `stability.py`, `stability_limits.json` and `stability_sentences.json`: how
   often verdicts and scores change under edits a person would call trivial,
   and how many ordinary sentences in five other languages the default profile
-  flags. `make stability` prints the report and `stability.py --check` fails
-  on a missed limit. It is a report for now: the limits are targets for the
-  new scoring, and it becomes a required check once that lands. It is not
-  part of the port contract.
+  flags. `make stability` prints the report and fails on a missed limit, and
+  it runs in `make check` and CI. It also bounds how much unedited text is
+  flagged, because a detector that flags nothing is perfectly stable. It is
+  not part of the port contract.
 
 ```bash
 python conformance/golden.py --check
@@ -38,8 +38,8 @@ Regenerate golden outputs only for intended behavior changes and review the
 diff. Store optional local reports outside tracked files.
 
 On 2026-12-23 the port contract moved: word evidence now goes through one
-shared layer (`pygarble/gibberish/pieces.py`), so scores, verdicts and spans
-changed under every profile except `corruption` and `spoofing`. A port must
+shared layer (`pygarble/gibberish/pieces.py`), so scores, verdicts, spans
+and the model version (`english-v4`) changed under every profile except `corruption` and `spoofing`. A port must
 reproduce the canonical text, the word weights and the sum in that file. The
 inputs are unchanged.
 

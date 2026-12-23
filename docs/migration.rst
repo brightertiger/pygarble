@@ -33,7 +33,9 @@ the same, so **a threshold tuned on an earlier release must be tuned again**
   it judges one word at a time.
 * A strategy class of your own that extends ``BaseStrategy`` works unchanged.
 
-Compare old and new decisions on a sample of your inputs before you upgrade.
+``Analysis.model_version`` is ``english-v4``, so stored results from before and
+after can be told apart. Compare old and new decisions on a sample of your
+inputs before you upgrade.
 
 Screening removed in 0.12.0
 ---------------------------

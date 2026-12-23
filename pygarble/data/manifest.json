@@ -27,7 +27,7 @@
     "words.json": "5ddd0a8093926792b68366ab6df8ba45ced83c38c256976a093a1bb3a6d1963e",
     "words.py": "173d1e9cca98ccb5812080b3f17bb181c1ae191847a1eb9b92b04cd5ec335b88"
   },
-  "model_version": "english-v3",
+  "model_version": "english-v4",
   "source_sha256": "51df159fd3de12b20e403c108f526e96dbd723d9cabdd5f17955cdc16059e690",
   "source_url": "https://norvig.com/ngrams/count_1w.txt"
 }

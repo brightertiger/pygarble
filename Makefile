@@ -11,7 +11,7 @@ help:
 	@echo "  test         Run tests"
 	@echo "  check        Run the checks CI runs, except the wheel build"
 	@echo "  check-generated  Strategy docs and golden outputs match the code"
-	@echo "  stability        Report how verdicts hold up under small edits"
+	@echo "  stability        Verdicts hold up under small edits"
 	@echo "  check-data       Generated data tables match their pinned source"
 	@echo "  check-docs       Strict documentation build and discovery checks"
 	@echo "  test-oldest      Run tests on Python 3.10 (needs uv)"
@@ -32,7 +32,7 @@ install-dev:
 	pip install -e ".[dev,docs]"
 
 # CI calls these targets, so each argument list lives here only.
-check: lint check-generated check-data test test-oldest test-neural test-training benchmark-verify check-docs
+check: lint check-generated stability check-data test test-oldest test-neural test-training benchmark-verify check-docs
 
 test:
 	$(PYTHON) -m pytest $(PYTEST_ARGS)
@@ -52,9 +52,8 @@ check-generated:
 	$(PYTHON) tools/update_strategy_docs.py --check
 	$(PYTHON) conformance/golden.py --check
 
-# Not part of check yet: the limits are targets for the new scoring.
 stability:
-	$(PYTHON) conformance/stability.py
+	$(PYTHON) conformance/stability.py --check
 
 # Downloads the pinned word list unless WORDLIST names a copy of it.
 check-data:

@@ -144,6 +144,8 @@ jobs:
       run: make check-data
     - name: Strategy docs and golden corpus reproduce
       run: make check-generated
+    - name: Verdicts hold up under small edits
+      run: make stability
 
   neural:
     runs-on: ubuntu-latest
@@ -204,7 +206,7 @@ jobs:
         python -m venv /tmp/pygarble-wheel
         /tmp/pygarble-wheel/bin/pip install --no-deps dist/*.whl
         cd /tmp
-        /tmp/pygarble-wheel/bin/python -c "from pygarble import EnsembleDetector; d = EnsembleDetector(); assert d.predict('नमस्ते दुनिया'); assert not d.predict('Hello world'); assert d.predict('hello\\x00world')"
+        /tmp/pygarble-wheel/bin/python -c "from pygarble import EnsembleDetector; d = EnsembleDetector(); assert d.predict('नमस्ते दुनिया'); assert not d.predict('Hello world'); assert d.analyze('hello\\x00world').damage"
         /tmp/pygarble-wheel/bin/python - <<'PY'
         from importlib import import_module
         from pygarble import EnsembleDetector

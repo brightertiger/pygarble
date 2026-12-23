@@ -5,7 +5,7 @@ from typing import Tuple
 
 # The inference contract of the built-in statistical strategies. Learned
 # strategies report their own model (BaseStrategy.model_version).
-MODEL_VERSION = "english-v3"
+MODEL_VERSION = "english-v4"
 
 # Span reasons that mean damaged characters, not unlikely words.
 DAMAGE_REASONS = frozenset(

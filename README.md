@@ -137,7 +137,7 @@ print(detector.predict("CafÃ© au lait"))  # True
 | Profile | Use it for |
 | --- | --- |
 | `english` (default) | General English text and junk in form fields |
-| `english_fusion` | Survey and form text; fewer false positives on tweets |
+| `english_fusion` | Survey, form and informal English; about as much junk caught as the default, far fewer tweets flagged |
 | `english_extended` | More aggressive English checks; more false positives |
 | `corruption` | Encoding damage and control characters in any language |
 | `llm_output` | Repetitive or degenerate model output |

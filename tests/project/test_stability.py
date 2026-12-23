@@ -16,6 +16,7 @@ def test_check_fails_and_names_the_row_over_its_limit(tmp_path, capsys):
     for rule in limits["strategies"].values():
         rule["limit"] = 100
     limits["language_flagged"] = 100
+    limits["unedited_flagged"] = {"clean": {"max": 100}, "gibberish": {}}
     path = tmp_path / "limits.json"
     arguments = ["--check", "--sample", "3", "--limits", str(path)]
 
@@ -23,9 +24,11 @@ def test_check_fails_and_names_the_row_over_its_limit(tmp_path, capsys):
     assert stability.main(arguments) == 0
 
     limits["profile_flips"]["one digit"]["gibberish"] = -1
+    limits["unedited_flagged"]["gibberish"]["min"] = 101
     path.write_text(json.dumps(limits), encoding="utf-8")
     capsys.readouterr()
     assert stability.main(arguments) == 1
     errors = capsys.readouterr().err.splitlines()
-    assert len(errors) == 1
-    assert "one digit, gibberish" in errors[0]
+    assert len(errors) == 2
+    assert "(flagged unedited), gibberish" in errors[0]
+    assert "one digit, gibberish" in errors[1]

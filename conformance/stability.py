@@ -249,7 +249,12 @@ def edited(text):
                 yield group, new
 
 
-# Measures: each yields (row, column, value in %, limit or None).
+# Measures: each yields (row, column, value in %, bounds). Bounds hold "max"
+# or "min"; without either the row is only reported.
+
+
+def at_most(limit):
+    return {} if limit is None else {"max": limit}
 
 
 def percent(flags):
@@ -259,17 +264,18 @@ def percent(flags):
 def profile_rows(pairs, limits):
     predict = EnsembleDetector().predict
     for label, texts in pairs.items():
-        # A detector that never flags anything is perfectly stable, so the
-        # flip rates mean little without this.
+        # A detector that never flags anything is perfectly stable, so how
+        # much it flags has bounds too.
         verdicts = [predict(text) for text, _ in texts]
-        yield "(flagged unedited)", label, percent(verdicts), None
+        bounds = limits["unedited_flagged"][label]
+        yield "(flagged unedited)", label, percent(verdicts), bounds
         flips = {group: [] for group in EDITS}
         for (_, edits), before in zip(texts, verdicts):
             for group, new in edits:
                 flips[group].append(predict(new) != before)
         for group, flipped in flips.items():
             limit = limits["profile_flips"][group][label]
-            yield group, label, percent(flipped), limit
+            yield group, label, percent(flipped), at_most(limit)
 
 
 def strategy_limit(rule, name):
@@ -302,27 +308,30 @@ def strategy_rows(pairs, limits):
             limit = strategy_limit(
                 limits["strategies"][measure], strategy.value
             )
-            yield strategy.value, measure, percent(flags), limit
+            yield strategy.value, measure, percent(flags), at_most(limit)
 
 
 def language_rows(sentences, limits, sample=None):
     predict = EnsembleDetector().predict
     for language in LANGUAGES:
         flagged = [predict(text) for text in sentences[language][:sample]]
-        yield language, "flagged", percent(flagged), limits["language_flagged"]
+        bounds = at_most(limits["language_flagged"])
+        yield language, "flagged", percent(flagged), bounds
 
 
 def show(heading, rows):
     """Print the rows as a table and return a line for each missed limit."""
     lines = {}
     misses = []
-    for row, column, value, limit in rows:
+    for row, column, value, bounds in rows:
         cell = f"{value:.2f}"
-        if limit is not None:
-            cell += f" (max {limit})"
-            if value > limit:
-                cell += " OVER"
-                misses.append(f"{row}, {column}: {value:.2f}% > {limit}%")
+        for bound, limit in bounds.items():
+            cell += f" ({bound} {limit})"
+            if value > limit if bound == "max" else value < limit:
+                cell += " MISSED"
+                misses.append(
+                    f"{row}, {column}: {value:.2f}%, {bound} {limit}%"
+                )
         lines.setdefault(row, {})[column] = cell
     columns = list(next(iter(lines.values())))
     print(f"\n{heading}")
@@ -376,7 +385,7 @@ def main(argv=None):
     if not args.check:
         return 0
     for miss in misses:
-        print(f"over the limit: {miss}", file=sys.stderr)
+        print(f"missed limit: {miss}", file=sys.stderr)
     return 1 if misses else 0
 
 

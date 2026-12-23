@@ -29,6 +29,7 @@ All notable changes to pygarble are documented here. The format follows
 - Defaults: `local_anomaly` judges words from 4 letters (was 8), and
   `cross_parsing`, `primed_compression`, `ngram_rank` and `permutation_test`
   judge text from 4 letters (was 8).
+- `Analysis.model_version` is now `english-v4` for the statistical strategies.
 
 ### Added
 
@@ -61,6 +62,9 @@ All notable changes to pygarble are documented here. The format follows
   Greek or Arabic text.
 - CLI: `-t` with file inputs, and `--field` with `--format tsv` or
   `--format text`, are now usage errors.
+- For contributors: `make stability`, part of `make check` and CI, fails when
+  small edits flip too many verdicts or the default profile flags too many
+  sentences in five other languages.
 - For contributors: `make check` runs the checks CI runs, except the wheel
   build and the other Python versions and platforms. The golden check now
   also covers each strategy on its own, every voting mode and allowlists.

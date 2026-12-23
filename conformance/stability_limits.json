@@ -1,5 +1,6 @@
 {
- "about": "Limits for stability.py --check, in %. They are the design's targets for the new scoring, measured on another corpus: measure again on this one before making the check required.",
+ "about": "Limits for stability.py --check, in %. Truncated gibberish is the figure measured on this corpus plus a quarter: half of a short random string is often too short to judge. The unedited bounds are the measured figures, 5.69 and 97.83, give or take 2 points.",
+ "unedited_flagged": {"clean": {"max": 7.7}, "gibberish": {"min": 95.8}},
  "profile_flips": {
   "invariant": {"clean": 0, "gibberish": 0},
   "case and punctuation": {"clean": 1.5, "gibberish": 1.5},
@@ -7,7 +8,7 @@
   "one digit": {"clean": 1, "gibberish": 1},
   "control character": {"clean": 0.5, "gibberish": 0.5},
   "appended token": {"clean": 0.5, "gibberish": 0.5},
-  "truncation": {"clean": 4.5, "gibberish": 12}
+  "truncation": {"clean": 4.5, "gibberish": 25.5}
  },
  "strategies": {
   "invariant moved": {
