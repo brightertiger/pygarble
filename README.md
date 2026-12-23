@@ -57,8 +57,8 @@ recall and false-positive rate on the English rows):
 
 | Method | Survey Junk capture | Precision | Recall | False-positive rate |
 | --- | --- | --- | --- | --- |
-| `english` (default profile) | 0.849 | 0.719 | 0.972 | 0.254 |
-| `english_fusion` profile | 0.860 | 0.975 | 0.985 | 0.017 |
+| `english` (default profile) | 0.848 | 0.720 | 0.968 | 0.252 |
+| `english_fusion` profile | 0.865 | 0.966 | 0.981 | 0.023 |
 | `ngram_classifier` | 0.929 | 0.982 | 0.978 | 0.012 |
 | `neural` | 0.939 | 0.992 | 0.991 | 0.006 |
 
@@ -67,7 +67,7 @@ informal text such as tweets more often. See the
 [benchmark guide](https://brightertiger.github.io/pygarble/benchmarks.html) and
 [strategy guide](https://brightertiger.github.io/pygarble/strategy-guide.html)
 for the datasets and limits. The preprint measured pygarble 0.12, before word
-evidence was reworked, so its figures differ from this table. A `subword_classifier` strategy is
+evidence was reworked and the word list replaced, so its figures differ from this table. A `subword_classifier` strategy is
 experimental and not recommended over `ngram_classifier`.
 
 ## Command line
@@ -225,4 +225,4 @@ See the [contributing guide](https://brightertiger.github.io/pygarble/contributi
 
 ## License
 
-MIT. Data provenance for the bundled tables is in [`tools/data_curation.json`](https://github.com/brightertiger/pygarble/blob/main/tools/data_curation.json).
+MIT. The bundled word list and letter tables come from the English Speller Database, the 2024 GloVe vocabulary and the Leipzig Corpora Collection; their notices are in [`NOTICE`](https://github.com/brightertiger/pygarble/blob/main/NOTICE), and [`tools/sources`](https://github.com/brightertiger/pygarble/blob/main/tools/sources/README.md) says how each was used.
