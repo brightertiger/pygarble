@@ -22,8 +22,9 @@ from typing import Any, Callable, Dict, FrozenSet, Optional
 
 from ..analysis import Evidence
 from ..learned import LoadOnce, sigmoid
+from ..pieces import is_identifier
 from ..preprocessing import TextFeatures
-from .base import BaseStrategy
+from .base import BaseStrategy, Kind
 
 FORMAT = 1
 WEIGHTS = "ngram_classifier.bin"
@@ -221,7 +222,8 @@ class NGramClassifierStrategy(BaseStrategy):
 
     Pure standard library. The score is the classifier's calibrated
     probability of gibberish. Learned weights, not rules in this package,
-    decide what counts as gibberish.
+    decide what counts as gibberish. Identifiers such as URLs and hashes are
+    left out when the text has anything else.
 
     Parameters
     ----------
@@ -230,6 +232,8 @@ class NGramClassifierStrategy(BaseStrategy):
         or a directory holding ``ngram_classifier.bin`` and
         ``ngram_classifier.json``.
     """
+
+    kind = Kind.TEXT
 
     def __init__(self, **kwargs: Any):
         super().__init__(**kwargs)
@@ -251,10 +255,17 @@ class NGramClassifierStrategy(BaseStrategy):
         text = self._subject(features)
         if not text.strip():
             return Evidence(0.0, False, "insufficient_evidence")
-        z = self.table().logit(text)
+        z = self._logit(text)
         if z is None:
             return Evidence(0.0, False, "insufficient_text")
         return Evidence(sigmoid(z), True, "model_score")
 
+    def _logit(self, text: str) -> Optional[float]:
+        words = " ".join(w for w in text.split() if not is_identifier(w))
+        if any(char.isalnum() for char in words):
+            text = words
+        return self.table().logit(text)
+
     def _predict_proba_impl(self, text: str) -> float:
-        return self.table().score(text)
+        z = self._logit(text)
+        return 0.0 if z is None else sigmoid(z)

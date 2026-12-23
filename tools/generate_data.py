@@ -750,7 +750,7 @@ def main() -> None:
         write_json(ngram_ranks, directory / "ngram_ranks.json")
         write_json(calibration, directory / "calibration.json")
         manifest: Dict[str, object] = {
-            "model_version": "english-v3",
+            "model_version": "english-v4",
             "source_url": curation["source_url"],
             "source_sha256": curation["source_sha256"],
             "curation_sha256": hashlib.sha256(

@@ -4,7 +4,8 @@ Choosing strategies
 Start here
 ----------
 
-* **English text:** ``EnsembleDetector()``. For survey and form text, try
+* **English text:** ``EnsembleDetector()``. For informal text and
+  answers of more than a few letters, try
   ``EnsembleDetector(profile="english_fusion")``.
 * **Many languages, no dependencies:** ``GarbleDetector(Strategy.NGRAM_CLASSIFIER)``.
 * **Many languages, most accurate:** ``GarbleDetector(Strategy.NEURAL)`` after
@@ -32,19 +33,22 @@ What the preprint tells us about strategy choice
 
 The preprint in :doc:`benchmarks` runs two profiles at their defaults on two
 English datasets: Survey Junk, which holds only junk survey answers, and
-Tweets vs. Random Strings. It supports three choices.
+Tweets vs. Random Strings. It supports three choices. The figures below were
+measured again on the current code, except in the last point, whose study used
+pygarble 0.12.
 
-* **Survey and form free text: use** ``english_fusion``. It captured 89.5% of
-  the survey junk and flagged 6.8% of tweets. Neither baseline matched it on
-  both datasets at once. Add a minimum-length rule if one- and two-character
-  answers count as junk.
+* **Survey and form free text: use** ``english_fusion``. It captured 86.0% of
+  the survey junk, against 84.9% for the default profile, and flagged 1.7% of
+  tweets against 25.4%. It is weaker on very short mash: it caught 54% of mash
+  of 3 to 5 letters, the default 64%. Add a minimum-length rule if one- and
+  two-character answers count as junk.
 * **Social-media text: do not use the default profile as shipped.** The
-  default ``english`` profile flagged 33.2% of tweets. Its ``mojibake`` and
+  default ``english`` profile flagged 25.4% of tweets. Its ``mojibake`` and
   ``control_characters`` members target encoding damage, and about a quarter
   of the tweets carry mojibake that the dataset labels clean. Keep them when
-  encoding damage counts as junk for you. Removing them is not enough for
-  tweets, though: its ``markov_chain`` member alone flags 17.8% of tweets,
-  and without the two encoding checks the profile still flags 18.2%.
+  encoding damage counts as junk for you. Without
+  the two encoding checks the profile flags 10.7% of tweets, nearly all of
+  them through its ``markov_chain`` member.
 * **With a labelled sample, learn a weight per strategy.** The
   preprint's tuning study learned a weight for each of the 32 strategies and
   a threshold under ``weighted`` voting from a 20 percent labelled sample
@@ -107,14 +111,45 @@ rate. Otherwise, measure a threshold on labelled rows of your own data with
 :doc:`calibration`. The datasets are English and short; results on long
 documents and other languages are not measured.
 
+How word evidence is added up
+-----------------------------
+
+Most strategies judge words, and they share one evidence layer, so the same
+text gets the same treatment from each of them:
+
+1. **One canonical text.** Invisible characters are dropped, compatibility
+   characters and curly apostrophes are replaced by plain ones, and accents
+   are composed. Spans still point into your original string.
+2. **Pieces with a weight.** The text is cut into words. A known word weighs
+   nothing. A word one edit from a known word, a capitalised word (likely a
+   name), a short acronym and a hashtag weigh less than an unknown word.
+   URLs, e-mail addresses, paths, UUIDs, JWTs, hex and base64 are recognised
+   by their shape and left out, as are allowlisted words. Their content is
+   not judged, so mash dressed as an address or a path
+   (``sdkfjhskdjfh.com``) passes, and so does a long random string of mixed
+   case and digits, which looks like base64.
+3. **One question.** The strategy's own rule says how odd each piece is.
+4. **One sum.** The score is ``M / (M + 0.52 + 0.0085 * letters)``, where
+   ``M`` is the evidence in letters. A long unknown word outweighs a short
+   one, one odd word does not flag a page, and in text over 600 letters the
+   strongest 600-letter window decides.
+
+Small edits therefore move most scores a little instead of switching them
+between extremes. Two limits remain. An edit that completes or breaks the shape
+of an identifier still switches a string in or out. And an unknown lowercase
+word counts more than a capitalised one, so names written in lower case, and
+rare words missing from the dictionary, are flagged more often. A strategy's
+options still set its own rule for one word; they no longer set the share of
+the text that must be bad, except ``word_lookup``'s ``unknown_threshold``.
+
 Lexical and statistical strategies
 ----------------------------------
 
 * ``word_lookup`` folds diacritics (and transliterates ø æ œ ß ẞ ł đ þ ı;
   ð stays unfolded because it leads mojibake emoji) and checks Latin-letter words of at least
-  two letters against the embedded dictionary. Unknown title-cased words
-  contribute half weight. The default score is the weighted unknown fraction;
-  a score of at least 0.5 flags the input. No eligible tokens yields zero,
+  two letters against the embedded dictionary. The score reaches 0.5 when
+  unknown words hold a little more than ``unknown_threshold`` (default 0.5)
+  of the letters. No eligible tokens yields zero,
   which is not evidence of linguistic understanding. Word lookup is not a
   member of the ``english``, ``english_extended`` or ``legacy`` profiles; it
   is a member of the opt-in ``english_fusion`` profile described below.
@@ -123,11 +158,11 @@ Lexical and statistical strategies
   not contribute novelty evidence. Unlikely transitions increase the score.
 * ``log_likelihood_ratio`` compares English bigram likelihood with a uniform
   reference. Its sigmoid maps that statistic to a heuristic score, not a
-  calibrated probability. The ``english`` and ``english_extended`` profiles
-  set ``skip_known_words``, so text made only of known words is not flagged
-  on character statistics alone.
-* ``word_anomaly`` scores suspicious eligible tokens individually and reports
-  their fraction, limiting dilution by surrounding ordinary prose.
+  calibrated probability. Text made only
+  of known words is never flagged on character statistics, so the
+  ``skip_known_words`` option is accepted but has no effect.
+* ``word_anomaly`` judges each unfamiliar word on its own, so one mashed word
+  in a sentence still registers.
 * ``entropy_based`` combines character entropy and bigram improbability.
 
 Scores are strategy-specific evidence. Named English ensembles use ``any``
@@ -172,9 +207,11 @@ Spanish sentences scored above 0.5 on ``cross_parsing`` and
 ``primed_compression`` while others did not, and romanised Hindi and
 Indonesian crossed 0.5 more often. Text in other scripts has no ASCII letters
 and is not scored (it reports ``insufficient_evidence``). They need at least
-8 letters (``min_length``) and become more reliable as text gets longer; text
+4 letters (``min_length``) and become more reliable as text gets longer; text
 beyond 127 characters is split into windows and the median window decides, so
-one odd passage in a long document does not flag it.
+one odd passage in a long document does not flag it. They read known words
+too, because word order is their evidence, but the score is scaled down when
+the text is very short or nearly all of its words are known.
 
 Fisher voting and the english_fusion profile
 --------------------------------------------
@@ -250,12 +287,31 @@ flagged. This strategy belongs to ``english``, ``english_extended``,
 artifact scores 0.9; otherwise the score is 0.0. A detector threshold above 0.9
 therefore suppresses these detections. These are fixed heuristic scores.
 
+Damage by amount
+~~~~~~~~~~~~~~~~
+
+``control_characters`` and ``mojibake`` take ``by_amount`` (default ``False``).
+With ``True`` the score grows with the square of the number of damaged
+characters in the worst 600-letter stretch, so one stray character in a sentence is
+noise and several decide. The ``english`` and ``english_extended`` profiles
+set it; ``corruption`` and ``llm_output`` flag on the first damaged character.
+
+.. code-block:: python
+
+   from pygarble.gibberish import EnsembleDetector
+
+   text = "Please read the report\x00 before the meeting."
+   result = EnsembleDetector().analyze(text)
+   assert result.garbled is False
+   assert [text[s.start:s.end] for s in result.damage] == ["\x00"]
+   assert EnsembleDetector(profile="corruption").predict(text) is True
+
 Localized anomalies: new in 0.11.0
 ----------------------------------
 
-``Strategy.LOCAL_ANOMALY`` finds severe unfamiliar tokens or clusters of suspicious
-tokens in otherwise readable English. It uses the bundled English dictionary,
-shared bigram likelihood, and bounded token windows. It belongs to
+``Strategy.LOCAL_ANOMALY`` finds severely unlikely words in otherwise readable
+English. It uses the bundled English dictionary and shared bigram likelihood,
+with a stricter bar than ``word_anomaly``. It belongs to
 ``english_extended`` and ``llm_output`` and can also be selected independently.
 
 .. code-block:: python
@@ -265,9 +321,8 @@ shared bigram likelihood, and bounded token windows. It belongs to
    detector = GarbleDetector(
        Strategy.LOCAL_ANOMALY,
        strategy_kwargs={
-           "min_word_length": 8,
+           "min_word_length": 4,
            "word_log_prob_threshold": -5.5,
-           "window_words": 4,
        },
    )
    text = "Please review qxzjkwpvm before delivery."
@@ -275,15 +330,12 @@ shared bigram likelihood, and bounded token windows. It belongs to
    assert result.garbled is True
    assert any(text[s.start:s.end] == "qxzjkwpvm" for s in result.spans)
 
-The example shows the defaults. ``min_word_length`` is the minimum length for an
-individual severe-token span; windows can use suspicious tokens of at least four
-characters. ``word_log_prob_threshold`` must be finite and negative; a more
-negative value requires a lower likelihood. ``window_words`` must be an integer
-from 1 to 32. A window requires at least two suspicious tokens, so choosing 1
-disables window detections while retaining individual-token checks.
+The example shows the defaults. ``min_word_length`` is the shortest word
+judged. ``word_log_prob_threshold`` must be finite and negative; a more
+negative value requires a lower likelihood. ``window_words`` is accepted for
+compatibility and has no effect: the shared layer weighs every bad word.
 
-Detected anomalies score 0.8. Dictionary words, allowlisted terms, and structured
-tokens excluded by shared preprocessing do not become suspicious candidates.
+Dictionary words, allowlisted terms and identifiers are not candidates.
 This is not a grammaticality or semantic-coherence check, and rare English words
 can still produce false positives.
 
@@ -360,8 +412,14 @@ in the golden corpus; use it on its own, as a member of
 ``--strategy ngram_classifier`` on the command line. ``voting="fisher"`` does
 not accept it, because it has no null-score table.
 
-The text is normalised (NFKC, lower case, digits to ``0``, whitespace
-collapsed), and only its first 2,000 characters are read. Each n-gram of the
+The classifier reads the canonical text without its identifiers (URLs, UUIDs,
+hashes), unless there is nothing else. Very short text stays unsteady: about
+one small edit in eight flips the verdict on a text of 1 to 10 characters,
+because one character is much of the evidence there. Only retraining the
+table on edited short texts would settle that.
+
+The text is normalised (NFKC, lower case, digits to ``0``,
+whitespace collapsed), and only its first 2,000 characters are read. Each n-gram of the
 space-padded text is hashed (CRC-32) as its UTF-8 bytes, with lone
 surrogates encoded as they are (``surrogatepass``, as in training), so text
 decoded with ``surrogateescape`` is scored rather than rejected. The score is
@@ -379,8 +437,8 @@ frequent standalone tokens) and 24.9 million gibberish rows (generated per
 script and language, plus real OCR, malware-domain and vandalism sources).
 The training code is under ``training/`` in the repository.
 
-Cost, measured on one thread of an Apple M2 (CPython 3.12): about 56 ms per
-1,000 texts of about 30 characters (``markov_chain``: 27 ms on the same
+Cost, measured on one thread of an Apple M2 (CPython
+3.12): about 56 ms per 1,000 texts of about 30 characters (``markov_chain``: 27 ms on the same
 texts) and 348 ms per 1,000 texts of about 200 characters
 (``markov_chain``: 145 ms). A process that has loaded the table is about 54
 MB resident; after scoring 20,000 varied texts it is about 86 MB.
@@ -395,13 +453,13 @@ most 0.034 (Chinese; Japanese 0.013) and 0.0022 on average over the 23 core
 languages that have held-out news (Thai has none).
 
 On the two public datasets of :doc:`benchmarks` (table under the neural
-strategy below; same decision rule, scored once), it captures 0.929 of
-Survey Junk and reaches precision 0.983, recall 0.978 and FPR 0.011 on the
+strategy below; same decision rule), it captures 0.929 of
+Survey Junk and reaches precision 0.982, recall 0.978 and FPR 0.012 on the
 English Tweets vs. Random Strings rows. Generated, augmented and standalone
 training rows equal to a benchmark text were redrawn, so no training row
 equals a row of either dataset. On that dataset's other languages,
-precision / recall / FPR are 0.996 / 0.962 / 0.003 in German, 0.993 / 0.947
-/ 0.004 in Spanish, 0.957 / 0.968 / 0.035 in French, 0.999 / 0.808 / 0.001
+precision / recall / FPR are 0.996 / 0.962 / 0.003 in German, 0.992 / 0.947
+/ 0.005 in Spanish, 0.956 / 0.968 / 0.036 in French, 0.998 / 0.808 / 0.001
 in Hindi, 0.921 / 0.927 / 0.058 in Chinese and 0.903 / 0.923 / 0.076 in
 Arabic.
 
@@ -547,20 +605,20 @@ rows and 0.942 without them.
      - Recall
      - FPR
    * - ``english``
-     - 0.828
-     - 0.656
-     - 0.947
-     - 0.332
+     - 0.849
+     - 0.719
+     - 0.972
+     - 0.254
    * - ``english_fusion``
-     - 0.895
-     - 0.907
-     - 0.991
-     - 0.068
+     - 0.860
+     - 0.975
+     - 0.985
+     - 0.017
    * - ``ngram_classifier``
      - 0.929
-     - 0.983
+     - 0.982
      - 0.978
-     - 0.011
+     - 0.012
    * - ``neural``
      - 0.939
      - 0.992

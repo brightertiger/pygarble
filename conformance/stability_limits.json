@@ -1,0 +1,54 @@
+{
+ "about": "Limits for stability.py --check, in %. Truncated gibberish is the figure measured on this corpus plus a quarter: half of a short random string is often too short to judge. The unedited bounds are the measured figures, 5.69 and 97.83, give or take 2 points.",
+ "unedited_flagged": {"clean": {"max": 7.7}, "gibberish": {"min": 95.8}},
+ "profile_flips": {
+  "invariant": {"clean": 0, "gibberish": 0},
+  "case and punctuation": {"clean": 1.5, "gibberish": 1.5},
+  "one letter": {"clean": 6, "gibberish": 4},
+  "one digit": {"clean": 1, "gibberish": 1},
+  "control character": {"clean": 0.5, "gibberish": 0.5},
+  "appended token": {"clean": 0.5, "gibberish": 0.5},
+  "truncation": {"clean": 4.5, "gibberish": 25.5}
+ },
+ "strategies": {
+  "invariant moved": {
+   "limit": 0,
+   "only": [
+    "bigram_probability",
+    "consonant_sequence",
+    "cross_parsing",
+    "keyboard_adjacency",
+    "keyboard_pattern",
+    "letter_frequency",
+    "letter_position",
+    "local_anomaly",
+    "log_likelihood_ratio",
+    "markov_chain",
+    "ngram_frequency",
+    "ngram_rank",
+    "pattern_matching",
+    "permutation_test",
+    "primed_compression",
+    "pronounceability",
+    "rare_trigram",
+    "vowel_pattern",
+    "vowel_ratio",
+    "word_anomaly",
+    "word_lookup"
+   ]
+  },
+  "small-edit jumps": {"limit": 2, "except": ["ngram_classifier"]},
+  "control jumps": {
+   "limit": 2,
+   "except": ["control_characters", "mojibake", "ngram_classifier"]
+  }
+ },
+ "language_about": "These keep other languages from getting worse; they are not targets. German is a known cost of the english-v4 scoring: 2.5% of these 40 short sentences were flagged before it and 15% are now, against 4.8% of 400 held-out sentences of all lengths. Portuguese measures exactly 5%, and one sentence of 40 is 2.5 points, so it has room for one more.",
+ "language_flagged": {
+  "spanish": 5,
+  "french": 5,
+  "german": 17.5,
+  "portuguese": 7.5,
+  "italian": 5
+ }
+}

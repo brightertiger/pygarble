@@ -5,17 +5,14 @@ from ...validation import finite_number, positive_int
 from ..analysis import Evidence, Span
 from ..preprocessing import TextFeatures, Token
 from ..scoring import word_log_probability
-from .base import BaseStrategy, EvidenceStrategy  # noqa: F401
+from .base import BaseStrategy, EvidenceStrategy, Kind  # noqa: F401
 
 
 class WordAnomalyStrategy(EvidenceStrategy):
-    """Per-word anomaly scoring: flag text by its fraction of garbled tokens.
+    """Per-word anomaly scoring against the English character bigram model.
 
-    Text-level averaging dilutes a single garbage token inside an otherwise
-    valid sentence ("order confirmed asdkjfhq thanks"). This strategy scores
-    each word independently against the English character bigram model and
-    reports the fraction of anomalous words, so one clearly-mashed token in
-    a short sentence still registers.
+    Each word is judged on its own, so one clearly mashed token in a valid
+    sentence ("order confirmed asdkjfhq thanks") still registers.
 
     Args:
         word_log_prob_threshold: average per-bigram log-probability below
@@ -23,8 +20,8 @@ class WordAnomalyStrategy(EvidenceStrategy):
             words typically average -2 to -3, random letters -6 to -10)
         min_word_length: only score words with at least this many letters
             (default 4 - short tokens have too few bigrams to judge)
-        anomaly_weight: multiplier mapping the anomalous fraction to a
-            probability (default 2.0, so 1 bad word out of 4 crosses 0.5)
+        anomaly_weight: how far an anomalous word counts, up to 1; larger
+            values, such as the default 2.0, count it in full
 
     Example:
         >>> detector = GarbleDetector(Strategy.WORD_ANOMALY)
@@ -33,6 +30,8 @@ class WordAnomalyStrategy(EvidenceStrategy):
         >>> detector.predict("order confirmed successfully thanks")
         False
     """
+
+    kind = Kind.FIT
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)

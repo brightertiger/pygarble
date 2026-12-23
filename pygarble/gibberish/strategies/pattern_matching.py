@@ -3,7 +3,7 @@ from typing import Any, Dict, Pattern
 
 from ...data import ENGLISH_WORDS
 from ...validation import parameter_value
-from .base import BaseStrategy
+from .base import BaseStrategy, Kind
 
 # Laughter written out: "hahaha", "hehehe", "ahahah", "jajaja", "lololol".
 _LAUGHTER = re.compile(
@@ -46,6 +46,17 @@ def expressive(word: str) -> bool:
 
 
 class PatternMatchingStrategy(BaseStrategy):
+    """Regular expressions for keyboard rows, repeats and consonant runs.
+
+    Args:
+        patterns: your own expressions by name, added to the defaults. They
+            may span words, digits and punctuation, so a detector given this
+            option is scored on the whole text, not word by word.
+        override_defaults: use only ``patterns`` (default False)
+    """
+
+    kind = Kind.PATTERN
+
     DEFAULT_PATTERNS: Dict[str, str] = {
         "special_chars": r"[^a-zA-Z0-9\s]{3,}",
         "repeated_chars": r"([a-zA-Z])\1{3,}",
@@ -75,6 +86,15 @@ class PatternMatchingStrategy(BaseStrategy):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self._compiled_patterns: Dict[str, Pattern] = self._compile_patterns()
+        self._read_whole_text_for_own_patterns()
+
+    def __setstate__(self, state: Dict[str, Any]) -> None:
+        self.__dict__.update(state)
+        self._read_whole_text_for_own_patterns()
+
+    def _read_whole_text_for_own_patterns(self) -> None:
+        if self.kwargs.get("patterns"):
+            self.kind = Kind.TEXT
 
     def _compile_patterns(self) -> Dict[str, Pattern]:
         custom_patterns = self.kwargs.get("patterns", {})

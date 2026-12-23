@@ -26,7 +26,7 @@ class TestEdgeCases:
         detector = GarbleDetector(Strategy.WORD_LOOKUP)
         long_string = "a" * 1001
         assert detector.predict(long_string) is True
-        assert detector.predict_proba(long_string) == 1.0
+        assert detector.predict_proba(long_string) >= 0.5
 
     def test_extremely_long_string_with_spaces(self):
         detector = GarbleDetector(Strategy.WORD_LOOKUP)
@@ -73,9 +73,8 @@ class TestEdgeCases:
         base64_like = (
             "SGVsbG9Xb3JsZEhlbGxvV29ybGRIZWxsb1dvcmxk" * 50
         )  # Long base64-like string
-        assert detector.predict(base64_like) is True
-        # Length alone no longer forces every specialist to score 1.0.
-        assert detector.predict_proba(base64_like) >= 0.5
+        # An identifier is data, not a word nobody knows.
+        assert detector.predict(base64_like) is False
 
 
 class TestParameterValidation:

@@ -8,7 +8,7 @@ Conservative threshold to allow valid clusters like 'str', 'scr', 'ngths'.
 from typing import Any
 
 from ...validation import positive_int
-from .base import BaseStrategy
+from .base import BaseStrategy, Kind
 
 
 class ConsonantSequenceStrategy(BaseStrategy):
@@ -23,6 +23,8 @@ class ConsonantSequenceStrategy(BaseStrategy):
     This strategy uses a conservative threshold of 6+ consonants in a row,
     which is essentially impossible in any English word.
     """
+
+    kind = Kind.PATTERN
 
     VOWELS = frozenset("aeiouy")
     CONSONANTS = frozenset("bcdfghjklmnpqrstvwxz")

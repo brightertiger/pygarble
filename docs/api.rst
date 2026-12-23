@@ -264,6 +264,10 @@ Result records
 .. autoclass:: pygarble.gibberish.Span
    :members:
 
+``Analysis.damage`` lists the damaged characters (mojibake, control characters,
+U+FFFD, lone surrogates) found by the detector's encoding checks, whether or
+not they decided the verdict. Like ``spans`` it is a property, not a field.
+
 Spans use offsets into the original Python string. Analysis can be converted with
 ``dataclasses.asdict`` and serialized as JSON. The allowlist applies to every
 strategy: allowlisted words are excluded from English scoring and blanked out of
@@ -280,7 +284,7 @@ report no spans even when their score is positive.
 
 ``Analysis.model_version`` identifies the inference contract and is distinct from
 ``pygarble.__version__``. Record both, along with configuration, when persisting
-results. It is ``english-v3`` for the statistical strategies; a learned
+results. It is ``english-v4`` for the statistical strategies; a learned
 strategy reports its own model (``ngram-classifier-`` and the first 8 hex
 digits of the table's sha256, ``subword-classifier-`` and the same for its
 weights, or ``neural-<name>-<version>``), and an

@@ -109,11 +109,14 @@ Inspect a decision
 
    from pygarble.gibberish import EnsembleDetector
 
-   result = EnsembleDetector().analyze("hello\x00world")
+   text = "order asdkjfhq arrived\x00"
+   result = EnsembleDetector().analyze(text)
    assert result.garbled is True
    assert result.status == "garbled"
    for signal in result.signals:
        print(signal.strategy, signal.score, signal.applicable, signal.reason)
+   # Damaged characters are listed whether or not they decide the verdict.
+   assert [text[s.start:s.end] for s in result.damage] == ["\x00"]
 
    empty = EnsembleDetector().analyze("")
    assert empty.garbled is False

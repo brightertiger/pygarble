@@ -20,7 +20,7 @@ from pygarble import EnsembleDetector
 
 detector = EnsembleDetector()
 print(detector.predict("asdkjh qwpoeiru zmxncb"))  # True
-print(detector.score("asdkjh qwpoeiru zmxncb"))  # 1.0
+print(detector.score("asdkjh qwpoeiru zmxncb"))  # 0.97 (rounded)
 print(detector.predict("Thanks, lgtm. See you at 10."))  # False
 ```
 
@@ -57,16 +57,17 @@ recall and false-positive rate on the English rows):
 
 | Method | Survey Junk capture | Precision | Recall | False-positive rate |
 | --- | --- | --- | --- | --- |
-| `english` (default profile) | 0.828 | 0.656 | 0.947 | 0.332 |
-| `english_fusion` profile | 0.895 | 0.907 | 0.991 | 0.068 |
-| `ngram_classifier` | 0.929 | 0.983 | 0.978 | 0.011 |
+| `english` (default profile) | 0.849 | 0.719 | 0.972 | 0.254 |
+| `english_fusion` profile | 0.860 | 0.975 | 0.985 | 0.017 |
+| `ngram_classifier` | 0.929 | 0.982 | 0.978 | 0.012 |
 | `neural` | 0.939 | 0.992 | 0.991 | 0.006 |
 
 The default English profile is tuned for junk in form fields and flags
 informal text such as tweets more often. See the
 [benchmark guide](https://brightertiger.github.io/pygarble/benchmarks.html) and
 [strategy guide](https://brightertiger.github.io/pygarble/strategy-guide.html)
-for the datasets, intervals and limits. A `subword_classifier` strategy is
+for the datasets and limits. The preprint measured pygarble 0.12, before word
+evidence was reworked, so its figures differ from this table. A `subword_classifier` strategy is
 experimental and not recommended over `ngram_classifier`.
 
 ## Command line
@@ -90,7 +91,7 @@ from pygarble import EnsembleDetector
 
 detector = EnsembleDetector()
 print(detector.predict(["Hello world", "qxzjkwpv"]))  # [False, True]
-print(detector.score(["Hello world", "qxzjkwpv"]))  # [0.0, 1.0]
+print(detector.score(["Hello world", "qxzjkwpv"]))  # [0.0, 0.93] (rounded)
 ```
 
 A list in gives a list out, in the same order.
@@ -111,14 +112,18 @@ The allowlist applies to every strategy.
 ```python
 from pygarble import EnsembleDetector
 
-result = EnsembleDetector().analyze("hello\x00world")
+text = "order asdkjfhq arrived\x00"
+result = EnsembleDetector().analyze(text)
 print(result.garbled, result.status)  # True garbled
-for signal in result.signals:
-    print(signal.strategy, signal.score, signal.reason)
+for span in result.spans:
+    print(text[span.start:span.end], span.reason)  # asdkjfhq ...
+print(result.damage)  # the stray control character
 ```
 
 `analyze()` returns the decision, the score, per-strategy signals and the
-flagged spans. Empty input returns `False` with status `insufficient_evidence`.
+flagged spans. `result.damage` lists damaged characters (mojibake, control
+characters, U+FFFD) even when there are too few to flag the text. Empty input
+returns `False` with status `insufficient_evidence`.
 
 ### Pick a profile
 
@@ -132,7 +137,7 @@ print(detector.predict("CafÃ© au lait"))  # True
 | Profile | Use it for |
 | --- | --- |
 | `english` (default) | General English text and junk in form fields |
-| `english_fusion` | Survey and form text; fewer false positives on tweets |
+| `english_fusion` | Informal text and longer answers: 1.7% of tweets flagged against 25.4%, but 54% of mash of 3 to 5 letters caught against 64% |
 | `english_extended` | More aggressive English checks; more false positives |
 | `corruption` | Encoding damage and control characters in any language |
 | `llm_output` | Repetitive or degenerate model output |
@@ -165,6 +170,10 @@ score and recommends a threshold. See the
 - The default checks are for English. They can flag other languages and
   personal names. Use `ngram_classifier` or `neural` for other languages, or
   pass `allowlist=` for known terms.
+- Names and rare words written in lower case are flagged more often than
+  capitalised ones.
+- URLs, e-mail addresses, paths and hashes are recognised by their shape and not
+  judged, so mash such as `sdkfjhskdjfh.com` passes.
 - A clean result does not prove the text is meaningful or correctly written.
 - Scores from the rule-based strategies are heuristics, not probabilities.
 - To find encoding damage in any language, use the `corruption` profile.

@@ -8,19 +8,22 @@ from ...validation import finite_number, positive_int
 from ..analysis import Evidence
 from ..preprocessing import TextFeatures
 from ..scoring import sigmoid
-from .base import BaseStrategy, EvidenceStrategy  # noqa: F401
+from .base import BaseStrategy, EvidenceStrategy, Kind  # noqa: F401
 
 
 class LogLikelihoodRatioStrategy(EvidenceStrategy):
     """English-versus-uniform bigram likelihood ratio (a heuristic score).
 
-    With ``skip_known_words=True`` a text whose every scored word (two or
-    more letters) is a dictionary or allowlisted word scores 0.0, the rule
-    markov_chain applies; the English profiles set it so short known words
-    such as "fyi" are not flagged on character statistics alone. It is off
-    by default so the strategy's standalone score and its Fisher null stay
-    a pure character statistic.
+    Args:
+        llr_midpoint: average log-ratio per letter pair at which a word
+            scores 0.5 (default -1.0)
+        llr_scale: sigmoid steepness, positive (default 1.5)
+        min_bigrams: fewest letter pairs judged (default 3)
+        skip_known_words: accepted for compatibility and without effect;
+            known words never carry evidence
     """
+
+    kind = Kind.FIT
 
     # Class default keeps pickles from earlier releases loadable.
     skip_known_words = False
@@ -55,27 +58,12 @@ class LogLikelihoodRatioStrategy(EvidenceStrategy):
         total, count = features.bigram_stats
         if count < self.min_bigrams:
             return Evidence(0.0, False, "insufficient_bigrams")
-        if self.skip_known_words and _all_words_known(features):
-            return Evidence(0.0, True, "known_words")
         mean = total / count + math.log(27.0)
         return Evidence(
             sigmoid(self.llr_scale * (self.llr_midpoint - mean)),
             True,
             "english_uniform_likelihood_ratio",
         )
-
-
-def _all_words_known(features: TextFeatures) -> bool:
-    from ...data import ENGLISH_WORDS
-
-    words = [
-        token.folded
-        for token in features.tokens
-        if not token.structured and not features.allows(token)
-    ]
-    return bool(words) and all(
-        len(word) < 2 or word in ENGLISH_WORDS for word in words
-    )
 
 
 # Names this module exported in 0.8.0.

@@ -64,7 +64,7 @@ def reference_score(text):
 )
 def test_scores_follow_the_contract(text):
     strategy = NGramClassifierStrategy(model=str(FIXTURE))
-    assert strategy.predict_proba(text) == pytest.approx(
+    assert strategy.table().score(text) == pytest.approx(
         reference_score(text), abs=1e-12
     )
 
@@ -88,6 +88,13 @@ def test_fixture_table_end_to_end(capsys):
         f"{'garbled' if flag else 'clean'}\t{text}"
         for text, flag in zip(texts, expected)
     ]
+
+
+def test_small_edits_do_not_hide_gibberish():
+    detector = GarbleDetector(Strategy.NGRAM_CLASSIFIER)
+    for text in ("hgfhgf", "hgfhgf https://t.co/abc", "hgf\u200bhgf"):
+        assert detector.predict(text), text
+    assert not detector.predict("see https://t.co/xqzvk for the details")
 
 
 def test_pickle_round_trip():

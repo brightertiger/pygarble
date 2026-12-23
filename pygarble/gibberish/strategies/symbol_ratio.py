@@ -10,7 +10,7 @@ import unicodedata
 from typing import Any
 
 from ...validation import nonnegative_int, parameter_value
-from .base import BaseStrategy
+from .base import BaseStrategy, Kind
 
 
 class SymbolRatioStrategy(BaseStrategy):
@@ -52,6 +52,7 @@ class SymbolRatioStrategy(BaseStrategy):
     False
     """
 
+    kind = Kind.RAW
     scrub_allowlist = False
 
     def __init__(self, **kwargs: Any):

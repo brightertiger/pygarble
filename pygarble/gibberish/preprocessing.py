@@ -2,9 +2,22 @@
 
 import re
 import unicodedata
-from dataclasses import dataclass
+from bisect import bisect_left
+from dataclasses import dataclass, field
 from functools import cached_property, lru_cache
-from typing import Dict, FrozenSet, List, Set, Tuple
+from typing import (
+    TYPE_CHECKING,
+    Dict,
+    FrozenSet,
+    List,
+    Optional,
+    Sequence,
+    Set,
+    Tuple,
+)
+
+if TYPE_CHECKING:
+    from .pieces import Piece, Window
 
 # Latin letters that NFKD leaves whole. Some map to two letters, so the
 # folded string can be longer than the original; every consumer either
@@ -41,7 +54,81 @@ _LATIN_TRANSLITERATION.update(dict.fromkeys(range(0xFE00, 0xFE10), ""))
 APOSTROPHES = str.maketrans(dict.fromkeys("\u2019`\u00b4\u02bc", "'"))
 
 
+def is_artifact(char: str) -> bool:
+    """A character clean text never holds: a control character, a lone
+    surrogate or the replacement character."""
+    category = unicodedata.category(char)
+    return (
+        (category == "Cc" and char not in "\t\r\n")
+        or category == "Cs"
+        or char == "\ufffd"
+    )
+
+
+_QUOTES = {
+    **dict.fromkeys("\u2018\u2019`\u00b4\u02bc", "'"),
+    **dict.fromkeys("\u201c\u201d", '"'),
+}
+# Everything the canonical text may change. ASCII letters are not in it, but
+# a mark after one is, so a cluster can start one character before a match.
+_NOT_PLAIN = re.compile(r"[^\t\n\r -_a-~]+")
+
+
+@lru_cache(maxsize=8192)
+def _canonical_char(char: str) -> str:
+    if is_artifact(char):
+        # A form feed or NEL still separates two words.
+        return " " if char.isspace() else ""
+    if char in _QUOTES:
+        return _QUOTES[char]
+    category = unicodedata.category(char)
+    if category == "Cf":
+        return ""
+    # NFKC spells some symbols as letters: "Foo\u2122" would become "FooTM".
+    if category[0] == "S":
+        return char
+    return unicodedata.normalize("NFKC", char)
+
+
+def _canonicalize(text: str) -> Tuple[str, Sequence[int]]:
+    """The canonical text, and for each of its characters the index of the
+    character of ``text`` it came from."""
+    parts: List[str] = []
+    origins: List[int] = []
+    done = 0
+    for match in _NOT_PLAIN.finditer(text):
+        start, end = match.span()
+        if start > done and unicodedata.category(text[start])[0] == "M":
+            start -= 1
+        parts.append(text[done:start])
+        origins.extend(range(done, start))
+        while start < end:
+            # A letter and its marks are normalised as one unit.
+            stop = start + 1
+            while stop < end and unicodedata.category(text[stop])[0] == "M":
+                stop += 1
+            new = _canonical_char(text[start])
+            if new and stop > start + 1:
+                new = unicodedata.normalize("NFKC", text[start:stop])
+            parts.append(new)
+            origins.extend([start] * len(new))
+            start = stop
+        done = end
+    parts.append(text[done:])
+    origins.extend(range(done, len(text)))
+    return "".join(parts), origins
+
+
+def after_marks(text: str, end: int) -> int:
+    """``end`` moved past the combining marks of the letter before it."""
+    while end < len(text) and unicodedata.category(text[end])[0] == "M":
+        end += 1
+    return end
+
+
 def fold_diacritics(text: str) -> str:
+    if text.isascii():
+        return text
     return "".join(
         c
         for c in unicodedata.normalize("NFKD", text)
@@ -96,7 +183,10 @@ class Token:
 def allowlist_entries(words: List[str]) -> FrozenSet[str]:
     """The normalized allowlist TextFeatures matches text against."""
     entries = set()
-    for word in words:
+    # The canonical form too: most strategies read the text without its
+    # invisible characters.
+    forms = {form for word in words for form in (word, _canonicalize(word)[0])}
+    for word in forms:
         folded = fold_diacritics(word.translate(APOSTROPHES)).lower()
         entries.add(folded)
         if folded.isalpha() and not word.isalpha():
@@ -159,10 +249,39 @@ def _phrases(
     return frozenset(phrases), {k: sorted(v) for k, v in lengths.items()}
 
 
+def _any_between(ordered: List[int], start: int, end: int) -> bool:
+    index = bisect_left(ordered, start)
+    return index < len(ordered) and ordered[index] < end
+
+
 @dataclass(frozen=True)
 class TextFeatures:
     text: str
     allowlist: FrozenSet[str] = frozenset()
+    # Set on a canonical text only: where each character came from.
+    origins: Optional[Sequence[int]] = field(
+        default=None, repr=False, compare=False
+    )
+
+    @cached_property
+    def canonical(self) -> "TextFeatures":
+        """The text most strategies read.
+
+        Invisible characters (zero-width space, soft hyphen) and decoding
+        damage (control characters, lone surrogates, U+FFFD) are dropped,
+        quotes are straight, and each letter is composed with its marks
+        (NFKC). Text that needs none of this is returned as it is.
+        """
+        if self.origins is not None or not _NOT_PLAIN.search(self.text):
+            return self
+        text, origins = _canonicalize(self.text)
+        return TextFeatures(text, self.allowlist, origins)
+
+    def original_range(self, start: int, end: int) -> Tuple[int, int]:
+        """A range of this text as offsets into the text it came from."""
+        if self.origins is None or start >= end:
+            return start, end
+        return self.origins[start], self.origins[end - 1] + 1
 
     @cached_property
     def folded(self) -> str:
@@ -293,7 +412,53 @@ class TextFeatures:
         )
 
     @cached_property
+    def pieces(self) -> Tuple["Piece", ...]:
+        """The words of a canonical text with their evidence weights.
+        Allowlisted ones stay in place, and carry none."""
+        from .pieces import cut
+
+        pieces = cut(self.text)
+        if not self._allowed_starts:
+            return tuple(pieces)
+        allowed = [t.start for t in self.tokens if self.allows(t)]
+        refused = [t.start for t in self.tokens if not self.allows(t)]
+        return tuple(
+            (
+                piece._replace(weight=0.0, allowed=True)
+                if _any_between(allowed, piece.start, piece.end)
+                and not _any_between(refused, piece.start, piece.end)
+                else piece
+            )
+            for piece in pieces
+        )
+
+    @cached_property
+    def judged(self) -> Tuple[Tuple[int, "Piece"], ...]:
+        """The pieces that can carry evidence, with their positions."""
+        return tuple(
+            (index, piece)
+            for index, piece in enumerate(self.pieces)
+            if piece.weight
+        )
+
+    @cached_property
+    def windows(self) -> List["Window"]:
+        from .pieces import windows
+
+        return windows(self.pieces)
+
+    @cached_property
+    def letters(self) -> int:
+        return sum(len(piece.word) for piece in self.pieces)
+
+    @cached_property
     def bigram_stats(self) -> Tuple[float, int]:
         from .scoring import bigram_stats
 
         return bigram_stats(self.ascii_words)
+
+
+@lru_cache(maxsize=4096)
+def word_features(word: str) -> TextFeatures:
+    """One word on its own, shared by the strategies asked about it."""
+    return TextFeatures(word)

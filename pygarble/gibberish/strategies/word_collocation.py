@@ -11,7 +11,7 @@ from typing import Any, List, Tuple
 
 from ...validation import parameter_value
 from ..preprocessing import title_case_ratio
-from .base import BaseStrategy
+from .base import BaseStrategy, Kind
 
 
 class WordCollocationStrategy(BaseStrategy):
@@ -36,6 +36,8 @@ class WordCollocationStrategy(BaseStrategy):
     >>> detector.predict("It is going to be a long day")
     False
     """
+
+    kind = Kind.TEXT
 
     COMMON_COLLOCATIONS = frozenset(
         {

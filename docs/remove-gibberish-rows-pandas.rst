@@ -128,9 +128,9 @@ them. See :doc:`calibration` to choose a threshold from labelled rows.
 
                               comment  comment_score
    0    Form will not let me edit it.           0.00
-   1                              n/a           0.15
+   1                              n/a           0.00
    2     Charged twice for one order.           0.00
-   3                     kjhkjhkjhkjh           1.00
+   3                     kjhkjhkjhkjh           0.95
    4                              NaN            NaN
    5  Every page of the PDF is empty.           0.00
 
@@ -140,7 +140,7 @@ When this is the wrong tool
 The default checks are for English. They can flag other languages and personal
 names, so use ``GarbleDetector(Strategy.NGRAM_CLASSIFIER)`` for a column in
 another language (see :doc:`strategy-guide`). pygarble does not catch every
-junk string; ``xk3vq9zlpw7rtm`` passes the default profile. It also does not
+junk string; easily pronounced made-up words can pass. It also does not
 find empty, duplicate or off-topic answers.
 
 Related pages: :doc:`detect-gibberish-python`, :doc:`examples`, :doc:`cli`.

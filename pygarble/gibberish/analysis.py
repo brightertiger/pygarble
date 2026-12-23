@@ -5,7 +5,16 @@ from typing import Tuple
 
 # The inference contract of the built-in statistical strategies. Learned
 # strategies report their own model (BaseStrategy.model_version).
-MODEL_VERSION = "english-v3"
+MODEL_VERSION = "english-v4"
+
+# Span reasons that mean damaged characters, not unlikely words.
+DAMAGE_REASONS = frozenset(
+    {
+        "control_or_decoding_artifact",
+        "excessive_combining_marks",
+        "mojibake_sequence",
+    }
+)
 
 
 @dataclass(frozen=True)
@@ -49,3 +58,11 @@ class Analysis:
                 key=lambda span: (span.start, span.end, span.reason),
             )
         )
+
+    @property
+    def damage(self) -> Tuple[Span, ...]:
+        """Encoding damage, that is control and replacement characters,
+        mojibake and stacked marks. Listed whatever the verdict, and only
+        by a detector with a member that looks for them (``mojibake`` or
+        ``control_characters``)."""
+        return tuple(s for s in self.spans if s.reason in DAMAGE_REASONS)

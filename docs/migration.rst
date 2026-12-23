@@ -1,6 +1,58 @@
 Upgrading
 =========
 
+Unreleased: scores and verdicts change
+--------------------------------------
+
+Names, signatures, options and old pickles keep working. Scores do not stay
+the same, so **a threshold tuned on an earlier release must be tuned again**
+(see :doc:`calibration`). What changes in practice:
+
+* **Small edits swing the verdict far less.** A digit added to a mashed word,
+  or an invisible character inside it, used to move the default profile
+  between 0 and 1.
+* **Lowercase names and rare words are flagged more often.** Flipping the case
+  of a word no longer takes it out of judgement, but an unknown lowercase word
+  counts more than a capitalised one, which is often a name. In our tests
+  lowercase names in a sentence went from 23% flagged to 32%, and rare
+  lowercase words missing from the dictionary, on their own, from 1.1% to
+  5.8%. Pass known terms in ``allowlist``.
+* **One stray damaged character in a sentence no longer flags it** in the
+  ``english`` and ``english_extended`` profiles. Several close together do,
+  also inside a long text, and in a text of two or three words one can still
+  be enough. If you relied on that, read
+  ``analyze(text).damage``, use the ``corruption`` profile, which still flags
+  the first damaged character, or pass
+  ``strategy_kwargs={"control_characters": {"by_amount": False}, "mojibake": {"by_amount": False}}``.
+* **Identifiers are recognised by shape.** URLs, paths, UUIDs, JWTs, hex and
+  base64 are left out of the evidence, so a base64 string is not gibberish.
+  Their content is not judged: mash dressed as an address or a path
+  (``sdkfjhskdjfh.com``, ``/sdkfj/hskdj``) passes, and so does a long random
+  string of mixed case and digits, which looks like base64. A random string that mixes letters and digits but has no such shape is now
+  flagged.
+* **Other languages are flagged more often by the English profiles**, most of
+  all Polish, Turkish and Dutch, and short German sentences. Use
+  ``ngram_classifier`` or ``neural`` for text that is not English.
+* **Scores are rarely exactly 1.0** for language evidence. A threshold of 1.0
+  flags almost nothing.
+* **The n-gram classifier moves too.** It leaves identifiers out, so a URL
+  appended to a mashed word no longer hides it.
+* **english_fusion catches less short mash** (3 to 5 letters: 83% before, 54%
+  now) and flags far fewer tweets (6.8% before, 1.7% now).
+* **Pickles.** A pickled profile scores like a new one. A single strategy or a
+  custom ensemble keeps the option values stored in it, old defaults
+  included; rebuild the detector to get the new defaults.
+* ``skip_known_words`` and ``window_words`` are accepted and have no effect.
+* ``pattern_matching`` with your own ``patterns`` is scored on the whole text,
+  as before, because an expression may span several words. Without that option
+  it judges one word at a time.
+* A strategy class of your own that extends ``BaseStrategy`` works unchanged: it is
+  given the text exactly as you passed it.
+
+``Analysis.model_version`` is ``english-v4``, so stored results from before and
+after can be told apart. Compare old and new decisions on a sample of your
+inputs before you upgrade.
+
 Screening removed in 0.12.0
 ---------------------------
 

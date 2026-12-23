@@ -5,8 +5,56 @@ All notable changes to pygarble are documented here. The format follows
 
 ## [Unreleased]
 
+### Breaking
+
+- Scores and verdicts change for most strategies and for every profile except
+  `corruption` and `spoofing`. Tune your thresholds again. Names, signatures,
+  options and old pickles keep working. The strategies that judge words now
+  share one evidence layer, so an invisible character no longer moves
+  a score, and an added digit or a flipped case no longer takes a word out of
+  judgement.
+- Unknown lowercase words count more than before, and more than capitalised
+  ones, which are often names. Names written in lower case and rare words
+  missing from the dictionary are flagged more often: in our tests 23% to 32%
+  of lowercase names in a sentence, and 1.1% to 5.8% of rare words on their
+  own. Use `allowlist` for known terms.
+- Short lines of code made of abbreviations, such as
+  `import numpy as np; arr = np.zeros((3,3))`, can now be flagged. Others no
+  longer are: 5 of 80 code samples were flagged before and 5 of 80 are now.
+- One stray damaged character (mojibake, a control character, U+FFFD) in a
+  sentence no longer flags it in the `english` and `english_extended` profiles;
+  several close together do, also inside a long text. In a text of two or three
+  words one can still be enough. `Analysis.damage` lists every one, and `corruption` still flags the first.
+- Identifiers are recognised by their shape (URLs, e-mail addresses, paths,
+  UUIDs, JWTs, hex, base64) and are not evidence of gibberish. Their
+  content is not judged, so mash dressed as one (`sdkfjhskdjfh.com`,
+  `/sdkfj/hskdj`) passes, and so does a long random string of mixed case and
+  digits, which looks like base64. Random strings that mix letters and digits without such a shape are now flagged.
+- The English profiles flag other languages more often, most of all Polish,
+  Turkish and Dutch, and short German sentences. Use `ngram_classifier` or
+  `neural` for other languages.
+- `ngram_classifier` reads the canonical text without identifiers, so its
+  scores change. An appended URL no longer hides gibberish.
+- `english_fusion` flags far fewer tweets (6.8% to 1.7%) and catches less short
+  mash: 83% to 54% of mash of 3 to 5 letters.
+- A strategy or a custom ensemble pickled by an earlier release keeps the option
+  values stored in it. Build it again to get the new defaults. A pickled
+  profile gets them on loading.
+- `skip_known_words` (`log_likelihood_ratio`) and `window_words`
+  (`local_anomaly`) are accepted and have no effect: known words never carry
+  evidence.
+- Defaults: `local_anomaly` judges words from 4 letters (was 8), and
+  `cross_parsing`, `primed_compression`, `ngram_rank` and `permutation_test`
+  judge text from 4 letters (was 8).
+- `Analysis.model_version` is now `english-v4` for the statistical strategies.
+
 ### Added
 
+- `Analysis.damage`: the damaged characters found, whether or not they decided
+  the verdict.
+- `by_amount` option for `mojibake` and `control_characters`: the score grows
+  with the amount of damage. The default is `False`; the `english` and
+  `english_extended` profiles set it.
 - `EnsembleDetector.combine(scores)` votes on one precomputed score per
   member, in member order; `None` abstains.
 
@@ -31,6 +79,9 @@ All notable changes to pygarble are documented here. The format follows
   Greek or Arabic text.
 - CLI: `-t` with file inputs, and `--field` with `--format tsv` or
   `--format text`, are now usage errors.
+- For contributors: `make stability`, part of `make check` and CI, fails when
+  small edits flip too many verdicts or the default profile flags too many
+  sentences in five other languages.
 - For contributors: `make check` runs the checks CI runs, except the wheel
   build and the other Python versions and platforms. The golden check now
   also covers each strategy on its own, every voting mode and allowlists.

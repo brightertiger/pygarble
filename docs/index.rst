@@ -14,7 +14,7 @@ locally, with no API calls. The base install has no dependencies.**
 
    detector = EnsembleDetector()
    print(detector.predict("asdkjh qwpoeiru zmxncb"))  # True
-   print(detector.score("asdkjh qwpoeiru zmxncb"))  # 1.0
+   print(detector.score("asdkjh qwpoeiru zmxncb"))  # 0.97 (rounded)
    print(detector.predict("Thanks, lgtm. See you at 10."))  # False
 
 ``predict`` returns ``True`` when the text is flagged as gibberish. ``score`` is
@@ -59,10 +59,10 @@ Measured results
 
 A preprint measures the English detectors on two public English datasets,
 Survey Junk and Tweets vs. Random Strings, against two CPU baselines at default
-settings. The ``english_fusion`` profile captures 89.5% of the survey junk and
-recalls 99.1% of the random strings at a precision of 0.906, from a 1.05 MB
-install. The default ``english`` profile is tuned for form-field junk and flags
-33.2% of tweets. The table in :doc:`strategy-guide` compares the profiles with
+settings. It used pygarble 0.12. On the current code the ``english_fusion``
+profile captures 86.0% of the survey junk and recalls 98.5% of the random
+strings at a precision of 0.975. The default ``english`` profile is tuned for
+form-field junk and flags 25.4% of tweets. The table in :doc:`strategy-guide` compares the profiles with
 ``ngram_classifier`` and ``neural``. Read :doc:`benchmarks` for every result,
 the limitations and the reproduction commands.
 

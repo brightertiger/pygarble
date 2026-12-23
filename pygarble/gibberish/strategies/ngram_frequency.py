@@ -9,7 +9,7 @@ from typing import Any
 
 from ...data import COMMON_TRIGRAMS
 from ...validation import parameter_value
-from .base import BaseStrategy
+from .base import BaseStrategy, Kind
 from .pronounceability import has_latin, only_other_scripts  # noqa: F401
 
 
@@ -41,6 +41,8 @@ class NGramFrequencyStrategy(BaseStrategy):
     >>> detector.predict("xzqwkjhf")
     True
     """
+
+    kind = Kind.FIT
 
     needs_latin = True
 

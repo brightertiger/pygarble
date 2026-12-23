@@ -20,7 +20,7 @@ from ..neural import (
     resolve,
 )
 from ..preprocessing import TextFeatures
-from .base import BaseStrategy
+from .base import BaseStrategy, Kind
 
 MAX_THREADS = 256
 
@@ -56,6 +56,8 @@ class NeuralStrategy(BaseStrategy):
     >>> detector.predict("asdkjh qwpoeiru zmxncb")  # doctest: +SKIP
     True
     """
+
+    kind = Kind.RAW
 
     def __init__(self, **kwargs: Any):
         super().__init__(**kwargs)

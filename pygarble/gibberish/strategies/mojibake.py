@@ -5,10 +5,14 @@ Detects encoding corruption patterns (UTF-8 decoded as Latin-1, etc.).
 """
 
 import unicodedata
-from typing import Any, List, Tuple
+from dataclasses import replace
+from typing import Any, List, Set, Tuple
 
 from ...validation import parameter_value
-from .base import BaseStrategy
+from ..analysis import Evidence, Span
+from ..pieces import damage_score
+from ..preprocessing import TextFeatures
+from .base import BaseStrategy, Kind
 
 # Common mojibake byte patterns: (corrupted bytes, description)
 # These occur when UTF-8 is incorrectly decoded as Latin-1 or Windows-1252
@@ -35,6 +39,17 @@ MOJIBAKE_BYTE_PATTERNS: List[Tuple[bytes, str]] = [
     (b"\xe2\x80\x94", "em-dash"),
     (b"\xe2\x80\x93", "en-dash"),
 ]
+
+# The first two of an emoji's four UTF-8 bytes, F0 9F, as cp1252.
+_EMOJI_START = "\xf0\u0178"
+
+# Common double-encoding signatures (latin-1 and cp1252 forms)
+_DOUBLE_ENCODING_SIGNATURES = (
+    "\xc3\x83\xc2",  # Double-encoded UTF-8 start (latin-1)
+    "\xc3\x82\xc2",  # Another double-encoding pattern (latin-1)
+    "\xc3ƒ\xc2",  # "ÃƒÂ" - cp1252 double-encoding
+    "\xc3‚\xc2",  # "Ã‚Â" - cp1252 double-encoding
+)
 
 
 class MojibakeStrategy(BaseStrategy):
@@ -63,6 +78,12 @@ class MojibakeStrategy(BaseStrategy):
         Whether to check for Unicode replacement character.
         Default is True.
 
+    by_amount : bool, optional
+        Grade by how many characters are damaged instead of whether a
+        pattern is present; the two thresholds then have no effect.
+        Default is False. The English profiles set it, so one stray
+        character is reported but does not decide.
+
     Examples
     --------
     >>> from pygarble import GarbleDetector, Strategy
@@ -71,6 +92,10 @@ class MojibakeStrategy(BaseStrategy):
     >>> detector.predict_proba("hello") < 0.5  # Clean text
     True
     """
+
+    kind = Kind.RAW
+    # Class default keeps pickles from earlier releases loadable.
+    by_amount = False
 
     def __init__(self, **kwargs: Any):
         super().__init__(**kwargs)
@@ -84,6 +109,10 @@ class MojibakeStrategy(BaseStrategy):
             "check_replacement_char",
             kwargs.get("check_replacement_char", True),
             True,
+        )
+
+        self.by_amount = parameter_value(
+            "by_amount", kwargs.get("by_amount", False), False
         )
 
         if self.pattern_threshold < 1:
@@ -171,17 +200,67 @@ class MojibakeStrategy(BaseStrategy):
         Double encoding produces patterns like "Ã�Â" which are
         very distinctive mojibake signatures.
         """
-        # Common double-encoding signatures (latin-1 and cp1252 forms)
-        double_encode_sigs = [
-            "\xc3\x83\xc2",  # Double-encoded UTF-8 start (latin-1)
-            "\xc3\x82\xc2",  # Another double-encoding pattern (latin-1)
-            "\xc3ƒ\xc2",  # "ÃƒÂ" - cp1252 double-encoding
-            "\xc3‚\xc2",  # "Ã‚Â" - cp1252 double-encoding
+        return any(sig in text for sig in _DOUBLE_ENCODING_SIGNATURES)
+
+    def _damaged(self, text: str) -> Set[int]:
+        """Positions _high_byte_density counts, each of them once, and
+        the start of an emoji read as cp1252, which it does not know."""
+        damaged: Set[int] = set()
+        for i, char in enumerate(text):
+            if 0x80 <= ord(char) <= 0x9F:
+                damaged.add(i)
+            elif (
+                char in self._mojibake_lead_chars
+                and i + 1 < len(text)
+                and self._is_mojibake_follow_char(text[i + 1])
+            ):
+                damaged.update((i, i + 1))
+            elif text.startswith(_EMOJI_START, i):
+                damaged.update((i, i + 1))
+        return damaged
+
+    def _damage_spans(self, text: str, damaged: Set[int]) -> Tuple[Span, ...]:
+        """Where the evidence is, neighbouring characters joined."""
+        damaged = set(damaged)
+        for known in (*self._mojibake_patterns, *_DOUBLE_ENCODING_SIGNATURES):
+            at = text.find(known)
+            while at >= 0:
+                damaged.update(range(at, at + len(known)))
+                at = text.find(known, at + 1)
+        starts = sorted(i for i in damaged if i - 1 not in damaged)
+        ends = sorted(i + 1 for i in damaged if i + 1 not in damaged)
+        spans = [
+            Span(start, end, "mojibake_sequence")
+            for start, end in zip(starts, ends)
         ]
-        for sig in double_encode_sigs:
-            if sig in text:
-                return True
-        return False
+        if self.check_replacement_char:
+            # The reason control_characters gives the same character.
+            spans.extend(
+                Span(i, i + 1, "control_or_decoding_artifact")
+                for i, char in enumerate(text)
+                if char == self._replacement_char
+            )
+        return tuple(sorted(spans, key=lambda span: span.start))
+
+    def _evaluate_features(self, features: TextFeatures) -> Evidence:
+        text = self._subject(features)
+        if text.isascii() and text.strip():
+            return Evidence(0.0)
+        result = super()._evaluate_features(features)
+        if not (result.score or self.by_amount):
+            return result
+        damaged = self._damaged(text)
+        if self.by_amount:
+            places = list(damaged)
+            if self.check_replacement_char:
+                places += [
+                    i
+                    for i, char in enumerate(text)
+                    if char == self._replacement_char
+                ]
+            score = damage_score(sorted(places), features)
+            result = replace(result, score=score)
+        return replace(result, spans=self._damage_spans(text, damaged))
 
     def _predict_proba_impl(self, text: str) -> float:
         """Compute garble probability based on mojibake detection."""

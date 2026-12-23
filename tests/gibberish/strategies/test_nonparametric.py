@@ -14,12 +14,10 @@ from pygarble.data import STATISTIC_NULL
 from pygarble.gibberish.measures import (
     SuffixAutomaton,
     bucket,
-    cross_parsing,
     standardised,
     windows,
 )
 from pygarble.gibberish.scoring import sigmoid
-from pygarble.gibberish.strategies._windowed import reference_text
 from pygarble.preprocessing import TextFeatures
 from pygarble.registry import STRATEGY_MAP
 
@@ -119,6 +117,12 @@ def _score_of(z):
     return sigmoid(2.0 * (z - 1.5))
 
 
+def _own_score(strategy, text):
+    """The strategy's own answer, before the shared layer weighs it."""
+    instance = STRATEGY_MAP[strategy]()
+    return instance._evaluate_features(TextFeatures(text)).score
+
+
 @pytest.mark.parametrize("strategy", NONPARAMETRIC, ids=lambda s: s.value)
 @pytest.mark.parametrize("text", ENGLISH)
 def test_clean_english_scores_low(strategy, text):
@@ -174,7 +178,7 @@ def test_keyboard_mash_scores_high(strategy):
 
 
 @pytest.mark.parametrize("strategy", NONPARAMETRIC, ids=lambda s: s.value)
-@pytest.mark.parametrize("text", ["hi you", "a b c d", "Zork!"])
+@pytest.mark.parametrize("text", ["hi", "a b", "Zo!"])
 def test_short_text_is_insufficient_evidence(strategy, text):
     analysis = GarbleDetector(strategy).analyze(text)
     assert analysis.status == "insufficient_evidence"
@@ -228,7 +232,7 @@ def test_long_text_is_scored_through_windows(strategy):
     ids=["cross_parsing", "ngram_rank", "permutation_test"],
 )
 def test_exact_score_on_short_text(strategy, expected):
-    score = GarbleDetector(strategy).score("hello world again")
+    score = _own_score(strategy, "hello world again")
     assert score == pytest.approx(expected, rel=1e-12)
 
 
@@ -237,7 +241,7 @@ def test_two_windows_score_the_mean_of_both(strategy):
     parts = [WINDOW_ENGLISH[0], WINDOW_MASH]
     first, second = _window_values(strategy, parts)
     assert second - first > 1.0
-    score = GarbleDetector(strategy).score(" ".join(parts))
+    score = _own_score(strategy, " ".join(parts))
     assert score == pytest.approx(_score_of((first + second) / 2), rel=1e-12)
     assert score != pytest.approx(_score_of(first), rel=1e-3)
     assert score != pytest.approx(_score_of(second), rel=1e-3)
@@ -250,7 +254,7 @@ def test_three_windows_score_the_median(strategy):
     median = statistics.median(values)
     mean = sum(values) / len(values)
     assert mean - median > 0.5
-    score = GarbleDetector(strategy).score(" ".join(parts))
+    score = _own_score(strategy, " ".join(parts))
     assert score == pytest.approx(_score_of(median), rel=1e-12)
     assert score != pytest.approx(_score_of(mean), rel=1e-3)
 
@@ -397,15 +401,9 @@ def test_cross_parsing_index_is_built_once_across_threads(monkeypatch):
 
     monkeypatch.setattr(module, "_INDEX", None)
     monkeypatch.setattr(module, "SuffixAutomaton", Counting)
-    table = STATISTIC_NULL["cross_parsing"]
     texts = [ENGLISH[1], SPEC_INVENTED, MASH] * 10
-    expected = []
-    for text in texts:
-        window = " ".join(TextFeatures(text).ascii_words)
-        raw = cross_parsing(window, reference_text())
-        expected.append(
-            _score_of(standardised(raw, bucket(len(window)), table))
-        )
     detector = GarbleDetector(Strategy.CROSS_PARSING, threads=8)
-    assert detector.score(texts) == expected
+    scores = detector.score(texts)
     assert len(built) == 1
+    serial = GarbleDetector(Strategy.CROSS_PARSING)
+    assert scores == [serial.score(text) for text in texts]

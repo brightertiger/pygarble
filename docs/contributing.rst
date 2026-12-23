@@ -107,6 +107,12 @@ drawn and needs the raw dataset; the golden check does not. CI runs
 intended, and review the diff. Any port must reproduce it exactly; span offsets
 are Unicode code points.
 
+``make stability`` applies small edits to a fixed corpus and fails when too
+many verdicts flip, or when the default profile flags too many ordinary
+sentences in five other languages. Its limits are in
+``conformance/stability_limits.json``; a change that misses one needs a fix in
+the evidence layer, not a higher limit.
+
 ``conformance/golden_strategies.jsonl`` is checked and written by the same
 command. It freezes the scores the profiles do not reach: each strategy alone,
 the remaining voting modes and allowlists. It is a regression check for this

@@ -114,9 +114,9 @@ def test_threshold_and_allowlist(capsys, tmp_path):
         capsys, ["check", "--allowlist", str(words), "-t", "hello qxzjkwpv"]
     )
     assert out.startswith("clean\t")
-    # Obvious garble saturates at 1.0, so exercise the flag by lowering it
-    # on a mid-scoring text (default ~0.31).
-    text = "hello wrld frbl"
+    # Obvious garble scores near 1.0, so exercise the flag by lowering it
+    # on a mid-scoring text (default ~0.29).
+    text = "good morning #tbt"
     _, out, _ = run(capsys, ["check", "-t", text])
     assert out.startswith("clean\t")
     _, out, _ = run(capsys, ["check", "--threshold", "0.2", "-t", text])
@@ -190,10 +190,10 @@ def test_invalid_utf8_file_is_replaced_not_crash(capsys, tmp_path):
     path = tmp_path / "bad.txt"
     path.write_bytes(b"caf\xe9\n")
     code, out, err = run(capsys, ["check", str(path)])
-    # U+FFFD is itself corruption evidence, so the line is flagged (exit 1);
+    # One U+FFFD is reported as damage but does not decide the verdict;
     # the contract is "no traceback, no exit 2".
-    assert code == 1 and err == ""
-    assert out.splitlines() == ["garbled\tcaf\ufffd"]
+    assert code == 0 and err == ""
+    assert out.splitlines() == ["clean\tcaf\ufffd"]
 
 
 def test_bad_allowlist_path_is_exit_2(capsys, tmp_path):

@@ -11,7 +11,7 @@ from typing import Any, List
 from ...data import FUNCTION_WORDS
 from ...validation import parameter_value
 from ..preprocessing import ascii_alpha_words, title_case_ratio
-from .base import BaseStrategy
+from .base import BaseStrategy, Kind
 
 
 class FunctionWordDensityStrategy(BaseStrategy):
@@ -41,6 +41,8 @@ class FunctionWordDensityStrategy(BaseStrategy):
     >>> detector.predict("xkrf plmq bvzt nwsd jghc trbn mkpl wqzd lpnr fvxt")
     True
     """
+
+    kind = Kind.TEXT
 
     FUNCTION_WORDS = FUNCTION_WORDS
 

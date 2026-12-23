@@ -8,7 +8,7 @@ occur in English. Conservative thresholds to minimize false positives.
 from typing import Any
 
 from ...validation import positive_int, unit_interval
-from .base import BaseStrategy
+from .base import BaseStrategy, Kind
 
 
 class BigramProbabilityStrategy(BaseStrategy):
@@ -18,6 +18,8 @@ class BigramProbabilityStrategy(BaseStrategy):
     Uses a curated list of letter pairs that essentially never appear
     in English words. Very conservative to avoid flagging typos.
     """
+
+    kind = Kind.PATTERN
 
     # These bigrams are virtually impossible in English
     # Not just rare - they simply don't occur in valid words.

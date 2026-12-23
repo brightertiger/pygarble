@@ -133,7 +133,7 @@ prose:
    samples = [
        "Bonjour, pouvez-vous résumer ce document ?",
        "नमस्ते, इसका सारांश दीजिए",
-       "xk3vq9zlpw7rtm",
+       "3f2b8c1e-9d4a-4e57-8b21-6c0f5a7d9e13",
    ]
    for text in samples:
        print(repr(text), detector.predict(text))
@@ -142,10 +142,10 @@ prose:
 
    'Bonjour, pouvez-vous résumer ce document ?' False
    'नमस्ते, इसका सारांश दीजिए' True
-   'xk3vq9zlpw7rtm' False
+   '3f2b8c1e-9d4a-4e57-8b21-6c0f5a7d9e13' False
 
-The Hindi sentence is rejected and a random string that mixes letters and
-digits passes. For multilingual input use ``GarbleDetector(Strategy.NGRAM_CLASSIFIER)``
+The Hindi sentence is rejected, and an identifier such as a UUID passes because
+its shape is recognised. For multilingual input use ``GarbleDetector(Strategy.NGRAM_CLASSIFIER)``
 (see :doc:`strategy-guide`). This check does not judge whether a prompt is safe,
 on topic or an injection attempt.
 
