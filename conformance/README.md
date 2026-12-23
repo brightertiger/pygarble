@@ -22,6 +22,13 @@ regressions and keep ports comparable, and do not measure accuracy.
   as `[configuration, input number, garbled, score]` rows. It is a
   regression check for this package, not part of the port contract.
   `golden.py` lists the configurations and what is left out.
+- `stability.py`, `stability_limits.json` and `stability_sentences.json`: how
+  often verdicts and scores change under edits a person would call trivial,
+  and how many ordinary sentences in five other languages the default profile
+  flags. `make stability` prints the report and `stability.py --check` fails
+  on a missed limit. It is a report for now: the limits are targets for the
+  new scoring, and it becomes a required check once that lands. It is not
+  part of the port contract.
 
 ```bash
 python conformance/golden.py --check
