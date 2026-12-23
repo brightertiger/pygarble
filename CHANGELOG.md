@@ -14,13 +14,28 @@ All notable changes to pygarble are documented here. The format follows
   a score, and an added digit or a flipped case no longer takes a word out of
   judgement.
 - Unknown lowercase words count more than before, and more than capitalised
-  ones, which are often names. Names written in lower case and rare words
-  missing from the dictionary are flagged more often: in our tests 23% to 32%
-  of lowercase names in a sentence, and 1.1% to 5.8% of rare words on their
-  own. Use `allowlist` for known terms.
+  ones, which are often names. The larger dictionary offsets this for names: in
+  our tests lowercase names in a sentence went from 23% flagged to 7.5%, and
+  rare lowercase words on their own from 1.1% to 3.3%. Use `allowlist` for
+  known terms.
+- The dictionary is new: about 180,000 words instead of 49,534, from the English
+  Speller Database (size 70, American and British) and the 2024 GloVe
+  vocabulary. It adds inflected forms, names and recent words. Some web slang,
+  misspellings and abbreviations are no longer known. The letter tables and
+  calibration now come from the Leipzig Corpora Collection. Starting up
+  costs more: from import to the first verdict takes about 53 ms (was 28),
+  and the process peaks at 53 MB (was 29).
+- The default profile catches less short mash on its own: 61% to 51% of
+  strings of 3 letters, 81% to 73% of 4 and 86% to 82% of 5. For 3 to 5 letters
+  inside a sentence it is 62% to 48%. Longer mash is caught more often: 6 letters
+  on their own 90% to 95%, and 6 to 14 inside a sentence 90% to 98%.
+- The default profile flags more technical prose: 2.6% to 4.0% of sentences
+  from manual pages.
+- `llm_output` catches more junk than 0.12 (28% to 35% of our survey junk), but
+  2 to 3 points less than it would with the old letter tables.
 - Short lines of code made of abbreviations, such as
   `import numpy as np; arr = np.zeros((3,3))`, can now be flagged. Others no
-  longer are: 5 of 80 code samples were flagged before and 5 of 80 are now.
+  longer are: 5 of 80 code samples were flagged before and 7 of 80 are now.
 - One stray damaged character (mojibake, a control character, U+FFFD) in a
   sentence no longer flags it in the `english` and `english_extended` profiles;
   several close together do, also inside a long text. In a text of two or three
@@ -32,11 +47,13 @@ All notable changes to pygarble are documented here. The format follows
   digits, which looks like base64. Random strings that mix letters and digits without such a shape are now flagged.
 - The English profiles flag other languages more often, most of all Polish,
   Turkish and Dutch, and short German sentences. Use `ngram_classifier` or
-  `neural` for other languages.
+  `neural` for other languages. `english_fusion` flags 44% of the German tweets
+  in our test set.
 - `ngram_classifier` reads the canonical text without identifiers, so its
   scores change. An appended URL no longer hides gibberish.
-- `english_fusion` flags far fewer tweets (6.8% to 1.7%) and catches less short
-  mash: 83% to 54% of mash of 3 to 5 letters.
+- `english_fusion` flags far fewer tweets (6.8% to 2.3%) and catches less short
+  mash: 83% to 54% of mash of 3 to 5 letters. On SMS messages it flags 1.8%
+  (was 3.8%).
 - A strategy or a custom ensemble pickled by an earlier release keeps the option
   values stored in it. Build it again to get the new defaults. A pickled
   profile gets them on loading.
@@ -60,6 +77,7 @@ All notable changes to pygarble are documented here. The format follows
 
 ### Changed
 
+- The package ships a `NOTICE` file with the licences of its bundled data.
 - Unexpected CLI errors now exit with code 2. They used to exit with 1, the
   code that means "garbled", so a script that relied on 1 for them now sees 2.
 - `bigram_probability`: the default `threshold` is now 0.25 (was 0.3), and a

@@ -2,11 +2,9 @@
 """
 Data generation script for pygarble.
 
-Downloads pinned word frequency data from Peter Norvig's collection
-and generates embedded lookup tables for the library.
-
-Data source: https://norvig.com/ngrams/
-See tools/data_curation.json for source attribution and provenance.
+Builds the embedded lookup tables from the pinned inputs in tools/sources/,
+whose README gives their origin and licences. tools/data_curation.json holds
+their hashes, the cut-offs and the curated words. Needs no network.
 
 This script should be run at development time, not at runtime.
 The generated files are committed to the repository.
@@ -15,30 +13,28 @@ The generated files are committed to the repository.
 import argparse
 import bisect
 import hashlib
-import http.client
 import json
+import lzma
 import math
 import os
+import re
 import subprocess
 import sys
 import tempfile
-import time
-import urllib.request
+import textwrap
 from collections import Counter, defaultdict
 from pathlib import Path
-from typing import Dict, List, Sequence, Set, Tuple
-
-DOWNLOAD_ATTEMPTS = 2
-DOWNLOAD_RETRY_SECONDS = 5.0
+from typing import Any, Dict, List, Sequence, Set, Tuple
 
 # Output paths
 SCRIPT_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = SCRIPT_DIR.parent
 DATA_DIR = PROJECT_ROOT / "pygarble" / "data"
+SOURCES = SCRIPT_DIR / "sources"
 # Shipped artefacts this script cannot regenerate (trained elsewhere). The
 # manifest lists their hashes under "external" when they are present;
 # --check verifies them by hash only and --register-external rewrites that
-# entry alone, without the word-list source.
+# entry alone.
 EXTERNAL_ARTIFACTS = (
     "ngram_classifier.bin",
     "ngram_classifier.json",
@@ -70,59 +66,57 @@ SCORE_NULL_SEED = 20260930
 SCORE_NULL_RANGES = STATISTIC_NULL_RANGES + ((128, 255), (256, 480))
 
 # Tables the strategies import; tails must be scored with the fresh ones.
-BASE_TABLES = ("words", "bigrams", "trigrams", "reference", "ngram_ranks")
+BASE_TABLES = (
+    "words",
+    "edges",
+    "bigrams",
+    "trigrams",
+    "reference",
+    "ngram_ranks",
+)
 
 
-def fetch_source(url: str) -> bytes:
-    """Download the pinned source, retrying once on a network fault.
-
-    A transport error or a body shorter than Content-Length is retried;
-    the checksum is checked by the caller on the complete body.
-    """
-    error = ""
-    for attempt in range(1, DOWNLOAD_ATTEMPTS + 1):
-        try:
-            with urllib.request.urlopen(url, timeout=30) as response:
-                declared = response.headers.get("Content-Length")
-                raw = response.read()
-        except (OSError, http.client.HTTPException) as exc:
-            error = f"{type(exc).__name__}: {exc}"
-        else:
-            if declared is None or len(raw) == int(declared):
-                return bytes(raw)
-            error = f"short read: got {len(raw)} of {declared} bytes"
-        if attempt < DOWNLOAD_ATTEMPTS:
-            print(
-                f"Download attempt {attempt} failed ({error}); retrying",
-                file=sys.stderr,
-            )
-            time.sleep(DOWNLOAD_RETRY_SECONDS)
-    raise RuntimeError(
-        f"network fault downloading {url} after {DOWNLOAD_ATTEMPTS} "
-        f"attempts ({error}); the pinned data was not checked"
-    )
+def read_source(entry: Dict[str, Any]) -> List[str]:
+    """Lines of a pinned input in tools/sources/, checked against its hash."""
+    raw = (SOURCES / entry["file"]).read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest != entry["sha256"]:
+        raise ValueError(
+            f"{entry['file']} has sha256 {digest}, not the pinned "
+            f"{entry['sha256']}; review provenance before updating"
+        )
+    return lzma.decompress(raw).decode("utf-8").splitlines()
 
 
-def generate_english_words(
-    word_freq: Dict[str, int], max_words: int = 50000
-) -> Set[str]:
-    """
-    Generate set of common English words.
+def build_words(curation: Dict[str, Any]) -> Set[str]:
+    """The shipped dictionary: a speller list, a frequency-ranked web
+    vocabulary and the curated words."""
+    from pygarble.gibberish.preprocessing import fold_diacritics
 
-    Uses top N words by frequency, filtered for quality.
-    """
-    print(f"Generating English word set (top {max_words})...")
-
-    # Sort by frequency and take top N
-    sorted_words = sorted(word_freq.items(), key=lambda x: x[1], reverse=True)
-
-    words = set()
-    for word, freq in sorted_words[:max_words]:
-        # Additional quality filters
-        if len(word) >= 2 and word.isalpha():
-            words.add(word)
-
-    print(f"  Generated {len(words)} words")
+    print("Building English word set...")
+    words: Set[str] = set()
+    for entry in read_source(curation["vocabulary"]["speller"]):
+        folded = fold_diacritics(entry)
+        # Texts are cut at hyphens and apostrophes, so the list is too.
+        words.update(
+            part
+            for part in re.findall("[a-z]+", folded.lower())
+            if len(part) > 3 or len(part) == 3 and folded.islower()
+        )
+        # Two letters say little: only words that stand on their own.
+        if len(folded) == 2 and folded.isalpha() and folded.islower():
+            words.add(folded)
+    web = curation["vocabulary"]["web"]
+    limits = {int(k): v for k, v in web["max_rank_by_letters"].items()}
+    longest = max(limits)
+    for rank, entry in enumerate(read_source(web)):
+        word = fold_diacritics(entry).lower()
+        if word.isascii() and word.isalpha():
+            if rank < limits.get(min(len(word), longest), 0):
+                words.add(word)
+    words.difference_update(curation["exclude_words"])
+    words.update(*curation["include_words"].values())
+    print(f"  Built {len(words)} words")
     return words
 
 
@@ -229,15 +223,14 @@ def compute_ngram_ranks(
     return [gram for gram, _ in ordered[:top_n]]
 
 
-def load_null_words(text: str) -> Tuple[List[str], List[int]]:
+def load_null_words(counts: Dict[str, int]) -> Tuple[List[str], List[int]]:
     """Null vocabulary in file order with cumulative counts."""
     words: List[str] = []
     cumulative: List[int] = []
     total = 0
-    for line in text.splitlines():
-        word, count = line.split("\t")
-        if word.isalpha() and (len(word) >= 2 or word in ("a", "i")):
-            total += int(count)
+    for word, count in counts.items():
+        if len(word) >= 2 or word in ("a", "i"):
+            total += count
             words.append(word)
             cumulative.append(total)
     return words, cumulative
@@ -399,48 +392,39 @@ def run_score_tails(directory: Path, texts: Sequence[str]) -> object:
     return json.loads(result.stdout)
 
 
-def write_words_file(words: Set[str], filepath: Path) -> None:
-    """Write English words as a Python module."""
-    print(f"Writing words to {filepath}...")
+def word_edges(words: Set[str]) -> Dict[str, Set[str]]:
+    """Every way a dictionary word starts and ends, up to _EDGE letters.
+    Computed here because it takes longer than loading the dictionary."""
+    from pygarble.gibberish.pieces import _EDGE
 
-    # Sort for deterministic output
-    sorted_words = sorted(words)
+    sizes = range(1, _EDGE + 1)
+    return {
+        "WORD_STARTS": {word[:size] for size in sizes for word in words},
+        "WORD_ENDS": {word[-size:] for size in sizes for word in words},
+    }
 
-    content = '''"""
-English word set for garble detection.
+
+def write_word_sets(
+    header: str, sets: Dict[str, Set[str]], filepath: Path
+) -> None:
+    """Write sets of words as a Python module. One string split on import
+    loads faster and in less memory than a literal of separate strings."""
+    print(f"Writing {', '.join(sets)} to {filepath}...")
+    content = f'''"""
+{header}
 
 This file is auto-generated by tools/generate_data.py
-Data source: Peter Norvig's word frequency list (https://norvig.com/ngrams/)
-Source provenance: tools/data_curation.json
+Sources: tools/sources/README.md; licences: NOTICE
 
 Do not edit this file manually.
 """
 
 # fmt: off
-ENGLISH_WORDS = frozenset({
 '''
-
-    # Write words in chunks for readability
-    chunk_size = 10
-    for i in range(0, len(sorted_words), chunk_size):
-        chunk = sorted_words[i : i + chunk_size]
-        line = "    " + ", ".join(f'"{w}"' for w in chunk) + ","
-        content += line + "\n"
-
-    content += """})
-# fmt: on
-"""
-
-    filepath.write_text(content, encoding="utf-8")
-    print(
-        (
-            "  Written "
-            f"{len(words)}"
-            " words ("
-            f"{filepath.stat().st_size / 1024:.1f}"
-            " KB)"
-        )
-    )
+    for name, words in sets.items():
+        lines = textwrap.fill(" ".join(sorted(words)), 78)
+        content += f'{name} = frozenset("""\n{lines}\n""".split())\n'
+    filepath.write_text(content + "# fmt: on\n", encoding="utf-8")
 
 
 def write_bigrams_file(bigram_probs: Dict[str, float], filepath: Path) -> None:
@@ -452,8 +436,7 @@ def write_bigrams_file(bigram_probs: Dict[str, float], filepath: Path) -> None:
 Character bigram log-probabilities for Markov chain garble detection.
 
 This file is auto-generated by tools/generate_data.py
-Data source: Peter Norvig's word frequency list (https://norvig.com/ngrams/)
-Source provenance: tools/data_curation.json
+Sources: tools/sources/README.md; licences: NOTICE
 
 Log probabilities are used for numerical stability.
 Sum transition log scores to obtain the text log likelihood.
@@ -506,8 +489,7 @@ def write_trigrams_file(trigrams: Set[str], filepath: Path) -> None:
 Common English character trigrams for garble detection.
 
 This file is auto-generated by tools/generate_data.py
-Data source: Peter Norvig's word frequency list (https://norvig.com/ngrams/)
-Source provenance: tools/data_curation.json
+Sources: tools/sources/README.md; licences: NOTICE
 
 Do not edit this file manually.
 """
@@ -548,8 +530,7 @@ def write_sequence_file(
 {header}
 
 This file is auto-generated by tools/generate_data.py
-Data source: Peter Norvig's word frequency list (https://norvig.com/ngrams/)
-Source provenance: tools/data_curation.json
+Sources: tools/sources/README.md; licences: NOTICE
 
 Do not edit this file manually.
 """
@@ -594,8 +575,7 @@ def write_calibration_file(
 Synthetic English null calibration for the non-parametric strategies.
 
 This file is auto-generated by tools/generate_data.py
-Data source: Peter Norvig's word frequency list (https://norvig.com/ngrams/)
-Source provenance: tools/data_curation.json
+Sources: tools/sources/README.md; licences: NOTICE
 
 STATISTIC_NULL holds the (median, q99) of each raw statistic per length
 bucket; TAIL_GRID lists the upper-tail probabilities of the tail tables.
@@ -650,9 +630,6 @@ def register_external(directory: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--source", type=Path, help="Pinned count_1w.txt; downloads if omitted"
-    )
     parser.add_argument("--output-dir", type=Path, default=DATA_DIR)
     parser.add_argument(
         "--check",
@@ -672,36 +649,33 @@ def main() -> None:
     if args.score_tails:
         score_tails_from(args.score_tails)
         return
-    curation_path = SCRIPT_DIR / "data_curation.json"
-    curation = json.loads(curation_path.read_text())
-    if args.source:
-        raw = args.source.read_bytes()
-        origin = str(args.source)
-    else:
-        raw = fetch_source(curation["source_url"])
-        origin = curation["source_url"]
-    digest = hashlib.sha256(raw).hexdigest()
-    if digest != curation["source_sha256"]:
-        raise ValueError(
-            f"{origin} ({len(raw)} bytes, sha256 {digest}) does not match "
-            f"the pinned sha256 {curation['source_sha256']}; the content "
-            "differs from the pinned file, review provenance before updating"
-        )
-    word_freq = {}
-    for line in raw.decode("utf-8").splitlines():
-        word, count = line.split("\t")
-        if word.isalpha() and len(word) >= 2:
-            word_freq[word] = int(count)
-    words = generate_english_words(word_freq, curation["max_words"])
-    words.difference_update(curation["exclude_words"])
-    words.update(curation["include_words"])
-    bigrams = compute_bigram_probabilities(word_freq)
-    trigrams = compute_trigram_frequencies(word_freq, curation["top_trigrams"])
     if str(PROJECT_ROOT) not in sys.path:
         sys.path.insert(0, str(PROJECT_ROOT))
+    curation_path = SCRIPT_DIR / "data_curation.json"
+    curation = json.loads(curation_path.read_text())
+    frequency = curation["frequency"]
+    counts = {}
+    for line in read_source(frequency):
+        word, count = line.split("\t")
+        counts[word] = int(count)
+    # Raising counts to a power below 1 gives rare words more weight, so that
+    # letter sequences the corpus happens to lack are not taken as impossible.
+    # The exponent acts like a threshold: the lower it is, the less is flagged,
+    # clean or not. It was lowered from 1 until the default profile flagged no
+    # more clean text than with the previous tables and every stability limit
+    # held (0.9 missed the one for German).
+    # Scaled integers keep the ranking exact on every platform.
+    word_freq = {
+        word: round(1000 * count ** frequency["damping"])
+        for word, count in counts.items()
+        if len(word) >= 2
+    }
+    words = build_words(curation)
+    bigrams = compute_bigram_probabilities(word_freq)
+    trigrams = compute_trigram_frequencies(word_freq, curation["top_trigrams"])
     reference_words = select_reference_words(words, word_freq)
     ngram_ranks = compute_ngram_ranks(word_freq)
-    null_words, cumulative = load_null_words(raw.decode("utf-8"))
+    null_words, cumulative = load_null_words(counts)
     null_texts = [
         text
         for text in synthetic_texts(
@@ -717,7 +691,16 @@ def main() -> None:
     }
     with tempfile.TemporaryDirectory() as temporary:
         directory = Path(temporary)
-        write_words_file(words, directory / "words.py")
+        write_word_sets(
+            "English word set for garble detection.",
+            {"ENGLISH_WORDS": words},
+            directory / "words.py",
+        )
+        write_word_sets(
+            "The starts and ends of the words in words.py.",
+            word_edges(words),
+            directory / "edges.py",
+        )
         write_bigrams_file(bigrams, directory / "bigrams.py")
         write_trigrams_file(trigrams, directory / "trigrams.py")
         write_json(sorted(words), directory / "words.json")
@@ -751,8 +734,10 @@ def main() -> None:
         write_json(calibration, directory / "calibration.json")
         manifest: Dict[str, object] = {
             "model_version": "english-v4",
-            "source_url": curation["source_url"],
-            "source_sha256": curation["source_sha256"],
+            "sources": {
+                entry["file"]: entry["sha256"]
+                for entry in (*curation["vocabulary"].values(), frequency)
+            },
             "curation_sha256": hashlib.sha256(
                 curation_path.read_bytes()
             ).hexdigest(),

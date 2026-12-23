@@ -64,6 +64,7 @@ _CONTRACTIONS = frozenset({"s", "t", "d", "m", "ll", "re", "ve"})
 _CAMEL_PART = re.compile(r"[A-Z]?[a-z]+|[A-Z]+(?![a-z])")
 _HELD = re.compile(r"(.)\1{2,}")
 _LETTERS = "abcdefghijklmnopqrstuvwxyz"
+# Letters in a word edge. tools/generate_data.py reads it for data/edges.py.
 _EDGE = 4
 # Longer tokens rarely repeat, so they are never kept in a cache.
 CACHED_LETTERS = 40
@@ -131,12 +132,9 @@ def _is_held(word: str) -> bool:
 @lru_cache(maxsize=1)
 def _edges() -> Tuple[FrozenSet[str], FrozenSet[str]]:
     """Every way a dictionary word starts and ends, up to _EDGE letters."""
-    words = _dictionary()
-    sizes = range(1, _EDGE + 1)
-    return (
-        frozenset(word[:size] for size in sizes for word in words),
-        frozenset(word[-size:] for size in sizes for word in words),
-    )
+    from ..data.edges import WORD_ENDS, WORD_STARTS
+
+    return WORD_STARTS, WORD_ENDS
 
 
 def _one_edit_from_known(word: str) -> bool:

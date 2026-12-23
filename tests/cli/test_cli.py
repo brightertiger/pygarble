@@ -115,8 +115,8 @@ def test_threshold_and_allowlist(capsys, tmp_path):
     )
     assert out.startswith("clean\t")
     # Obvious garble scores near 1.0, so exercise the flag by lowering it
-    # on a mid-scoring text (default ~0.29).
-    text = "good morning #tbt"
+    # on a mid-scoring text (default ~0.38).
+    text = "good morning #rkoi"
     _, out, _ = run(capsys, ["check", "-t", text])
     assert out.startswith("clean\t")
     _, out, _ = run(capsys, ["check", "--threshold", "0.2", "-t", text])

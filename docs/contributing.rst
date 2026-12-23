@@ -36,9 +36,7 @@ Run the checks relevant to your change. The CI test matrix covers Python 3.10 to
 
 ``make check`` needs the ``dev``, ``docs`` and ``neural`` extras, the packages the
 ``training`` job in ``.github/workflows/test.yml`` installs (the training code
-needs tokenizers below 1.0), uv (for the Python 3.10 run) and network access: it
-downloads the pinned word list, or takes a copy from
-``WORDLIST=/path/to/count_1w.txt``. CI also tests the Python versions in between,
+needs tokenizers below 1.0), and uv (for the Python 3.10 run). CI also tests the Python versions in between,
 macOS and Windows. CI calls the same targets, and
 ``make help`` lists them for running one at a time. Pass ``PYTHON=`` to choose
 the interpreter. ``pre-commit run --all-files`` adds the YAML, TOML, file-size
@@ -84,8 +82,10 @@ Neither replaces the committed results; report a new run as a new version.
    make benchmark-verify PYTHON=/path/to/venv/bin/python
    make check-data
 
-Data generation downloads a pinned source and verifies its checksum. For offline
-verification, supply ``--source /path/to/count_1w.txt``. Curated exclusions and additions (``exclude_words`` and ``include_words``) live in
+Data generation reads the pinned inputs in ``tools/sources/``, verifies their
+checksums and needs no network. The README there gives each input's origin and
+licence; notices that must ship with the package are in ``NOTICE``. Curated
+exclusions and additions (``exclude_words`` and ``include_words``) live in
 ``tools/data_curation.json``; artifact hashes live in ``pygarble/data/manifest.json``.
 Do not edit generated tables directly. The generator also writes
 language-neutral JSON copies of the tables (``words.json``, ``bigrams.json``,

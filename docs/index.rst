@@ -60,9 +60,9 @@ Measured results
 A preprint measures the English detectors on two public English datasets,
 Survey Junk and Tweets vs. Random Strings, against two CPU baselines at default
 settings. It used pygarble 0.12. On the current code the ``english_fusion``
-profile captures 86.0% of the survey junk and recalls 98.5% of the random
-strings at a precision of 0.975. The default ``english`` profile is tuned for
-form-field junk and flags 25.4% of tweets. The table in :doc:`strategy-guide` compares the profiles with
+profile captures 86.5% of the survey junk and recalls 98.1% of the random
+strings at a precision of 0.966. The default ``english`` profile is tuned for
+form-field junk and flags 25.2% of tweets. The table in :doc:`strategy-guide` compares the profiles with
 ``ngram_classifier`` and ``neural``. Read :doc:`benchmarks` for every result,
 the limitations and the reproduction commands.
 

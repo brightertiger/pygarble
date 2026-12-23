@@ -23,12 +23,10 @@ class BigramProbabilityStrategy(BaseStrategy):
 
     # These bigrams are virtually impossible in English
     # Not just rare - they simply don't occur in valid words.
-    # Every entry is verified against pygarble.data.bigrams: only pairs
-    # with a corpus log-probability <= -7 are eligible. Pairs that occur
-    # in real words were removed: sq (square), nj (enjoy), nx (lynx),
-    # fj (fjord), dj (adjust), hh (withhold), ww (www), gz (zigzag),
-    # kg (units), vv (savvy), xx/jj/kk/qq and most j-/z-adjacent pairs
-    # whose corpus probability shows they do occur.
+    # Pairs that occur in real words were left out: sq (square), nj (enjoy),
+    # nx (lynx), fj (fjord), dj (adjust), hh (withhold), ww (www),
+    # gz (zigzag), kg (units), vv (savvy), xx, jj, kk, qq and most other
+    # pairs with a j or a z.
     IMPOSSIBLE_BIGRAMS = frozenset(
         {
             # Q rules - 'q' is almost always followed by 'u'

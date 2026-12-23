@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from pygarble import EnsembleDetector
 from pygarble.data import (
     BIGRAM_LOG_PROBS,
     COMMON_TRIGRAMS,
@@ -54,6 +55,16 @@ def test_trigrams_json_matches():
 
 def test_reference_json_matches():
     assert load("reference.json") == list(REFERENCE_WORDS)
+
+
+def test_stored_word_edges_match_the_dictionary():
+    from pygarble.gibberish.pieces import _EDGE, _edges
+
+    sizes = range(1, _EDGE + 1)
+    assert _edges() == (
+        {word[:size] for size in sizes for word in ENGLISH_WORDS},
+        {word[-size:] for size in sizes for word in ENGLISH_WORDS},
+    )
 
 
 def test_reference_words_fit_dictionary_and_are_english():
@@ -143,12 +154,21 @@ class TestDataModule:
         from pygarble.data import ENGLISH_WORDS
 
         assert isinstance(ENGLISH_WORDS, frozenset)
-        # 50,000 raw entries minus 677 web-junk entries filtered out
-        # (two-letter noise like "qq", repeated chars like "aaaa",
-        # alphabet runs like "abcd", keyboard runs like "dfg", truncations
-        # like "caf"), plus 208 curated chat abbreviations and tech tokens
-        # ("lgtm", "yaml")
-        assert len(ENGLISH_WORDS) == 49534
+        # The sources and the curated groups are described in
+        # tools/sources/README.md.
+        assert 170_000 < len(ENGLISH_WORDS) < 190_000
         assert "hello" in ENGLISH_WORDS
         assert "world" in ENGLISH_WORDS
         assert "the" in ENGLISH_WORDS
+        assert not ENGLISH_WORDS & {"asdf", "sadf", "asdfghjkl", "qwerty"}
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "She shuddered.",
+            "i asked wojciech about it",
+            "the talk covered covid and the blockchain",
+        ],
+    )
+    def test_inflections_names_and_new_words_are_clean(self, text):
+        assert not EnsembleDetector().predict(text)

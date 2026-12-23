@@ -12,7 +12,7 @@ help:
 	@echo "  check        Run the checks CI runs, except the wheel build"
 	@echo "  check-generated  Strategy docs and golden outputs match the code"
 	@echo "  stability        Verdicts hold up under small edits"
-	@echo "  check-data       Generated data tables match their pinned source"
+	@echo "  check-data       Generated data tables match their pinned sources"
 	@echo "  check-docs       Strict documentation build and discovery checks"
 	@echo "  test-oldest      Run tests on Python 3.10 (needs uv)"
 	@echo "  test-neural      Run the tests that need the neural extra"
@@ -55,9 +55,8 @@ check-generated:
 stability:
 	$(PYTHON) conformance/stability.py --check
 
-# Downloads the pinned word list unless WORDLIST names a copy of it.
 check-data:
-	$(PYTHON) tools/generate_data.py --check $(if $(WORDLIST),--source "$(WORDLIST)")
+	$(PYTHON) tools/generate_data.py --check
 
 check-docs:
 	rm -rf docs/_build

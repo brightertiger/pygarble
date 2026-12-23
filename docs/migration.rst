@@ -11,12 +11,23 @@ the same, so **a threshold tuned on an earlier release must be tuned again**
 * **Small edits swing the verdict far less.** A digit added to a mashed word,
   or an invisible character inside it, used to move the default profile
   between 0 and 1.
-* **Lowercase names and rare words are flagged more often.** Flipping the case
-  of a word no longer takes it out of judgement, but an unknown lowercase word
-  counts more than a capitalised one, which is often a name. In our tests
-  lowercase names in a sentence went from 23% flagged to 32%, and rare
-  lowercase words missing from the dictionary, on their own, from 1.1% to
-  5.8%. Pass known terms in ``allowlist``.
+* **Unknown lowercase words count more.** Flipping the case of a word no longer
+  takes it out of judgement, but an unknown lowercase word counts more than a
+  capitalised one, which is often a name. The dictionary is larger, so fewer
+  words are unknown: in our tests lowercase names in a sentence went from 23%
+  flagged to 7.5%, while rare lowercase words, on their own, went from 1.1% to
+  3.3%. Pass known terms in ``allowlist``.
+* **The dictionary is new.** It has about 180,000 words instead of 49,534, with
+  inflected forms, names and recent words. Some web slang, misspellings and
+  abbreviations it used to know are gone. From import to the first verdict
+  now takes about 53 ms instead of 28, and the process peaks at 53 MB instead
+  of 29.
+* **Short mash is caught less by the default profile**: 82% of 5-letter strings
+  (86% before), 73% of 4 letters (81%) and 51% of 3 letters (61%), partly
+  because more of them are now one edit from a known word. Mash of 6 letters or
+  more is caught more often.
+* **Technical prose is flagged more often**: 4.0% of sentences from manual
+  pages, 2.6% before. Pass known terms in ``allowlist``.
 * **One stray damaged character in a sentence no longer flags it** in the
   ``english`` and ``english_extended`` profiles. Several close together do,
   also inside a long text, and in a text of two or three words one can still
