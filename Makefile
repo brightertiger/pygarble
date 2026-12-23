@@ -1,6 +1,6 @@
 PYTHON ?= python
 
-.PHONY: check check-generated check-data check-docs test-oldest test-neural test-training benchmark-verify preprint help install install-dev test lint format clean build docs docs-clean docs-serve
+.PHONY: check stability check-generated check-data check-docs test-oldest test-neural test-training benchmark-verify preprint help install install-dev test lint format clean build docs docs-clean docs-serve
 
 help:
 	@echo "Available commands:"
@@ -11,6 +11,7 @@ help:
 	@echo "  test         Run tests"
 	@echo "  check        Run the checks CI runs, except the wheel build"
 	@echo "  check-generated  Strategy docs and golden outputs match the code"
+	@echo "  stability        Report how verdicts hold up under small edits"
 	@echo "  check-data       Generated data tables match their pinned source"
 	@echo "  check-docs       Strict documentation build and discovery checks"
 	@echo "  test-oldest      Run tests on Python 3.10 (needs uv)"
@@ -50,6 +51,10 @@ test-training:
 check-generated:
 	$(PYTHON) tools/update_strategy_docs.py --check
 	$(PYTHON) conformance/golden.py --check
+
+# Not part of check yet: the limits are targets for the new scoring.
+stability:
+	$(PYTHON) conformance/stability.py
 
 # Downloads the pinned word list unless WORDLIST names a copy of it.
 check-data:

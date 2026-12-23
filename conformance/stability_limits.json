@@ -1,0 +1,46 @@
+{
+ "about": "Limits for stability.py --check, in %. They are the design's targets for the new scoring, measured on another corpus: measure again on this one before making the check required.",
+ "profile_flips": {
+  "invariant": {"clean": 0, "gibberish": 0},
+  "case and punctuation": {"clean": 1.5, "gibberish": 1.5},
+  "one letter": {"clean": 6, "gibberish": 4},
+  "one digit": {"clean": 1, "gibberish": 1},
+  "control character": {"clean": 0.5, "gibberish": 0.5},
+  "appended token": {"clean": 0.5, "gibberish": 0.5},
+  "truncation": {"clean": 4.5, "gibberish": 12}
+ },
+ "strategies": {
+  "invariant moved": {
+   "limit": 0,
+   "only": [
+    "bigram_probability",
+    "consonant_sequence",
+    "cross_parsing",
+    "keyboard_adjacency",
+    "keyboard_pattern",
+    "letter_frequency",
+    "letter_position",
+    "local_anomaly",
+    "log_likelihood_ratio",
+    "markov_chain",
+    "ngram_frequency",
+    "ngram_rank",
+    "pattern_matching",
+    "permutation_test",
+    "primed_compression",
+    "pronounceability",
+    "rare_trigram",
+    "vowel_pattern",
+    "vowel_ratio",
+    "word_anomaly",
+    "word_lookup"
+   ]
+  },
+  "small-edit jumps": {"limit": 2, "except": ["ngram_classifier"]},
+  "control jumps": {
+   "limit": 2,
+   "except": ["control_characters", "mojibake", "ngram_classifier"]
+  }
+ },
+ "language_flagged": 5
+}
