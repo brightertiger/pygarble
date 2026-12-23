@@ -34,9 +34,8 @@ class WordLookupStrategy(BaseStrategy):
     Detect garbled text by checking words against a dictionary.
 
     The score grows with the share of the letters in words missing from
-    the embedded English word set (49,330 words derived from Peter
-    Norvig's word frequency list). Names, acronyms and words one edit from
-    a known word count for less.
+    the embedded English word set (about 180,000 words). Names, acronyms
+    and words one edit from a known word count for less.
 
     Parameters
     ----------

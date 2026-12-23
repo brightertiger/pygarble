@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from pygarble import EnsembleDetector
 from pygarble.data import (
     BIGRAM_LOG_PROBS,
     COMMON_TRIGRAMS,
@@ -143,12 +144,21 @@ class TestDataModule:
         from pygarble.data import ENGLISH_WORDS
 
         assert isinstance(ENGLISH_WORDS, frozenset)
-        # 50,000 raw entries minus 677 web-junk entries filtered out
-        # (two-letter noise like "qq", repeated chars like "aaaa",
-        # alphabet runs like "abcd", keyboard runs like "dfg", truncations
-        # like "caf"), plus 208 curated chat abbreviations and tech tokens
-        # ("lgtm", "yaml")
-        assert len(ENGLISH_WORDS) == 49534
+        # The sources and the curated groups are described in
+        # tools/sources/README.md.
+        assert 170_000 < len(ENGLISH_WORDS) < 190_000
         assert "hello" in ENGLISH_WORDS
         assert "world" in ENGLISH_WORDS
         assert "the" in ENGLISH_WORDS
+        assert not ENGLISH_WORDS & {"asdf", "asdfghjkl", "qwerty"}
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "She shuddered.",
+            "i asked wojciech about it",
+            "the talk covered covid and the blockchain",
+        ],
+    )
+    def test_inflections_names_and_new_words_are_clean(self, text):
+        assert not EnsembleDetector().predict(text)
