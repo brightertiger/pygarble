@@ -137,7 +137,7 @@ print(detector.predict("CafÃ© au lait"))  # True
 | Profile | Use it for |
 | --- | --- |
 | `english` (default) | General English text and junk in form fields |
-| `english_fusion` | Survey, form and informal English; about as much junk caught as the default, far fewer tweets flagged |
+| `english_fusion` | Informal text and longer answers: 1.7% of tweets flagged against 25.4%, but 54% of mash of 3 to 5 letters caught against 64% |
 | `english_extended` | More aggressive English checks; more false positives |
 | `corruption` | Encoding damage and control characters in any language |
 | `llm_output` | Repetitive or degenerate model output |
@@ -170,6 +170,10 @@ score and recommends a threshold. See the
 - The default checks are for English. They can flag other languages and
   personal names. Use `ngram_classifier` or `neural` for other languages, or
   pass `allowlist=` for known terms.
+- Names and rare words written in lower case are flagged more often than
+  capitalised ones.
+- URLs, e-mail addresses, paths and hashes are recognised by their shape and not
+  judged, so mash such as `sdkfjhskdjfh.com` passes.
 - A clean result does not prove the text is meaningful or correctly written.
 - Scores from the rule-based strategies are heuristics, not probabilities.
 - To find encoding damage in any language, use the `corruption` profile.

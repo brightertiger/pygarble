@@ -1,6 +1,9 @@
 """What the shared layer promises: the same verdict for the same text."""
 
+import pickle
+
 from pygarble import EnsembleDetector, GarbleDetector
+from pygarble.strategies import BaseStrategy
 
 
 def test_invisible_edits_do_not_move_scores_and_spans_stay_original():
@@ -47,3 +50,30 @@ def test_fusion_reads_its_members_on_the_layers_scale():
     detector = EnsembleDetector(profile="english_fusion")
     assert detector.predict(["erpzewasysst", "llapaf"]) == [True, True]
     assert not detector.predict("Alice Nguyen and Priya Ramaswamy")
+
+
+def test_a_strategy_written_elsewhere_reads_the_text_as_given():
+    class Hidden(BaseStrategy):
+        def _predict_proba_impl(self, text):
+            return min(1.0, 0.25 * sum(text.count(c) for c in "\u200b\x00"))
+
+    assert Hidden().predict_proba("a\u200bb\u200bcd\x00e") == 0.75
+
+
+def test_a_damaged_passage_shows_in_a_long_text():
+    detector = EnsembleDetector()
+    page = "please read the report before we meet today. " * 125
+    for damage in ("\ufffd" * 60, "caf\u00c3\u00a9 " * 12):
+        assert detector.predict(page + damage + page)
+    assert not detector.predict(page + "\ufffd" + page)
+
+
+def test_a_profile_pickled_with_old_defaults_scores_like_a_new_one():
+    text = "please send xqzvkjw now"
+    new = EnsembleDetector(profile="llm_output")
+    old = EnsembleDetector(profile="llm_output")
+    for member in old._detectors:
+        if hasattr(member._strategy_instance, "min_word_length"):
+            member._strategy_instance.min_word_length = 8
+    assert old.score(text) != new.score(text)
+    assert pickle.loads(pickle.dumps(old)).score(text) == new.score(text)

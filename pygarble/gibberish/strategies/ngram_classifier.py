@@ -24,7 +24,7 @@ from ..analysis import Evidence
 from ..learned import LoadOnce, sigmoid
 from ..pieces import is_identifier
 from ..preprocessing import TextFeatures
-from .base import BaseStrategy
+from .base import BaseStrategy, Kind
 
 FORMAT = 1
 WEIGHTS = "ngram_classifier.bin"
@@ -232,6 +232,8 @@ class NGramClassifierStrategy(BaseStrategy):
         or a directory holding ``ngram_classifier.bin`` and
         ``ngram_classifier.json``.
     """
+
+    kind = Kind.TEXT
 
     def __init__(self, **kwargs: Any):
         super().__init__(**kwargs)

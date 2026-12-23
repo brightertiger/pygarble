@@ -10,20 +10,32 @@ All notable changes to pygarble are documented here. The format follows
 - Scores and verdicts change for most strategies and for every profile except
   `corruption` and `spoofing`. Tune your thresholds again. Names, signatures,
   options and old pickles keep working. The strategies that judge words now
-  share one evidence layer, so small edits (letter case, an added digit, an
-  invisible character) no longer swing a verdict.
-- One stray damaged character (mojibake, a control character, U+FFFD) no longer
-  flags a text in the `english` and `english_extended` profiles; several do.
-  `Analysis.damage` lists every one, and `corruption` still flags the first.
+  share one evidence layer, so an invisible character no longer moves
+  a score, and an added digit or a flipped case no longer takes a word out of
+  judgement.
+- Unknown lowercase words count more than before, and more than capitalised
+  ones, which are often names. Names written in lower case and rare words
+  missing from the dictionary are flagged more often: in our tests 23% to 32%
+  of lowercase names in a sentence, and 1.1% to 5.8% of rare words on their
+  own. Use `allowlist` for known terms.
+- One stray damaged character (mojibake, a control character, U+FFFD) in a
+  sentence no longer flags it in the `english` and `english_extended` profiles;
+  several close together do, also inside a long text. In a text of two or three
+  words one can still be enough. `Analysis.damage` lists every one, and `corruption` still flags the first.
 - Identifiers are recognised by their shape (URLs, e-mail addresses, paths,
-  UUIDs, JWTs, hex, base64) and are not evidence of gibberish. Random strings
-  that mix letters and digits without such a shape are now flagged.
+  UUIDs, JWTs, hex, base64) and are not evidence of gibberish. Their
+  content is not judged, so mash dressed as one (`sdkfjhskdjfh.com`,
+  `/sdkfj/hskdj`) passes. Random strings that mix letters and digits without such a shape are now flagged.
 - The English profiles flag other languages more often, most of all Polish,
   Turkish and Dutch, and short German sentences. Use `ngram_classifier` or
   `neural` for other languages.
 - `ngram_classifier` reads the canonical text without identifiers, so its
-  scores change. An appended URL no longer
-  hides gibberish.
+  scores change. An appended URL no longer hides gibberish.
+- `english_fusion` flags far fewer tweets (6.8% to 1.7%) and catches less short
+  mash: 83% to 54% of mash of 3 to 5 letters.
+- A strategy or a custom ensemble pickled by an earlier release keeps the option
+  values stored in it. Build it again to get the new defaults. A pickled
+  profile gets them on loading.
 - `skip_known_words` (`log_likelihood_ratio`) and `window_words`
   (`local_anomaly`) are accepted and have no effect: known words never carry
   evidence.

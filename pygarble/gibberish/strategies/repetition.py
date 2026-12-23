@@ -10,7 +10,7 @@ from collections import Counter
 from typing import Any, List
 
 from ...validation import parameter_value
-from .base import BaseStrategy
+from .base import BaseStrategy, Kind
 from .pattern_matching import without_expressive
 
 # Structured tokens whose repeated groups are format, not garble: a MAC
@@ -67,6 +67,8 @@ class RepetitionStrategy(BaseStrategy):
     >>> detector.predict("hello world")
     False
     """
+
+    kind = Kind.TEXT
 
     def __init__(self, **kwargs: Any):
         super().__init__(**kwargs)

@@ -4,7 +4,8 @@ Choosing strategies
 Start here
 ----------
 
-* **English text:** ``EnsembleDetector()``. For survey and form text, try
+* **English text:** ``EnsembleDetector()``. For informal text and
+  answers of more than a few letters, try
   ``EnsembleDetector(profile="english_fusion")``.
 * **Many languages, no dependencies:** ``GarbleDetector(Strategy.NGRAM_CLASSIFIER)``.
 * **Many languages, most accurate:** ``GarbleDetector(Strategy.NEURAL)`` after
@@ -37,8 +38,10 @@ measured again on the current code, except in the last point, whose study used
 pygarble 0.12.
 
 * **Survey and form free text: use** ``english_fusion``. It captured 86.0% of
-  the survey junk and flagged 1.7% of tweets. Add a minimum-length rule if one- and two-character
-  answers count as junk.
+  the survey junk, against 84.9% for the default profile, and flagged 1.7% of
+  tweets against 25.4%. It is weaker on very short mash: it caught 54% of mash
+  of 3 to 5 letters, the default 64%. Add a minimum-length rule if one- and
+  two-character answers count as junk.
 * **Social-media text: do not use the default profile as shipped.** The
   default ``english`` profile flagged 25.4% of tweets. Its ``mojibake`` and
   ``control_characters`` members target encoding damage, and about a quarter
@@ -121,14 +124,20 @@ text gets the same treatment from each of them:
    nothing. A word one edit from a known word, a capitalised word (likely a
    name), a short acronym and a hashtag weigh less than an unknown word.
    URLs, e-mail addresses, paths, UUIDs, JWTs, hex and base64 are recognised
-   by their shape and left out, as are allowlisted words.
+   by their shape and left out, as are allowlisted words. Their content is
+   not judged, so mash dressed as an address or a path
+   (``sdkfjhskdjfh.com``) passes.
 3. **One question.** The strategy's own rule says how odd each piece is.
 4. **One sum.** The score is ``M / (M + 0.52 + 0.0085 * letters)``, where
    ``M`` is the evidence in letters. A long unknown word outweighs a short
    one, one odd word does not flag a page, and in text over 600 letters the
    strongest 600-letter window decides.
 
-No single character or word switches the score between extremes. A strategy's
+Small edits therefore move most scores a little instead of switching them
+between extremes. Two limits remain. An edit that completes or breaks the shape
+of an identifier still switches a string in or out. And an unknown lowercase
+word counts more than a capitalised one, so names written in lower case, and
+rare words missing from the dictionary, are flagged more often. A strategy's
 options still set its own rule for one word; they no longer set the share of
 the text that must be bad, except ``word_lookup``'s ``unknown_threshold``.
 
@@ -282,7 +291,7 @@ Damage by amount
 
 ``control_characters`` and ``mojibake`` take ``by_amount`` (default ``False``).
 With ``True`` the score grows with the square of the number of damaged
-characters for the length of the text, so one stray character in a sentence is
+characters in the worst 600-letter stretch, so one stray character in a sentence is
 noise and several decide. The ``english`` and ``english_extended`` profiles
 set it; ``corruption`` and ``llm_output`` flag on the first damaged character.
 

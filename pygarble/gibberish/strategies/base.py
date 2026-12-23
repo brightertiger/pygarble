@@ -60,7 +60,8 @@ def _why(answer: Evidence) -> str:
 
 
 class BaseStrategy(ABC):
-    kind: Kind = Kind.TEXT
+    # A strategy written outside this package reads the text as given.
+    kind: Kind = Kind.RAW
     # Strategies whose allowlisted letters can only lower their score read
     # the raw text instead of the allowlist-scrubbed text.
     scrub_allowlist: bool = True

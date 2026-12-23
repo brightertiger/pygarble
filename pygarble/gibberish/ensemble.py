@@ -362,22 +362,26 @@ class EnsembleDetector(_TextMethods):
         defaults: Dict[str, Any] = {
             "profile": "legacy" if legacy else "custom",
             "fisher_alpha": DEFAULT_FISHER_ALPHA,
-            "_tails": {},
-            "_tail_grid": (),
             "allowlist": frozenset(),
             "max_input_length": None,
             "timeout_per_text": None,
             "strategy_kwargs": {},
         }
         self.__dict__.update(defaults, **state)
-        # Members pickled before a profile setting existed take the
-        # profile's value, as a freshly built profile would.
-        profile_options = PROFILE_STRATEGY_KWARGS.get(self.profile, {})
+        # The null tables describe this release's scores.
+        self._tails, self._tail_grid = _fisher_tails(
+            self.voting, self.strategies
+        )
+        if self.profile not in PROFILES:
+            return
+        # A profile's members are built again from the options they were
+        # given, so they have this release's defaults.
         for strategy, detector in zip(self.strategies, self._detectors):
             instance = detector._strategy_instance
-            for key, value in profile_options.get(strategy, {}).items():
-                if key not in vars(instance):
-                    setattr(instance, key, value)
+            options = _merged_options(
+                strategy, self.profile, instance.kwargs, {}
+            )
+            detector._strategy_instance = type(instance)(**options)
 
     def combine(self, scores: Sequence[Optional[float]]) -> Tuple[bool, float]:
         """Decision and score from one score per member, in member order.

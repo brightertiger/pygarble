@@ -10,7 +10,7 @@ from typing import Any, List
 
 from ...validation import parameter_value
 from ..preprocessing import ascii_alpha_words
-from .base import BaseStrategy
+from .base import BaseStrategy, Kind
 
 
 class AffixDetectionStrategy(BaseStrategy):
@@ -45,6 +45,8 @@ class AffixDetectionStrategy(BaseStrategy):
     >>> detector.predict("The programming language is incredibly powerful")
     False
     """
+
+    kind = Kind.TEXT
 
     PREFIXES = (
         "un",

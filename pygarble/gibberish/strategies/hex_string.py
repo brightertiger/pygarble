@@ -8,7 +8,7 @@ import re
 from typing import Any
 
 from ...validation import nonnegative_int, parameter_value
-from .base import BaseStrategy
+from .base import BaseStrategy, Kind
 
 
 class HexStringStrategy(BaseStrategy):
@@ -40,6 +40,8 @@ class HexStringStrategy(BaseStrategy):
     >>> detector.predict("hello world")
     False
     """
+
+    kind = Kind.TEXT
 
     def __init__(self, **kwargs: Any):
         super().__init__(**kwargs)

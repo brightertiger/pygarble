@@ -109,7 +109,7 @@ Within gibberish analysis, every strategy declares a ``Kind`` in
   ``POOL`` judges all doubtful words together; ``STREAM`` judges all words in
   order.
 * ``TEXT`` strategies read the canonical text and ``RAW`` strategies the text
-  as given. ``TEXT`` is the default, so a subclass written for an earlier
+  as given. ``RAW`` is the default, so a subclass written for an earlier
   release works unchanged.
 
 For the first five, ``BaseStrategy.evaluate`` takes the weighted words from

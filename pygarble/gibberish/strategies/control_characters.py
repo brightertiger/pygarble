@@ -73,6 +73,6 @@ class ControlCharactersStrategy(EvidenceStrategy):
             )
         score = 0.9 if spans else 0.0
         if spans and self.by_amount:
-            damaged = sum(span.end - span.start for span in spans)
-            score = damage_score(damaged, features.canonical.letters)
+            damaged = sorted(i for s in spans for i in range(s.start, s.end))
+            score = damage_score(damaged, features)
         return Evidence(score, True, "raw_unicode_artifacts", tuple(spans))

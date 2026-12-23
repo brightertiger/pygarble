@@ -13,7 +13,7 @@ from ..._compat import forward_removed
 from ...data import ENGLISH_WORDS, FUNCTION_WORDS
 from ...validation import parameter_value
 from ..preprocessing import ascii_alpha_words
-from .base import BaseStrategy
+from .base import BaseStrategy, Kind
 
 
 class ZipfConformityStrategy(BaseStrategy):
@@ -48,6 +48,8 @@ class ZipfConformityStrategy(BaseStrategy):
     >>> detector.predict("The cat sat on the mat and the dog lay on the rug")
     False
     """
+
+    kind = Kind.TEXT
 
     # Score cap applied when a flat distribution lacks corroborating
     # evidence of gibberish (kept below the 0.5 decision boundary).

@@ -3,7 +3,7 @@ from collections import Counter
 from typing import List
 
 from ...data import BIGRAM_LOG_PROBS, DEFAULT_LOG_PROB
-from .base import BaseStrategy
+from .base import BaseStrategy, Kind
 
 # Expected character-level entropy of English text (~4.1 bits). Observed
 # entropy is normalized against this (capped by the maximum entropy the
@@ -19,6 +19,8 @@ _BIGRAM_SCORE_RANGE = 3.0
 
 
 class EntropyBasedStrategy(BaseStrategy):
+    kind = Kind.TEXT
+
     def _calculate_entropy(self, char_counts: Counter) -> float:
         total_chars = sum(char_counts.values())
         if total_chars == 0:

@@ -8,11 +8,12 @@ were fitted together on the tuning half of a survey corpus.
 
 import re
 import unicodedata
+from bisect import bisect_left
 from functools import lru_cache
 from math import fsum
 from typing import FrozenSet, List, NamedTuple, Sequence, Tuple
 
-from .preprocessing import fold_diacritics
+from .preprocessing import TextFeatures, fold_diacritics
 
 # score = M / (M + FIXED + SHARE * letters), M being the evidence in letters:
 # text is flagged when M passes a fixed allowance plus a share of the text.
@@ -294,9 +295,23 @@ def strongest(
     )
 
 
-def damage_score(units: float, letters: int) -> float:
-    """The score of damaged characters in a text with this many letters."""
-    window = min(letters, WINDOW)
-    if letters:
-        units *= window / letters
-    return _score(DAMAGE * units**2, window, SHARE)
+def damage_score(damaged: Sequence[int], text: TextFeatures) -> float:
+    """The score of the window with the most damaged characters for its
+    length, from their sorted offsets in the text as given."""
+    view = text.canonical
+    starts = [view.original_range(p.start, p.end)[0] for p in view.pieces]
+    # A window reaches to the next piece and includes what is between.
+    starts.append(len(text.text))
+    return max(
+        _score(
+            DAMAGE
+            * (
+                bisect_left(damaged, starts[stop])
+                - (bisect_left(damaged, starts[start]) if start else 0)
+            )
+            ** 2,
+            min(letters, WINDOW),
+            SHARE,
+        )
+        for start, stop, letters in view.windows
+    )

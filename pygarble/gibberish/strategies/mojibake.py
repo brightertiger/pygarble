@@ -251,11 +251,15 @@ class MojibakeStrategy(BaseStrategy):
             return result
         damaged = self._damaged(text)
         if self.by_amount:
-            amount = len(damaged)
+            places = list(damaged)
             if self.check_replacement_char:
-                amount += self._count_replacement_chars(text)
-            letters = features.canonical.letters
-            result = replace(result, score=damage_score(amount, letters))
+                places += [
+                    i
+                    for i, char in enumerate(text)
+                    if char == self._replacement_char
+                ]
+            score = damage_score(sorted(places), features)
+            result = replace(result, score=score)
         return replace(result, spans=self._damage_spans(text, damaged))
 
     def _predict_proba_impl(self, text: str) -> float:
