@@ -29,6 +29,9 @@ the same, so **a threshold tuned on an earlier release must be tuned again**
   appended to a mashed word no longer hides it, and it is steadier on short
   text.
 * ``skip_known_words`` and ``window_words`` are accepted and have no effect.
+* ``pattern_matching`` with your own ``patterns`` is scored on the whole text,
+  as before, because an expression may span several words. Without that option
+  it judges one word at a time.
 * A strategy class of your own that extends ``BaseStrategy`` works unchanged.
 
 Compare old and new decisions on a sample of your inputs before you upgrade.

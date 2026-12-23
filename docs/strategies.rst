@@ -41,7 +41,7 @@ Settings: ``max_string_length``, ``min_word_length``, ``window_words``, ``word_l
 PATTERN_MATCHING
 ~~~~~~~~~~~~~~~~
 
-English text heuristic.
+Regular expressions for keyboard rows, repeats and consonant runs.
 
 Settings: ``max_string_length``, ``override_defaults``, ``patterns``.
 
