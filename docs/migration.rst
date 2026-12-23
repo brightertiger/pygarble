@@ -19,7 +19,15 @@ the same, so **a threshold tuned on an earlier release must be tuned again**
   3.3%. Pass known terms in ``allowlist``.
 * **The dictionary is new.** It has about 180,000 words instead of 49,534, with
   inflected forms, names and recent words. Some web slang, misspellings and
-  abbreviations it used to know are gone.
+  abbreviations it used to know are gone. From import to the first verdict
+  now takes about 205 ms instead of 30, and the process peaks at 70 MB instead
+  of 29.
+* **Short mash is caught less by the default profile**: 82% of 5-letter strings
+  (86% before), 73% of 4 letters (81%) and 51% of 3 letters (61%), partly
+  because more of them are now one edit from a known word. Mash of 6 letters or
+  more is caught more often.
+* **Technical prose is flagged more often**: 4.0% of sentences from manual
+  pages, 2.6% before. Pass known terms in ``allowlist``.
 * **One stray damaged character in a sentence no longer flags it** in the
   ``english`` and ``english_extended`` profiles. Several close together do,
   also inside a long text, and in a text of two or three words one can still

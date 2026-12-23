@@ -22,8 +22,17 @@ All notable changes to pygarble are documented here. The format follows
   Speller Database (size 70, American and British) and the 2024 GloVe
   vocabulary. It adds inflected forms, names and recent words. Some web slang,
   misspellings and abbreviations are no longer known. The letter tables and
-  calibration now come from the Leipzig Corpora Collection. Loading the
-  dictionary, on first use, takes about 45 ms (was 10) and 50 MB (was 15).
+  calibration now come from the Leipzig Corpora Collection. Starting up
+  costs more: from import to the first verdict takes about 205 ms (was 30), of
+  which the first check is 130 ms, and the process peaks at 70 MB (was 29).
+- The default profile catches less short mash on its own: 61% to 51% of
+  strings of 3 letters, 81% to 73% of 4 and 86% to 82% of 5. For 3 to 5 letters
+  inside a sentence it is 62% to 48%. Longer mash is caught more often: 6 letters
+  on their own 90% to 95%, and 6 to 14 inside a sentence 90% to 98%.
+- The default profile flags more technical prose: 2.6% to 4.0% of sentences
+  from manual pages.
+- `llm_output` catches more junk than 0.12 (28% to 35% of our survey junk), but
+  2 to 3 points less than it would with the old letter tables.
 - Short lines of code made of abbreviations, such as
   `import numpy as np; arr = np.zeros((3,3))`, can now be flagged. Others no
   longer are: 5 of 80 code samples were flagged before and 7 of 80 are now.
@@ -43,7 +52,8 @@ All notable changes to pygarble are documented here. The format follows
 - `ngram_classifier` reads the canonical text without identifiers, so its
   scores change. An appended URL no longer hides gibberish.
 - `english_fusion` flags far fewer tweets (6.8% to 2.3%) and catches less short
-  mash: 83% to 54% of mash of 3 to 5 letters.
+  mash: 83% to 54% of mash of 3 to 5 letters. On SMS messages it flags 1.8%
+  (was 3.8%).
 - A strategy or a custom ensemble pickled by an earlier release keeps the option
   values stored in it. Build it again to get the new defaults. A pickled
   profile gets them on loading.

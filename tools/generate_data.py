@@ -660,6 +660,10 @@ def main() -> None:
         counts[word] = int(count)
     # Raising counts to a power below 1 gives rare words more weight, so that
     # letter sequences the corpus happens to lack are not taken as impossible.
+    # The exponent acts like a threshold: the lower it is, the less is flagged,
+    # clean or not. It was lowered from 1 until the default profile flagged no
+    # more clean text than with the previous tables and every stability limit
+    # held (0.9 missed the one for German).
     # Scaled integers keep the ranking exact on every platform.
     word_freq = {
         word: round(1000 * count ** frequency["damping"])

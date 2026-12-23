@@ -29,11 +29,10 @@ The first 100,000 entries, most frequent first, of the vocabulary of the 2024
 GloVe vectors trained on Wikipedia and Gigaword 5. Words only, no vectors.
 
 - Upstream: `glove.2024.wikigiga.300d.zip`, listed at
-  <https://github.com/stanfordnlp/GloVe>. Stanford's file server was
-  unreachable on 2026-12-23, so this copy is `glove_vocab.txt` from the mirror
+  <https://github.com/stanfordnlp/GloVe>. This copy is `glove_vocab.txt` from the mirror
   <https://huggingface.co/jsanzolac/glove_2024_wikigiga_300d>, revision
-  `af361fab07516bda8f90f319a1afbb87c4835806`. Its first 6,573 entries equal
-  those of a second mirror. It has not been compared with Stanford's file.
+  `af361fab07516bda8f90f319a1afbb87c4835806`. All 100,000 entries match
+  Stanford's own file, in order (checked on 2026-12-23).
 - Mirror SHA-256:
   `5d94580d6abee390bae1b7359c42efd37da6312ec4090cb0c5c16820ef4c250f`.
 - Licence: Stanford makes the vectors available under the Open Data Commons
@@ -48,12 +47,22 @@ made of the letters a to z are kept. 299,000 words, most frequent first.
 
 - Upstream: the corpus of web text from 2012 with 1 million sentences, at
   <https://wortschatz.uni-leipzig.de/en/download/English>. Leipzig's servers
-  did not answer on 2026-12-23, so the counts come from `web-2012-1M` in the
-  mirror <https://huggingface.co/datasets/cluesurf/leipzig-frequency>, revision
+  did not answer on 2026-12-23, so the counts come from
+  `base/eng/web-2012-1M/string.0001.parquet` in the mirror
+  <https://huggingface.co/datasets/cluesurf/leipzig-frequency>, revision
   `9c0e5bcb28999ba764b290a9d3d0c35b238650db`. They have not been compared with
   Leipzig's own file.
-- Mirror SHA-256 (`string.parquet`):
+- Mirror SHA-256:
   `3f46a1bfa951362711d1e72a93e354611417e9d0859408aa44d53a9f7c2cab26`.
 - Licence: the project's terms of usage make the downloadable corpora available
-  under CC BY 4.0. Read on 2026-12-23 in an archived copy:
+  under CC BY 4.0; its other data is under CC BY-NC. Read on
+  2026-12-23 in an archived copy:
   <https://web.archive.org/web/20251226010639/https://wortschatz.uni-leipzig.de/en/usage>.
+
+## Words picked by hand
+
+`include_words` in `tools/data_curation.json` adds common words both
+vocabularies lack: technical terms, chat words, contractions typed without the
+apostrophe, medicines. `exclude_words` removes entries that are more often
+noise. Some of both were first picked while an earlier dictionary was in use;
+none was copied from it wholesale.

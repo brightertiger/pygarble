@@ -225,4 +225,4 @@ See the [contributing guide](https://brightertiger.github.io/pygarble/contributi
 
 ## License
 
-MIT. The bundled word list and letter tables come from the English Speller Database, the 2024 GloVe vocabulary and the Leipzig Corpora Collection; their notices are in [`NOTICE`](https://github.com/brightertiger/pygarble/blob/main/NOTICE), and [`tools/sources`](https://github.com/brightertiger/pygarble/blob/main/tools/sources/README.md) says how each was used.
+MIT. The bundled word list and letter tables come from the English Speller Database, the 2024 GloVe vocabulary and the Leipzig Corpora Collection, plus a few hundred words picked by hand; the notices are in [`NOTICE`](https://github.com/brightertiger/pygarble/blob/main/NOTICE), and [`tools/sources`](https://github.com/brightertiger/pygarble/blob/main/tools/sources/README.md) says how each was used.

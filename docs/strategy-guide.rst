@@ -376,6 +376,9 @@ salad. It deliberately leaves out the Markov and word-anomaly members, so code,
 identifiers, product names and technical prose stay quiet. Use it as a guard
 that retries or rejects a response before it reaches a user.
 
+It is not a general gibberish check: it flags about 35% of the survey junk in
+:doc:`benchmarks`, where the default profile flags 85%.
+
 .. code-block:: python
 
    from pygarble.gibberish import EnsembleDetector
