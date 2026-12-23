@@ -57,6 +57,16 @@ def test_reference_json_matches():
     assert load("reference.json") == list(REFERENCE_WORDS)
 
 
+def test_stored_word_edges_match_the_dictionary():
+    from pygarble.gibberish.pieces import _EDGE, _edges
+
+    sizes = range(1, _EDGE + 1)
+    assert _edges() == (
+        {word[:size] for size in sizes for word in ENGLISH_WORDS},
+        {word[-size:] for size in sizes for word in ENGLISH_WORDS},
+    )
+
+
 def test_reference_words_fit_dictionary_and_are_english():
     assert len(" ".join(REFERENCE_WORDS).encode("ascii")) <= 32768
     assert len(set(REFERENCE_WORDS)) == len(REFERENCE_WORDS)

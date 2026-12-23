@@ -94,7 +94,7 @@ version = {attr = "pygarble.__version__"}
 [tool.black]
 line-length = 79
 target-version = ['py310']
-force-exclude = '/pygarble/data/(words|bigrams|trigrams|reference|ngram_ranks|calibration)\.py$'
+force-exclude = '/pygarble/data/(words|edges|bigrams|trigrams|reference|ngram_ranks|calibration)\.py$'
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -115,4 +115,4 @@ disallow_untyped_defs = true
 profile = "black"
 line_length = 79
 
-skip_glob = ["pygarble/data/words.py", "pygarble/data/bigrams.py", "pygarble/data/trigrams.py", "pygarble/data/reference.py", "pygarble/data/ngram_ranks.py", "pygarble/data/calibration.py"]
+skip_glob = ["pygarble/data/words.py", "pygarble/data/edges.py", "pygarble/data/bigrams.py", "pygarble/data/trigrams.py", "pygarble/data/reference.py", "pygarble/data/ngram_ranks.py", "pygarble/data/calibration.py"]

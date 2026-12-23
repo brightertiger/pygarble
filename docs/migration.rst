@@ -20,7 +20,7 @@ the same, so **a threshold tuned on an earlier release must be tuned again**
 * **The dictionary is new.** It has about 180,000 words instead of 49,534, with
   inflected forms, names and recent words. Some web slang, misspellings and
   abbreviations it used to know are gone. From import to the first verdict
-  now takes about 205 ms instead of 30, and the process peaks at 70 MB instead
+  now takes about 53 ms instead of 28, and the process peaks at 53 MB instead
   of 29.
 * **Short mash is caught less by the default profile**: 82% of 5-letter strings
   (86% before), 73% of 4 letters (81%) and 51% of 3 letters (61%), partly

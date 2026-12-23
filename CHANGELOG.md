@@ -23,8 +23,8 @@ All notable changes to pygarble are documented here. The format follows
   vocabulary. It adds inflected forms, names and recent words. Some web slang,
   misspellings and abbreviations are no longer known. The letter tables and
   calibration now come from the Leipzig Corpora Collection. Starting up
-  costs more: from import to the first verdict takes about 205 ms (was 30), of
-  which the first check is 130 ms, and the process peaks at 70 MB (was 29).
+  costs more: from import to the first verdict takes about 53 ms (was 28),
+  and the process peaks at 53 MB (was 29).
 - The default profile catches less short mash on its own: 61% to 51% of
   strings of 3 letters, 81% to 73% of 4 and 86% to 82% of 5. For 3 to 5 letters
   inside a sentence it is 62% to 48%. Longer mash is caught more often: 6 letters
