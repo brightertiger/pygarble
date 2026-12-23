@@ -20,8 +20,8 @@ All notable changes to pygarble are documented here. The format follows
   that mix letters and digits without such a shape are now flagged.
 - The English profiles flag other languages more often, most of all Polish,
   Turkish and Dutch. Use `ngram_classifier` or `neural` for those.
-- `ngram_classifier` reads the canonical text without identifiers, and averages
-  a few readings of short text, so its scores change. An appended URL no longer
+- `ngram_classifier` reads the canonical text without identifiers, so its
+  scores change. An appended URL no longer
   hides gibberish.
 - `skip_known_words` (`log_likelihood_ratio`) and `window_words`
   (`local_anomaly`) are accepted and have no effect: known words never carry

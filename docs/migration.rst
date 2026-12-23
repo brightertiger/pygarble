@@ -26,8 +26,7 @@ the same, so **a threshold tuned on an earlier release must be tuned again**
 * **Scores are rarely exactly 1.0** for language evidence. A threshold of 1.0
   flags almost nothing.
 * **The n-gram classifier moves too.** It leaves identifiers out, so a URL
-  appended to a mashed word no longer hides it, and it is steadier on short
-  text.
+  appended to a mashed word no longer hides it.
 * ``skip_known_words`` and ``window_words`` are accepted and have no effect.
 * ``pattern_matching`` with your own ``patterns`` is scored on the whole text,
   as before, because an expression may span several words. Without that option
