@@ -68,6 +68,7 @@ _ROWS = tuple(
     for walk in (row, row[::-1])
 )
 _LETTERS = "abcdefghijklmnopqrstuvwxyz"
+_EDGE = 4
 # Longer tokens rarely repeat, so they are never kept in a cache.
 CACHED_LETTERS = 40
 
@@ -134,32 +135,47 @@ def _is_held(word: str) -> bool:
     )
 
 
-def _one_edit_from_known(word: str) -> bool:
+@lru_cache(maxsize=1)
+def _edges() -> Tuple[FrozenSet[str], FrozenSet[str]]:
+    """Every way a dictionary word starts and ends, up to _EDGE letters."""
     words = _dictionary()
-    cuts = [(word[:i], word[i:]) for i in range(len(word) + 1)]
+    sizes = range(1, _EDGE + 1)
+    return (
+        frozenset(word[:size] for size in sizes for word in words),
+        frozenset(word[-size:] for size in sizes for word in words),
+    )
+
+
+def _one_edit_from_known(word: str) -> bool:
+    if not word.isascii() and sum(not c.isascii() for c in word) > 1:
+        return False
+    # An edit leaves the start or the end of the word alone. When no
+    # dictionary word starts (ends) that way, the edit must be there.
+    # This decides most mashed words without trying a single edit.
+    starts, ends = _edges()
+    size = min(_EDGE, (len(word) - 1) // 2)
+    first = 0 if word[-size:] in ends else len(word) - size - 1
+    stop = len(word) + 1 if word[:size] in starts else size
+    cuts = [(word[:i], word[i:]) for i in range(first, stop)]
+    if not cuts:
+        return False
     likely = [head + tail[1:] for head, tail in cuts if tail]
     likely += [
         head + tail[1] + tail[0] + tail[2:]
         for head, tail in cuts
         if len(tail) > 1
     ]
-    if len(word) >= 5:
-        # Set operations: this runs for every new unknown word.
-        return not (
-            words.isdisjoint(likely)
-            and words.isdisjoint(
-                [h + c + t[1:] for h, t in cuts if t for c in _LETTERS]
-            )
-            and words.isdisjoint(
-                [h + c + t for h, t in cuts for c in _LETTERS]
-            )
-        )
+    words = _dictionary()
+    if len(word) >= 5 and not words.isdisjoint(likely):
+        return True
     likely += [
         head + letter + rest
         for head, tail in cuts
         for letter in _LETTERS
         for rest in (tail, tail[1:])
     ]
+    if len(word) >= 5:
+        return not words.isdisjoint(likely)
     return any(
         len(other) >= 3 and _is_known(other)
         for other in words.intersection(likely)

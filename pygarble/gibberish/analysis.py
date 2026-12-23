@@ -61,8 +61,8 @@ class Analysis:
 
     @property
     def damage(self) -> Tuple[Span, ...]:
-        """The spans that are encoding damage: control and replacement
-        characters, mojibake, stacked marks. They are listed whatever the
-        verdict, and only by a detector with a member that looks for them
-        (``mojibake`` or ``control_characters``)."""
+        """Encoding damage, that is control and replacement characters,
+        mojibake and stacked marks. Listed whatever the verdict, and only
+        by a detector with a member that looks for them (``mojibake`` or
+        ``control_characters``)."""
         return tuple(s for s in self.spans if s.reason in DAMAGE_REASONS)

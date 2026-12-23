@@ -16,8 +16,8 @@
   "files": {
     "bigrams.json": "b32223d650d57c9a25498f3c44de7ba2a0f892c3c6024abe5dcdb1679db981f9",
     "bigrams.py": "b5cc30a7cac58fdcb78a12b6b59582c455f6b734767e7c5c8c582cae5c8a6f29",
-    "calibration.json": "b817747f08375ebec0294b140a5d938a64a882f06358d7265089144cfdd509fc",
-    "calibration.py": "4dea732dd288f05a0d85c53acf9f230efe6de2255ffe427b24c9b07d9eee73be",
+    "calibration.json": "bdde7a4e0688bd29bec1c2071c1e94567ef40d9616404a69a21eef3e3d157fa5",
+    "calibration.py": "f9b394034b9ff2f32dba4ad56d71cbf35d112c535c336fc53dd2fb1c6a51c254",
     "ngram_ranks.json": "1492613e42db1bea4348fb12bea2c3a1353018bf45042824ab44aae2087ec104",
     "ngram_ranks.py": "ba297383d31fd8627ead734e988924365c7e88d559eec3e4479639fafba19239",
     "reference.json": "77849f65614c6d0f5249a2c55842381bba585fcec9fc444163cfe096e8d0dde7",

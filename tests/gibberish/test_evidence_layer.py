@@ -41,3 +41,9 @@ def test_trivial_edits_do_not_swing_the_verdict():
     ):
         first, second = detector.score([one, other])
         assert min(first, second) >= 0.5 and abs(first - second) < 0.05
+
+
+def test_fusion_reads_its_members_on_the_layers_scale():
+    detector = EnsembleDetector(profile="english_fusion")
+    assert detector.predict(["erpzewasysst", "llapaf"]) == [True, True]
+    assert not detector.predict("Alice Nguyen and Priya Ramaswamy")
