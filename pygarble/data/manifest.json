@@ -2,13 +2,13 @@
   "counts": {
     "bigrams": 729,
     "ngram_ranks": 1000,
-    "reference_words": 4199,
+    "reference_words": 4198,
     "score_null_texts": 12000,
     "statistic_null_texts": 7324,
     "trigrams": 2000,
-    "words": 180894
+    "words": 181096
   },
-  "curation_sha256": "b98a1316a05b272105e33ff4e9fe62451418018bc2832f614da3d0156405f493",
+  "curation_sha256": "8f8b412b2e89ca8cecb1419e9b2af346ae0919f158047700f80e7a5ff3c38e40",
   "external": {
     "ngram_classifier.bin": "983aec02b3428da627f434c6cf343376859d399bbd3ea11b0323d44165c81a68",
     "ngram_classifier.json": "723f00a27ced52ff0d80a234e5a68c2dc99ac05bc6726009b3249f8d057ac3c9"
@@ -16,16 +16,16 @@
   "files": {
     "bigrams.json": "d060233b07ef860f2f3f5a64c14ba628dbeda4fc5515675a99ff306279488517",
     "bigrams.py": "9b72950774f2894f266f535e29ac25496769b3e04b861fb1d5c30ad5fe2b8e16",
-    "calibration.json": "00be4faa387291043884dd7728c00e83247ba571f1e054d90905311639778949",
-    "calibration.py": "e1c947236e9d7736e0e48b87b385d53c1fd3a94b0b3e29fc0d086aaf8d93a788",
+    "calibration.json": "47d764842d2d491905e9931131aa4ea01b085021f142b4c546c9419c680a557d",
+    "calibration.py": "fdf7bc0ada92ef7c3e45f15057cacdd13974304e7836a203a8d27a89b8031b94",
     "ngram_ranks.json": "60ba544b558570feb6ad3bae9373efed36624a9b6ff1c6ad56fb08731d6f119f",
     "ngram_ranks.py": "dcdba66ac3995f0b93963fd8af3ba22b82ead7d6bf24a7789e79eeadcf2d8aa7",
-    "reference.json": "4a46a22474de12f68a5a2c05fefba89595b03ff18eda3f83a59b55495822aada",
-    "reference.py": "61dc589ce4bc8188ffcc0973c8ebe3fbb83ab439fbef06624cf960a307cf8033",
+    "reference.json": "0d8e2de7c723e9a280558445b2256712a24a5e95c08de61bbd9f5d7385696ea8",
+    "reference.py": "e2096bf0a62df9d4b40b3f80278890fcdf4e1b5ef99e260c7887c7fa742d2679",
     "trigrams.json": "18b19234332fab65c34bec03f98a867c5c030e21e08d12bc9339eebce2976670",
     "trigrams.py": "39bc0192c84049af7d57f34e0bf62e50ce3ee9485ae62ad7de9d9356cfba9133",
-    "words.json": "f3c072d28cf6459db48a753e6ea3d99c38c758452ef361b68fff57ec5afa9b2f",
-    "words.py": "62143d1c30362e7e67d7d1892ebe9100eb1ec3b906124fe2f24f96d0779efd27"
+    "words.json": "dcd3b16ba59604cd403148ad907a5d5d48fd4918dca071d3f124c3565527c1de",
+    "words.py": "c32c073954ef26452ad4891c8983a25d3ea3515bfbb77837710effa86adf2b80"
   },
   "model_version": "english-v4",
   "sources": {
