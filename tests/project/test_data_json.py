@@ -150,7 +150,7 @@ class TestDataModule:
         assert "hello" in ENGLISH_WORDS
         assert "world" in ENGLISH_WORDS
         assert "the" in ENGLISH_WORDS
-        assert not ENGLISH_WORDS & {"asdf", "asdfghjkl", "qwerty"}
+        assert not ENGLISH_WORDS & {"asdf", "sadf", "asdfghjkl", "qwerty"}
 
     @pytest.mark.parametrize(
         "text",

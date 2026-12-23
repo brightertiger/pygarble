@@ -6,9 +6,9 @@
     "score_null_texts": 12000,
     "statistic_null_texts": 7324,
     "trigrams": 2000,
-    "words": 181096
+    "words": 181056
   },
-  "curation_sha256": "8f8b412b2e89ca8cecb1419e9b2af346ae0919f158047700f80e7a5ff3c38e40",
+  "curation_sha256": "3a6e592ab5e398c4dcca18e0399bcc965e7049539bf5ed786889e629aa81a22d",
   "external": {
     "ngram_classifier.bin": "983aec02b3428da627f434c6cf343376859d399bbd3ea11b0323d44165c81a68",
     "ngram_classifier.json": "723f00a27ced52ff0d80a234e5a68c2dc99ac05bc6726009b3249f8d057ac3c9"
@@ -16,16 +16,16 @@
   "files": {
     "bigrams.json": "d060233b07ef860f2f3f5a64c14ba628dbeda4fc5515675a99ff306279488517",
     "bigrams.py": "9b72950774f2894f266f535e29ac25496769b3e04b861fb1d5c30ad5fe2b8e16",
-    "calibration.json": "47d764842d2d491905e9931131aa4ea01b085021f142b4c546c9419c680a557d",
-    "calibration.py": "fdf7bc0ada92ef7c3e45f15057cacdd13974304e7836a203a8d27a89b8031b94",
+    "calibration.json": "684f2189ce8e1492686b46c0c5a94760ed9a0a73d1d490e2765054fb89aeaa1c",
+    "calibration.py": "9f4eb84f43515854f32afc7c3d3157c1441e5f34909092b6c30c7679d9fbc3c6",
     "ngram_ranks.json": "60ba544b558570feb6ad3bae9373efed36624a9b6ff1c6ad56fb08731d6f119f",
     "ngram_ranks.py": "dcdba66ac3995f0b93963fd8af3ba22b82ead7d6bf24a7789e79eeadcf2d8aa7",
     "reference.json": "0d8e2de7c723e9a280558445b2256712a24a5e95c08de61bbd9f5d7385696ea8",
     "reference.py": "e2096bf0a62df9d4b40b3f80278890fcdf4e1b5ef99e260c7887c7fa742d2679",
     "trigrams.json": "18b19234332fab65c34bec03f98a867c5c030e21e08d12bc9339eebce2976670",
     "trigrams.py": "39bc0192c84049af7d57f34e0bf62e50ce3ee9485ae62ad7de9d9356cfba9133",
-    "words.json": "dcd3b16ba59604cd403148ad907a5d5d48fd4918dca071d3f124c3565527c1de",
-    "words.py": "c32c073954ef26452ad4891c8983a25d3ea3515bfbb77837710effa86adf2b80"
+    "words.json": "8c858d63c454c05910788834ece276a9251fdd3e5447b978f24f843101039874",
+    "words.py": "092265a837c1f8e14ddab9f8032206833879edd8e6ad8a401eada976544dc0b0"
   },
   "model_version": "english-v4",
   "sources": {
