@@ -32,19 +32,20 @@ What the preprint tells us about strategy choice
 
 The preprint in :doc:`benchmarks` runs two profiles at their defaults on two
 English datasets: Survey Junk, which holds only junk survey answers, and
-Tweets vs. Random Strings. It supports three choices.
+Tweets vs. Random Strings. It supports three choices. The figures below were
+measured again on the current code, except in the last point, whose study used
+pygarble 0.12.
 
-* **Survey and form free text: use** ``english_fusion``. It captured 89.5% of
-  the survey junk and flagged 6.8% of tweets. Neither baseline matched it on
-  both datasets at once. Add a minimum-length rule if one- and two-character
+* **Survey and form free text: use** ``english_fusion``. It captured 86.0% of
+  the survey junk and flagged 1.7% of tweets. Add a minimum-length rule if one- and two-character
   answers count as junk.
 * **Social-media text: do not use the default profile as shipped.** The
-  default ``english`` profile flagged 33.2% of tweets. Its ``mojibake`` and
+  default ``english`` profile flagged 25.4% of tweets. Its ``mojibake`` and
   ``control_characters`` members target encoding damage, and about a quarter
   of the tweets carry mojibake that the dataset labels clean. Keep them when
-  encoding damage counts as junk for you. Removing them is not enough for
-  tweets, though: its ``markov_chain`` member alone flags 17.8% of tweets,
-  and without the two encoding checks the profile still flags 18.2%.
+  encoding damage counts as junk for you. Without
+  the two encoding checks the profile flags 10.7% of tweets, nearly all of
+  them through its ``markov_chain`` member.
 * **With a labelled sample, learn a weight per strategy.** The
   preprint's tuning study learned a weight for each of the 32 strategies and
   a threshold under ``weighted`` voting from a 20 percent labelled sample
@@ -401,8 +402,16 @@ in the golden corpus; use it on its own, as a member of
 ``--strategy ngram_classifier`` on the command line. ``voting="fisher"`` does
 not accept it, because it has no null-score table.
 
-The text is normalised (NFKC, lower case, digits to ``0``, whitespace
-collapsed), and only its first 2,000 characters are read. Each n-gram of the
+The classifier reads the canonical text without its identifiers (URLs, UUIDs,
+hashes), unless there is nothing else. One character is much of the evidence
+in a short text, so up to 60 characters the text is also read without its
+edge punctuation, and up to 10 characters with each character left out in
+turn, and the readings are averaged. This steadies short text but does not
+settle it: about one small edit in ten still flips the verdict on a text of
+1 to 10 characters.
+
+For each reading the text is normalised (NFKC, lower case, digits to ``0``,
+whitespace collapsed), and only its first 2,000 characters are read. Each n-gram of the
 space-padded text is hashed (CRC-32) as its UTF-8 bytes, with lone
 surrogates encoded as they are (``surrogatepass``, as in training), so text
 decoded with ``surrogateescape`` is scored rather than rejected. The score is
@@ -420,13 +429,13 @@ frequent standalone tokens) and 24.9 million gibberish rows (generated per
 script and language, plus real OCR, malware-domain and vandalism sources).
 The training code is under ``training/`` in the repository.
 
-Cost, measured on one thread of an Apple M2 (CPython 3.12): about 56 ms per
-1,000 texts of about 30 characters (``markov_chain``: 27 ms on the same
+Cost of the table alone, measured on one thread of an Apple M2 (CPython
+3.12): about 56 ms per 1,000 texts of about 30 characters (``markov_chain``: 27 ms on the same
 texts) and 348 ms per 1,000 texts of about 200 characters
 (``markov_chain``: 145 ms). A process that has loaded the table is about 54
 MB resident; after scoring 20,000 varied texts it is about 86 MB.
 
-Validation (the 20,000-row set shared with the neural strategy): precision
+Validation of the table, without the short-text readings (the 20,000-row set shared with the neural strategy): precision
 0.975, recall 0.962, F1 0.969, false-positive rate 0.024 (neural: F1 0.986,
 FPR 0.013). These rows also chose the regularisation strength and fitted the
 calibration, so these figures are optimistic; the held-out news text and the
@@ -436,20 +445,20 @@ most 0.034 (Chinese; Japanese 0.013) and 0.0022 on average over the 23 core
 languages that have held-out news (Thai has none).
 
 On the two public datasets of :doc:`benchmarks` (table under the neural
-strategy below; same decision rule, scored once), it captures 0.929 of
-Survey Junk and reaches precision 0.983, recall 0.978 and FPR 0.011 on the
+strategy below; same decision rule), it captures 0.939 of
+Survey Junk and reaches precision 0.982, recall 0.985 and FPR 0.012 on the
 English Tweets vs. Random Strings rows. Generated, augmented and standalone
 training rows equal to a benchmark text were redrawn, so no training row
 equals a row of either dataset. On that dataset's other languages,
-precision / recall / FPR are 0.996 / 0.962 / 0.003 in German, 0.993 / 0.947
-/ 0.004 in Spanish, 0.957 / 0.968 / 0.035 in French, 0.999 / 0.808 / 0.001
-in Hindi, 0.921 / 0.927 / 0.058 in Chinese and 0.903 / 0.923 / 0.076 in
+precision / recall / FPR are 0.995 / 0.971 / 0.004 in German, 0.992 / 0.956
+/ 0.005 in Spanish, 0.963 / 0.976 / 0.030 in French, 0.998 / 0.820 / 0.001
+in Hindi, 0.912 / 0.937 / 0.066 in Chinese and 0.895 / 0.938 / 0.084 in
 Arabic.
 
 Known limits: it lowercases, so a run of all-capital acronyms can be flagged
 (``NASA ESA JAXA ISRO CNSA`` scores 0.56); it is weaker than the neural
-strategy on Chinese and Arabic (FPR 6 and 8 percent above) and on Hindi
-recall (0.81); short single tokens are its weakest clean input (13 percent
+strategy on Chinese and Arabic (FPR 7 and 8 percent above) and on Hindi
+recall (0.82); short single tokens are its weakest clean input (13 percent
 of frequent standalone tokens are flagged, and the lone word ``a`` scores
 0.69); one character or syllable repeated (``aaaaaaaaaaaa``,
 ``啊啊啊啊啊啊``) scores low, which the ``repetition`` strategy covers; on
@@ -484,7 +493,8 @@ A trained candidate exists and measured below ``ngram_classifier``, which is
 why it is not bundled. It uses the XLM-R vocabulary pruned to 50,000 pieces,
 all three feature blocks and ``pair_bits`` 18, and was fitted on a 7.5
 percent sample of a 105-million-row corpus because the run was time-boxed.
-Against ``ngram_classifier``:
+Against the ``ngram_classifier`` table, before its short-text readings were
+added:
 
 .. list-table:: Trained subword candidate against ``ngram_classifier``
    :header-rows: 1
@@ -588,20 +598,20 @@ rows and 0.942 without them.
      - Recall
      - FPR
    * - ``english``
-     - 0.828
-     - 0.656
-     - 0.947
-     - 0.332
+     - 0.849
+     - 0.719
+     - 0.972
+     - 0.254
    * - ``english_fusion``
-     - 0.895
-     - 0.907
-     - 0.991
-     - 0.068
+     - 0.860
+     - 0.975
+     - 0.985
+     - 0.017
    * - ``ngram_classifier``
-     - 0.929
-     - 0.983
-     - 0.978
-     - 0.011
+     - 0.939
+     - 0.982
+     - 0.985
+     - 0.012
    * - ``neural``
      - 0.939
      - 0.992

@@ -13,6 +13,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import unicodedata
 import zlib
 from array import array
@@ -22,8 +23,9 @@ from typing import Any, Callable, Dict, FrozenSet, Optional
 
 from ..analysis import Evidence
 from ..learned import LoadOnce, sigmoid
+from ..pieces import is_identifier
 from ..preprocessing import TextFeatures
-from .base import BaseStrategy, Kind
+from .base import BaseStrategy
 
 FORMAT = 1
 WEIGHTS = "ngram_classifier.bin"
@@ -39,6 +41,11 @@ _CACHE_MAX_CHARS = 32
 # The bytes every n-gram is hashed as; surrogatepass keeps lone surrogates
 # (possible in Python strings) hashable, as in the training featuriser.
 _ENCODING = ("utf-8", "surrogatepass")
+# In short text a single character holds much of the evidence, so the text is
+# also read with small edits made to it, and the readings are averaged.
+_EDGE_PUNCTUATION = re.compile(r"^[^\w]+|[^\w]+$")
+_EDGE_CHARS = 60
+_LEAVE_ONE_OUT_CHARS = 10
 
 
 class _DigitsToZero(Dict[int, int]):
@@ -221,7 +228,8 @@ class NGramClassifierStrategy(BaseStrategy):
 
     Pure standard library. The score is the classifier's calibrated
     probability of gibberish. Learned weights, not rules in this package,
-    decide what counts as gibberish.
+    decide what counts as gibberish. Identifiers such as URLs and hashes are
+    left out when the text has anything else.
 
     Parameters
     ----------
@@ -230,8 +238,6 @@ class NGramClassifierStrategy(BaseStrategy):
         or a directory holding ``ngram_classifier.bin`` and
         ``ngram_classifier.json``.
     """
-
-    kind = Kind.RAW
 
     def __init__(self, **kwargs: Any):
         super().__init__(**kwargs)
@@ -253,10 +259,33 @@ class NGramClassifierStrategy(BaseStrategy):
         text = self._subject(features)
         if not text.strip():
             return Evidence(0.0, False, "insufficient_evidence")
-        z = self.table().logit(text)
+        z = self._logit(text)
         if z is None:
             return Evidence(0.0, False, "insufficient_text")
         return Evidence(sigmoid(z), True, "model_score")
 
+    def _logit(self, text: str) -> Optional[float]:
+        logit = self.table().logit
+        words = " ".join(w for w in text.split() if not is_identifier(w))
+        if any(char.isalnum() for char in words):
+            text = words
+        z = logit(text)
+        if z is None:
+            return None
+        bare = _EDGE_PUNCTUATION.sub("", text)
+        if bare and bare != text and len(text) <= _EDGE_CHARS:
+            other = logit(bare)
+            z = z if other is None else (z + other) / 2
+        size = len(bare)
+        if not 2 <= size <= _LEAVE_ONE_OUT_CHARS:
+            return z
+        shorter = (logit(bare[:i] + bare[i + 1 :]) for i in range(size))
+        left = [value for value in shorter if value is not None]
+        if not left:
+            return z
+        trust = 0.5 * (1 - (size - 2) / _LEAVE_ONE_OUT_CHARS)
+        return (1 - trust) * z + trust * math.fsum(left) / len(left)
+
     def _predict_proba_impl(self, text: str) -> float:
-        return self.table().score(text)
+        z = self._logit(text)
+        return 0.0 if z is None else sigmoid(z)

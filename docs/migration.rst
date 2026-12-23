@@ -25,6 +25,9 @@ the same, so **a threshold tuned on an earlier release must be tuned again**
   text that is not English.
 * **Scores are rarely exactly 1.0** for language evidence. A threshold of 1.0
   flags almost nothing.
+* **The n-gram classifier moves too.** It leaves identifiers out, so a URL
+  appended to a mashed word no longer hides it, and it is steadier on short
+  text.
 * ``skip_known_words`` and ``window_words`` are accepted and have no effect.
 * A strategy class of your own that extends ``BaseStrategy`` works unchanged.
 

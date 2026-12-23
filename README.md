@@ -57,16 +57,17 @@ recall and false-positive rate on the English rows):
 
 | Method | Survey Junk capture | Precision | Recall | False-positive rate |
 | --- | --- | --- | --- | --- |
-| `english` (default profile) | 0.828 | 0.656 | 0.947 | 0.332 |
-| `english_fusion` profile | 0.895 | 0.907 | 0.991 | 0.068 |
-| `ngram_classifier` | 0.929 | 0.983 | 0.978 | 0.011 |
+| `english` (default profile) | 0.849 | 0.719 | 0.972 | 0.254 |
+| `english_fusion` profile | 0.860 | 0.975 | 0.985 | 0.017 |
+| `ngram_classifier` | 0.939 | 0.982 | 0.985 | 0.012 |
 | `neural` | 0.939 | 0.992 | 0.991 | 0.006 |
 
 The default English profile is tuned for junk in form fields and flags
 informal text such as tweets more often. See the
 [benchmark guide](https://brightertiger.github.io/pygarble/benchmarks.html) and
 [strategy guide](https://brightertiger.github.io/pygarble/strategy-guide.html)
-for the datasets, intervals and limits. A `subword_classifier` strategy is
+for the datasets and limits. The preprint measured pygarble 0.12, before word
+evidence was reworked, so its figures differ from this table. A `subword_classifier` strategy is
 experimental and not recommended over `ngram_classifier`.
 
 ## Command line

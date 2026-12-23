@@ -201,7 +201,8 @@ clean rows with ``df[~df["gibberish"]]``. pandas is not a pygarble dependency.
 How it compares
 ---------------
 
-The numbers below are from :doc:`benchmarks`, which describes the datasets,
+The numbers below are for pygarble 0.12 (current figures are in
+:doc:`strategy-guide`). They are from :doc:`benchmarks`, which describes the datasets,
 the 95 percent intervals and how to reproduce them. The comparison uses the
 preprint `How Much Junk Do Rules Catch?
 <https://doi.org/10.5281/zenodo.23312785>`_. Every method ran at its default

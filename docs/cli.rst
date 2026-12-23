@@ -29,9 +29,9 @@ Scores and full analyses
 .. code-block:: console
 
    $ pygarble score -t "please review qxzjkwpvm"
-   0.9974	please review qxzjkwpvm
+   0.9280	please review qxzjkwpvm
    $ pygarble analyze -t "please review qxzjkwpvm"
-   {"text": "please review qxzjkwpvm", "garbled": true, "score": 0.9973843610362856, "status": "garbled", ...}
+   {"text": "please review qxzjkwpvm", "garbled": true, "score": 0.927978553384544, "status": "garbled", ...}
 
 ``analyze`` prints one JSON object per input with the decision, score,
 status, profile, spans and per-strategy signals. Long JSON lines are
@@ -55,10 +55,10 @@ reported as an error.
 .. code-block:: console
 
    $ pygarble check --format tsv -t "hello world" -t asdfghjkl
-   0	0.0680	clean	hello world
-   1	1.0000	garbled	asdfghjkl
+   0	0.0000	clean	hello world
+   1	0.9378	garbled	asdfghjkl
    $ printf '{"id":1,"msg":"hello"}\n' | pygarble check --field msg
-   {"id": 1, "msg": "hello", "pygarble": {"garbled": false, "score": 0.0566261612139897, "status": "clean", ...}}
+   {"id": 1, "msg": "hello", "pygarble": {"garbled": false, "score": 0.0, "status": "clean", ...}}
 
 The TSV columns are the decision as ``1`` or ``0``, the score, the status
 and the text.
@@ -88,11 +88,11 @@ Text output starts with the objective in use.
    objective: f1
    threshold	precision	recall	f1	fpr
    0.0000	0.500	1.000	0.667	1.000
-   0.0435	0.500	1.000	0.667	1.000
-   0.0477	0.600	1.000	0.750	0.667
-   0.0680	0.750	1.000	0.857	0.333
-   1.0000	1.000	1.000	1.000	0.000
-   recommended threshold: 0.5340 (f1=1.000, fpr=0.000)
+   0.9225	1.000	1.000	1.000	0.000
+   0.9378	1.000	0.667	0.800	0.000
+   0.9586	1.000	0.333	0.500	0.000
+   1.0000	1.000	0.000	0.000	0.000
+   recommended threshold: 0.4612 (f1=1.000, fpr=0.000)
 
 Pass the recommended value back with ``--threshold``. See
 :doc:`calibration` for the Python API.

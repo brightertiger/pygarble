@@ -14,6 +14,12 @@ and its `dated deviations
 define what was done. Every number on this page comes from the committed
 results and can be recomputed.
 
+.. note::
+
+   These results are for pygarble 0.12. Word evidence has been reworked since
+   (see :doc:`migration`), which changes the pygarble rows. Current figures at
+   default settings are in :doc:`strategy-guide`.
+
 The ``english`` and ``english_fusion`` rows in the main tables are the
 untuned shipped defaults. The tuned numbers further down come from weights
 learned on a labelled 20 percent sample of each dataset with group-aware
